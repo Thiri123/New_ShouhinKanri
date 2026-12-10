@@ -16,8 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="User\Controllers\" />
-    <Folder Include="User\Views\" />
+    <Folder Include="Users\Controllers\" />
+    <Folder Include="Users\Views\" />
   </ItemGroup>
 
 </Project>

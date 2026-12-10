@@ -1,8 +1,65 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row">
+
+    <div class="col-md-3">
+        <div class="small-box text-bg-primary">
+            <div class="inner">
+                <h3>150</h3>
+                <p>Total Products</p>
+            </div>
+            <div class="small-box-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="small-box text-bg-success">
+            <div class="inner">
+                <h3>120</h3>
+                <p>Available Products</p>
+            </div>
+            <div class="small-box-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="small-box text-bg-warning">
+            <div class="inner">
+                <h3>20</h3>
+                <p>Low Stock</p>
+            </div>
+            <div class="small-box-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="small-box text-bg-danger">
+            <div class="inner">
+                <h3>10</h3>
+                <p>Out of Stock</p>
+            </div>
+            <div class="small-box-icon">
+                <i class="bi bi-x-circle"></i>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Product Information</h3>
+    </div>
+
+    <div class="card-body">
+        Welcome to Product Management System.
+    </div>
 </div>
