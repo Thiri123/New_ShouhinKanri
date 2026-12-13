@@ -1,34 +1,39 @@
 ﻿@*
-    Workflow step tabs. The page sets ViewData["TopMenu"] to the label of its step
-    and adds <partial name="_StepTabs" /> at the top of its content.
+    Item import step tabs, shown on the Dashboard and on the 4 ItemImport pages.
+    Add it with <partial name="_StepTabs" />. The tab for the current
+    ItemImport action is highlighted; on the Dashboard none is.
 *@
 @{
-    var topMenu = ViewData["TopMenu"]?.ToString();
-    string StepClass(string label) => topMenu == label ? "active" : "";
+    var isItemImport = string.Equals(
+        ViewContext.RouteData.Values["controller"]?.ToString(), "ItemImport", StringComparison.OrdinalIgnoreCase);
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string StepClass(string action) =>
+        isItemImport && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 }
 
 <div class="row g-2" role="tablist" aria-label="Workflow Steps">
     <div class="col-12 col-sm-6 col-lg-3">
-        <a asp-controller="Home" asp-action="Index"
-           class="btn step-btn w-100 @StepClass("カタログ品番存在チェック")">
+        <a asp-controller="ItemImport" asp-action="CatalogItemCheck"
+           class="btn step-btn w-100 @StepClass("CatalogItemCheck")">
             カタログ品番存在チェック
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
-        <a asp-controller="Users" asp-action="UsersStep1"
-           class="btn step-btn w-100 @StepClass("SKU詳細設定（商品）")">
+        <a asp-controller="ItemImport" asp-action="ProductSkuDetails"
+           class="btn step-btn w-100 @StepClass("ProductSkuDetails")">
             SKU詳細設定（商品）
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
-        <a asp-controller="Customer" asp-action="Index"
-           class="btn step-btn w-100 @StepClass("SKU詳細設定（金額）")">
+        <a asp-controller="ItemImport" asp-action="SkuPricingDetails"
+           class="btn step-btn w-100 @StepClass("SkuPricingDetails")">
             SKU詳細設定（金額）
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
-        <a asp-controller="Order" asp-action="Index"
-           class="btn step-btn w-100 @StepClass("確認")">
+        <a asp-controller="ItemImport" asp-action="Confirmation"
+           class="btn step-btn w-100 @StepClass("Confirmation")">
             確認
         </a>
     </div>

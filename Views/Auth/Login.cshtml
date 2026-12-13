@@ -1,0 +1,85 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = "_AuthLayout";
+}
+
+@section Styles {
+    <link href="~/css/login.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<div class="login-card">
+
+    <!-- LEFT: brand panel -->
+    <div class="login-brand">
+        <div class="login-brand-content">
+            <svg class="login-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+
+            <h1 class="login-brand-title">
+                <span>商品管理</span><span class="login-gold">システム</span>
+            </h1>
+
+            <div class="login-brand-line"></div>
+
+            <p class="login-brand-text">
+                Manage Your Items Efficiently<br />and Productively
+            </p>
+        </div>
+
+        <!-- Gold waves -->
+        <svg class="login-waves" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,70 C110,20 230,40 400,120 L400,140 L0,140 Z" fill="#163a68" opacity="0.7"></path>
+            <path d="M0,88 C120,40 250,70 400,138" fill="none" stroke="#f2bf60" stroke-width="5"></path>
+            <path d="M0,104 C130,62 260,92 400,150" fill="none" stroke="#f5d58e" stroke-width="2.5" opacity="0.85"></path>
+        </svg>
+    </div>
+
+    <!-- RIGHT: sign-in form -->
+    <div class="login-form-panel">
+
+        <h2 class="login-title">Welcome Back!</h2>
+        <p class="login-subtitle">Please sign in to your account</p>
+
+        <form asp-controller="Auth" asp-action="Login" method="post" class="login-form">
+
+            <div class="login-input">
+                <i class="bi bi-person-fill login-input-icon"></i>
+                <input type="text" id="userName" name="userName" placeholder="User Name"
+                       autocomplete="username" aria-label="User Name" required />
+            </div>
+
+            <div class="login-input">
+                <i class="bi bi-lock-fill login-input-icon"></i>
+                <input type="password" id="password" name="password" placeholder="Password"
+                       autocomplete="current-password" aria-label="Password" required />
+                <button type="button" class="password-toggle login-eye" aria-label="Show / hide password">
+                    <i class="bi bi-eye-slash"></i>
+                </button>
+            </div>
+
+            <div class="login-options">
+                <div class="form-check login-remember">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" value="true" />
+                    <label class="form-check-label" for="rememberMe">Remember me</label>
+                </div>
+                @* TODO: password reset page *@
+                <a href="#" class="login-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="login-btn login-btn-primary">
+                <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </button>
+
+            <div class="login-divider"><span>or</span></div>
+
+            @* TODO: account registration page (or remove if only admins create users) *@
+            <a href="#" class="login-btn login-btn-outline">
+                <i class="bi bi-globe2"></i> Create an Account
+            </a>
+        </form>
+    </div>
+</div>

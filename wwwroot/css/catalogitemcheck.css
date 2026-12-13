@@ -1,0 +1,363 @@
+﻿/* =================================
+   CATALOG ITEM CHECK  (Views/ItemImport/CatalogItemCheck.cshtml)
+   Loaded only by this page, after Itemmanage.css, so it can use the
+   variables (--navy-main, --gold-accent ...) defined there.
+   All classes start with "cic-" so they never affect other pages.
+================================= */
+
+/* ---------- Card & section titles ---------- */
+
+.cic-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 11px;
+    padding: 12px 18px 16px;
+    box-shadow: 0 3px 12px #172d4a15;
+}
+
+.cic-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 150px;
+    height: 31px;
+    padding: 0 15px;
+    background: linear-gradient(110deg, #17375e, #0b2443);
+    border-left: 5px solid #efbd65;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.cic-section-title {
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+    .cic-section-title::after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(90deg, #e8b85f, #f5dca8);
+    }
+
+.cic-result-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #e8b85f;
+}
+
+/* ---------- Labels & inputs ---------- */
+
+.cic-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #24364f;
+    margin-bottom: 5px;
+    white-space: nowrap;
+}
+
+.cic-required {
+    color: #e53935;
+}
+
+.cic-input .form-control {
+    height: 36px;
+    font-size: 12px;
+    color: #34445b;
+    border: 1px solid #d5dce6;
+    box-shadow: inset 0 1px 3px #00000008;
+}
+
+.cic-input textarea.form-control {
+    height: auto;
+    min-height: 96px;
+    resize: vertical;
+    font-family: Consolas, "Courier New", monospace;
+    line-height: 1.6;
+}
+
+.cic-input .form-control[readonly] {
+    background-color: #e9edf4;
+    color: #24364f;
+    font-weight: 600;
+}
+
+.cic-input .form-control:focus {
+    border-color: #d5a54e;
+    box-shadow: 0 0 0 3px #e8bd7025;
+}
+
+.cic-input .input-group-text {
+    min-width: 39px;
+    justify-content: center;
+    background: #f8faff;
+    color: #66778e;
+    border-color: #d5dce6;
+    font-size: 14px;
+}
+
+.cic-hint {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #66778e;
+}
+
+/* textarea + 検索 button side by side */
+.cic-search-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+/* ---------- Buttons ---------- */
+
+.cic-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 110px;
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.cic-btn-primary {
+    background: linear-gradient(110deg, #f5d38b, #e6b45b);
+    color: #1b2b41;
+    border: none;
+}
+
+    .cic-btn-primary:hover {
+        background: #dfad52;
+    }
+
+.cic-btn-outline {
+    background: #ffffff;
+    color: #203652;
+    border: 2px solid #7d8b9d;
+}
+
+    .cic-btn-outline:hover {
+        background: #eaf0f7;
+    }
+
+/* ---------- Summary chips ---------- */
+
+.cic-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cic-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 15px;
+    background: #eef2f7;
+    color: #24364f;
+    font-size: 12px;
+}
+
+.cic-chip-warning {
+    background: #fde8ef;
+    color: #b4235a;
+}
+
+/* ---------- Toolbar: catalog number + action buttons ---------- */
+
+.cic-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.cic-catalog {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+}
+
+    .cic-catalog .input-group {
+        flex: 1;
+    }
+
+.cic-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ---------- Result table ---------- */
+
+.cic-table-wrap {
+    overflow: auto;
+    max-height: 60vh;
+    border: 1px solid #d5dce6;
+    border-radius: 6px;
+}
+
+.cic-table {
+    width: 100%;
+    min-width: 1500px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+    color: #24364f;
+}
+
+    .cic-table th,
+    .cic-table td {
+        padding: 6px 8px;
+        border-right: 1px solid #e5eaf1;
+        border-bottom: 1px solid #e5eaf1;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .cic-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: #eef2f7;
+        color: #24364f;
+        font-weight: 700;
+        text-align: center;
+        line-height: 1.3;
+        border-bottom: 1px solid #c8d2df;
+    }
+
+        /* Columns the user can edit (red headings in the original design) */
+        .cic-table thead th.cic-col-edit {
+            color: #d32f2f;
+        }
+
+    .cic-table tbody tr:hover td {
+        background-color: #f8faff;
+    }
+
+    .cic-table td.cic-col-no {
+        text-align: right;
+        color: #66778e;
+        background-color: #f7f9fc;
+        width: 48px;
+    }
+
+    .cic-table .cic-col-flag {
+        width: 36px;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    .cic-table td.cic-col-name {
+        min-width: 240px;
+        white-space: normal;
+    }
+
+/* Items not found (no 社内品番) */
+.cic-table tbody tr.cic-row-notfound td {
+    background-color: #fff5f8;
+}
+
+.cic-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background-color: #f8d7e4;
+    color: #b4235a;
+    font-size: 12px;
+}
+
+.cic-flag-sm {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+    vertical-align: -3px;
+}
+
+/* Inputs inside table cells */
+.cic-cell-input {
+    width: 100%;
+    min-width: 70px;
+    height: 28px;
+    padding: 2px 6px;
+    font-size: 12px;
+    color: #24364f;
+    border: 1px solid #d5dce6;
+    border-radius: 4px;
+    background-color: #ffffff;
+}
+
+    .cic-cell-input:focus {
+        outline: none;
+        border-color: #d5a54e;
+        box-shadow: 0 0 0 3px #e8bd7025;
+    }
+
+.cic-cell-code {
+    min-width: 52px;
+    text-align: center;
+}
+
+/* ---------- Legend ---------- */
+
+.cic-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 10px;
+    font-size: 11px;
+    color: #52637b;
+}
+
+.cic-legend-edit {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background-color: #d32f2f;
+    vertical-align: -1px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 768px) {
+    .cic-search-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cic-catalog {
+        max-width: none;
+    }
+
+    .cic-actions .cic-btn {
+        flex: 1;
+    }
+}

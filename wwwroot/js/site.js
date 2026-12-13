@@ -61,10 +61,10 @@ document.addEventListener("DOMContentLoaded", function () {
             localStorage.setItem(COLLAPSED_KEY, String(collapsed));
         };
 
-        // Restore the collapsed state saved on the previous page
-        if (isDesktop() && localStorage.getItem(COLLAPSED_KEY) === "true") {
-            setDesktopCollapsed(true);
-        }
+        // The saved collapsed state is already applied by the inline script at the top of
+        // <body> in _Layout.cshtml (before the sidebar is drawn). Only sync the button here.
+        toggleButton.setAttribute("aria-expanded",
+            String(isDesktop() && !document.body.classList.contains("sidebar-collapsed")));
 
         toggleButton.addEventListener("click", function () {
 
@@ -88,6 +88,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             });
+
+        });
+
+        // Remember which menu groups (e.g. Admin) are open, so they stay open on the next page.
+        // _Layout.cshtml reads the "menu_{id}" cookie and renders the group already open.
+        sidebar.querySelectorAll(".collapse[id]").forEach(group => {
+
+            const saveState = (state) => {
+                document.cookie = "menu_" + group.id + "=" + state + "; path=/; max-age=31536000; samesite=lax";
+            };
+
+            group.addEventListener("shown.bs.collapse", () => saveState("open"));
+            group.addEventListener("hidden.bs.collapse", () => saveState("closed"));
 
         });
 

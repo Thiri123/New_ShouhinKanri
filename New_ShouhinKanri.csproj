@@ -15,4 +15,12 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Models\Auth\" />
+    <Folder Include="Models\ItemImport\" />
+    <Folder Include="Services\Admin\" />
+    <Folder Include="Services\Auth\" />
+    <Folder Include="Services\ItemImport\" />
+  </ItemGroup>
+
 </Project>
