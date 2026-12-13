@@ -1,0 +1,35 @@
+﻿@*
+    Workflow step tabs. The page sets ViewData["TopMenu"] to the label of its step
+    and adds <partial name="_StepTabs" /> at the top of its content.
+*@
+@{
+    var topMenu = ViewData["TopMenu"]?.ToString();
+    string StepClass(string label) => topMenu == label ? "active" : "";
+}
+
+<div class="row g-2" role="tablist" aria-label="Workflow Steps">
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a asp-controller="Home" asp-action="Index"
+           class="btn step-btn w-100 @StepClass("カタログ品番存在チェック")">
+            カタログ品番存在チェック
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a asp-controller="Users" asp-action="UsersStep1"
+           class="btn step-btn w-100 @StepClass("SKU詳細設定（商品）")">
+            SKU詳細設定（商品）
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a asp-controller="Customer" asp-action="Index"
+           class="btn step-btn w-100 @StepClass("SKU詳細設定（金額）")">
+            SKU詳細設定（金額）
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <a asp-controller="Order" asp-action="Index"
+           class="btn step-btn w-100 @StepClass("確認")">
+            確認
+        </a>
+    </div>
+</div>

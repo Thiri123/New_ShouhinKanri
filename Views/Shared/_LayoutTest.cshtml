@@ -1,6 +1,20 @@
-﻿
+﻿@{
+    // Current route, used to highlight the active sidebar link and open its group
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    bool IsController(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+
+    string ActiveClass(string controller, string action) =>
+        IsController(controller) && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase)
+            ? "active" : "";
+
+    var itemsOpen = IsController("Item");
+    var usersOpen = IsController("User");
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,126 +25,167 @@
           rel="stylesheet" />
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-          rel="stylesheet" />   
-    <link href="~/css/Itemmanage.css" rel="stylesheet" />
+          rel="stylesheet" />
+    <link href="~/css/Itemmanage.css" rel="stylesheet" asp-append-version="true" />
 </head>
 
 <body>
 
-    <div class="app-container">
+    <!-- TOP NAVIGATION -->
+    <nav class="navbar top-navbar fixed-top px-3 py-0">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="navbar-brand d-flex align-items-center gap-2 m-0 p-0 brand-logo fw-bold">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f2bf60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span><span class="text-white">ITEM</span> <span class="brand-gold">MANAGEMENT</span></span>
+            </a>
 
-        <!-- TOP NAVIGATION -->
-        <header class="top-navbar">
-
-            <div class="brand-area">
-                <i class="bi bi-box-seam brand-icon"></i>
-                <span>  <b>商品管理システム</b></span>
-            </div>
-
-            <button class="sidebar-toggle" id="sidebarToggle">
-                <i class="bi bi-list"></i>
+            <!-- Sidebar toggle -->
+            <button class="btn menu-toggle-btn border-0 p-0" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-expanded="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="3" y1="5" x2="21" y2="5"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                    <line x1="3" y1="15" x2="21" y2="15"></line>
+                    <line x1="3" y1="20" x2="21" y2="20"></line>
+                </svg>
             </button>
+        </div>
+    </nav>
 
-            <div class="top-right">
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-                <div class="admin-info">
-                    <i class="bi bi-person-circle"></i>
-                    <span>Administrator</span>
-                   @*  <i class="bi bi-chevron-down"></i> *@
-                </div>
+    <div class="app-wrapper">
 
-            </div>
-        </header>
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar" id="appSidebar" aria-label="Sidebar navigation">
+            <ul class="nav flex-column sidebar-nav p-2 gap-1">
 
-        <div class="main-wrapper">
+                <!-- Dashboard -->
+                <li class="nav-item position-relative">
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="nav-btn @ActiveClass("Home", "Index")"
+                       data-label="Dashboard">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-house-door fs-6"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </span>
+                    </a>
+                </li>
 
-
-            <aside class="sidebar collapsed" id="sidebar">
-                <!-- Other menus -->
-
-                <a asp-controller="Home"
-                   asp-action="Index"
-                   class="sidebar-link active">
-
-                    <i class="bi bi-house-door"></i>
-                    <span>Dashboard</span>
-                </a>
-
-                <a asp-controller="Home"
-                   asp-action="Index"
-                   class="sidebar-link">
-
-                    <i class="bi bi-box"></i>
-                    <span>Items</span>
-                    <i class="bi bi-chevron-down ms-auto"></i>
-                </a>
-                <div class="sidebar-heading">
-                    <i class="bi bi-people"></i>
-                    <span>Users</span>
-                    <i class="bi bi-chevron-up ms-auto"></i>
-                </div>
-
-                <a asp-controller="User"
-                   asp-action="Create"
-                   class="sidebar-link">
-
-                    <i class="bi bi-person-plus-fill"></i>
-                    <span>User Entry</span>
-                </a>
-
-                <a asp-controller="User"
-                   asp-action="Index"
-                   class="sidebar-link">
-
-                    <i class="bi bi-list-ul"></i>
-                    <span>User List</span>
-                </a>
-
-                <!-- User Footer -->
-               @*  <div class="sidebar-user-footer">
-
-                    <div class="user-profile">
-
-                        <div class="user-avatar">
-                            <i class="bi bi-person-fill"></i>
-                        </div>
-
-                        <div class="user-details">
-                            <div class="user-name">                             
-                                @(User.Identity?.Name ?? "Administrator")
-                            </div>                         
-                        </div>
-
-                        <a asp-controller="Auth"
-                           asp-action="Logout"
-                           class="user-logout">
-                            <i class="bi bi-box-arrow-right"></i>
-                        </a>
-
+                <!-- Items -->
+                <li class="nav-item position-relative">
+                    <button class="nav-btn" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#itemsCollapse"
+                            aria-expanded="@(itemsOpen ? "true" : "false")" aria-controls="itemsCollapse"
+                            data-label="Items">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-box fs-6"></i>
+                            <span class="nav-text">Items</span>
+                        </span>
+                        <i class="bi bi-chevron-down chevron-icon"></i>
+                    </button>
+                    <div class="collapse sub-nav mt-1 @(itemsOpen ? "show" : "")" id="itemsCollapse">
+                        <ul class="nav flex-column gap-1">
+                            <li class="nav-item">
+                                <a asp-controller="Item"
+                                   asp-action="Index"
+                                   class="nav-btn @ActiveClass("Item", "Index")">
+                                    <span class="nav-text">Item List</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="Item"
+                                   asp-action="Create"
+                                   class="nav-btn @ActiveClass("Item", "Create")">
+                                    <span class="nav-text">Item Entry</span>
+                                </a>
+                            </li>
+                        </ul>
                     </div>
+                </li>
 
-                </div> *@
+                <!-- Users -->
+                <li class="nav-item position-relative">
+                    <button class="nav-btn" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#usersCollapse"
+                            aria-expanded="@(usersOpen ? "true" : "false")" aria-controls="usersCollapse"
+                            data-label="Users">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-people fs-6"></i>
+                            <span class="nav-text">Users</span>
+                        </span>
+                        <i class="bi bi-chevron-down chevron-icon"></i>
+                    </button>
+                    <div class="collapse sub-nav mt-1 @(usersOpen ? "show" : "")" id="usersCollapse">
+                        <ul class="nav flex-column gap-1">
+                            <li class="nav-item">
+                                <a asp-controller="User"
+                                   asp-action="Create"
+                                   class="nav-btn @ActiveClass("User", "Create")">
+                                    <span class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-person-plus"></i>
+                                        <span class="nav-text">User Entry</span>
+                                    </span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="User"
+                                   asp-action="Index"
+                                   class="nav-btn @ActiveClass("User", "Index")">
+                                    <span class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-list-ul"></i>
+                                        <span class="nav-text">User List</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
 
-            </aside>
+            <!-- Sidebar footer with waves -->
+            <div class="sidebar-footer mt-auto">
+                <svg class="wave-bg" viewBox="0 0 260 80" preserveAspectRatio="none">
+                    <path d="M0,45 Q70,5 150,42 T260,30 L260,80 L0,80 Z" fill="#18437e" opacity="0.85"></path>
+                    <path d="M0,58 Q85,22 175,52 T260,45 L260,80 L0,80 Z" fill="#c9963b" opacity="0.9"></path>
+                </svg>
 
-            <!-- MAIN CONTENT -->
-            <main class="content-area">
+                <div class="footer-content d-flex flex-column gap-2">
+                    <div class="d-flex align-items-center gap-2" title="Administrator">
+                        <i class="bi bi-person fs-6"></i>
+                        <span class="nav-text">Administrator</span>
+                    </div>
+                    @* TODO: point to the logout action once authentication is implemented *@
+                    <a href="#" class="logout-link" aria-label="Logout" title="Logout">
+                        <i class="bi bi-box-arrow-right fs-6"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-workspace">
+            <div class="container-fluid px-0">
 
                 @RenderBody()
 
-            </main>
-
-        </div>       
+            </div>
+        </main>
 
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="~/js/site.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
-
-
 
 </body>
 </html>
