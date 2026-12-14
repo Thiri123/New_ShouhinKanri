@@ -27,7 +27,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link href="~/css/Itemmanage.css" rel="stylesheet" asp-append-version="true" />
-
+    <link href="~/lib/datatables-bs5/datatables.min.css" rel="stylesheet" asp-append-version="true" />
     @* Page-specific stylesheets: @section Styles { <link ... /> } *@
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -173,7 +173,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
-
+    <link href="~/lib/datatables-bs5/datatables.min.js" asp-append-version="true" />
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>
