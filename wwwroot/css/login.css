@@ -103,13 +103,6 @@
     background: linear-gradient(90deg, transparent, var(--gold-accent), transparent);
 }
 
-.login-brand-text {
-    margin: 0;
-    font-size: 0.85rem;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.85);
-}
-
 .login-waves {
     position: absolute;
     left: 0;
@@ -131,18 +124,11 @@
 }
 
 .login-title {
-    margin: 0;
+    margin: 0 0 1.5rem;
     text-align: center;
     font-size: 1.9rem;
     font-weight: 800;
     color: #112846;
-}
-
-.login-subtitle {
-    margin: 0.35rem 0 1.5rem;
-    text-align: center;
-    font-size: 0.9rem;
-    color: #52637b;
 }
 
 .login-form {
@@ -204,11 +190,10 @@
         color: #24364f;
     }
 
-/* Remember me + forgot password */
+/* Remember me */
 .login-options {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
     font-size: 0.82rem;
 }
@@ -232,16 +217,6 @@
         font-size: 0.82rem;
         font-weight: 500;
         color: #24364f;
-    }
-
-.login-link {
-    color: #1d6fd8;
-    text-decoration: none;
-    font-weight: 500;
-}
-
-    .login-link:hover {
-        text-decoration: underline;
     }
 
 /* Buttons */
@@ -271,34 +246,6 @@
     .login-btn-primary:hover {
         background: var(--navy-hover);
         color: #ffffff;
-    }
-
-.login-btn-outline {
-    border: 1.5px solid #24364f;
-    background: #ffffff;
-    color: #24364f;
-}
-
-    .login-btn-outline:hover {
-        background: #eef2f7;
-        color: #112846;
-    }
-
-/* "or" divider */
-.login-divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.8rem;
-    color: #8490a1;
-}
-
-    .login-divider::before,
-    .login-divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: #d5dce6;
     }
 
 /* ---------- Responsive ---------- */
