@@ -8,7 +8,9 @@
     string ActiveClass(params string[] controllers) => IsController(controllers) ? "active" : "";
 
     // The ItemImport pages are opened from the Dashboard tabs, so Dashboard stays highlighted on them
-    var dashboardActive = ActiveClass("Dashboard", "ItemImport");
+    var dashboardActive = ActiveClass("Dashboard", "Index");
+
+    var productActive = ActiveClass("ItemImport", "CatalogItemCheck");
     // A menu group is open on its own pages, or when the user left it open (cookie written by site.js)
     bool IsGroupOpen(string collapseId) => Context.Request.Cookies["menu_" + collapseId] == "open";
 
@@ -92,6 +94,18 @@
                     </a>
                 </li>
 
+                <!-- Item Steps -->
+                <li class="nav-item position-relative">
+                    <a asp-controller="ItemImport" asp-action="CatalogItemCheck" class="nav-btn @productActive"
+                       data-label="ProductManagement">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-boxes fs-6"></i>
+                            <span class="nav-text">Product Management</span>
+                        </span>
+                    </a>
+                </li>
+
+
                 <!-- Admin -->
                 <li class="nav-item position-relative">
                     <button class="nav-btn" type="button" data-bs-toggle="collapse" data-bs-target="#adminCollapse"
@@ -139,24 +153,26 @@
 
             <!-- Sidebar footer with waves -->
             <div class="sidebar-footer mt-auto">
-                <svg class="wave-bg" viewBox="0 0 260 80" preserveAspectRatio="none">
-                    <path d="M0,45 Q70,5 150,42 T260,30 L260,80 L0,80 Z" fill="#18437e" opacity="0.85"></path>
-                    <path d="M0,58 Q85,22 175,52 T260,45 L260,80 L0,80 Z" fill="#c9963b" opacity="0.9"></path>
-                </svg>
-
-                <div class="footer-content d-flex flex-column gap-2">
-                    <div class="d-flex align-items-center gap-2" title="Administrator">
-                        <i class="bi bi-person fs-6"></i>
+                <div class="footer-content d-flex flex-column gap-1">
+                    <div class="user-info d-flex align-items-center gap-1" title="Administrator">
+                        <i class="bi bi-person fs-5"></i>
                         <span class="nav-text">Administrator</span>
+                        <form asp-controller="Auth" asp-action="Logout" method="post" class="m-2">
+                            <button type="submit" class="logout-link border-0 bg-transparent p-0" aria-label="Logout"
+                                    title="Logout">
+                                <i class="bi bi-box-arrow-right fs-5"></i>
+                            </button>
+                        </form>
                     </div>
-                    <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
-                        <button type="submit" class="logout-link border-0 bg-transparent p-0" aria-label="Logout"
-                                title="Logout">
-                            <i class="bi bi-box-arrow-right fs-6"></i>
-                        </button>
-                    </form>
+                    <svg class="wave-bg" viewBox="0 25 270 80" preserveAspectRatio="none">
+                        <path d="M0,45 Q70,5 150,42 T260,30 L260,80 L0,80 Z" fill="#18437e" opacity="0.85"></path>
+                        <path d="M0,58 Q85,22 175,52 T260,45 L260,80 L0,80 Z" fill="#c9963b" opacity="0.9"></path>
+                    </svg>
+
                 </div>
+
             </div>
+        
         </aside>
 
         <!-- MAIN CONTENT -->

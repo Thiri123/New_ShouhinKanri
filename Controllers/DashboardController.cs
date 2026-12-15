@@ -16,7 +16,8 @@ namespace New_ShouhinKanri.Controllers
         // The Dashboard opens on the first item import step (カタログ品番存在チェック)
         public IActionResult Index()
         {
-            return RedirectToAction("CatalogItemCheck", "ItemImport");
+            //return RedirectToAction("CatalogItemCheck", "ItemImport");
+            return View();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
