@@ -117,7 +117,8 @@
 
                         <input asp-for="Entry.UserName"
                                class="form-control"
-                               maxlength="100" />
+                               maxlength="200"
+                               placeholder="Enter UserName" />
                     </div>
 
                     <span asp-validation-for="Entry.UserName"
@@ -142,11 +143,9 @@
                         <input asp-for="Entry.Password"
                                type="password"
                                class="form-control"
-                               maxlength="255"
+                               maxlength="300"
                                autocomplete="new-password"
-                               placeholder="@(Model.Entry.IsEdit
-                                                                                         ? "Leave blank to keep current password"
-                                                                                         : "Enter password")" />
+                               placeholder="@(Model.Entry.IsEdit  ? "Leave blank to keep current password" : "Enter password")" />
 
                         <span class="input-group-text password-toggle"
                               title="Show / hide password">

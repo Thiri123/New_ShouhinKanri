@@ -9,7 +9,7 @@ namespace New_ShouhinKanri.Admin.Controllers
     [Route("Admin/[controller]")]
     public class UserManagementController : Controller
     {
-        private const int PageSize = 10;
+        private const int PageSize = 8;
 
         private readonly IUserManagementService _service;
 
