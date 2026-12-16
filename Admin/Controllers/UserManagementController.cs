@@ -1,108 +1,239 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using New_ShouhinKanri.Models;
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using New_ShouhinKanri.Models.Admin;
+using New_ShouhinKanri.Services.Admin;
 
 namespace New_ShouhinKanri.Admin.Controllers
 {
-    // URL: /Admin/UserManagement
-    // Views: Admin/Views/UserManagement/ (table: M_User)
     [Route("Admin/[controller]")]
     public class UserManagementController : Controller
     {
         private const int PageSize = 10;
 
-        // TODO: replace with ShouhinKanriDbContext.MUsers once the database is connected
-        private static readonly List<MUser> SampleUsers = new()
-        {
-            new MUser { UserId = 1, UserName = "Alice Johnson", Role = UserRoles.Admin, CreatedDateTime = new DateTime(2025, 7, 1, 10, 30, 0) },
-            new MUser { UserId = 2, UserName = "Bob Smith", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 28, 14, 20, 0) },
-            new MUser { UserId = 3, UserName = "Charlie Brown", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 25, 9, 15, 0) },
-            new MUser { UserId = 4, UserName = "Diana Lee", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 20, 16, 40, 0) },
-            new MUser { UserId = 1011, UserName = "Ethan Davis", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 18, 11, 25, 0) },
-        };
+        private readonly IUserManagementService _service;
 
-        // GET /Admin/UserManagement?search=&page=&editId=
+        public UserManagementController(
+            IUserManagementService service)
+        {
+            _service = service;
+        }
+
+        // ==================================
+        // GET: /Admin/UserManagement
+        // ==================================
+
         [HttpGet("")]
-        public IActionResult Index(string? search, int page = 1, int? editId = null)
+        public async Task<IActionResult> Index(string? search,int page = 1,string? editId = null)
         {
-            var model = BuildModel(search, page);
+            var model = await BuildModel(search, page);
 
-            // Edit icon: load the user into the entry form
-            if (editId.HasValue)
+            // Load selected user into Entry form
+            if (!string.IsNullOrWhiteSpace(editId))
             {
-                var user = SampleUsers.FirstOrDefault(u => u.UserId == editId.Value);
+                var user = model.Users.FirstOrDefault(
+                    u => u.UserId == editId);
+
+                // If not in current page, search all records
+                if (user == null)
+                {
+                    var allUsers = await _service.GetUserList();
+
+                    user = allUsers.FirstOrDefault(
+                        u => u.UserId == editId);
+                }
+
                 if (user != null)
                 {
                     model.Entry = new UserEntryViewModel
                     {
                         UserId = user.UserId,
                         UserName = user.UserName,
-                        Role = user.Role ?? UserRoles.User
+                        Role = user.Role,
+                        IsEdit = true
                     };
                 }
             }
 
-            return View(model);
+            return View(
+                "~/Admin/Views/UserManagement/Index.cshtml",
+                model);
         }
 
-        // POST /Admin/UserManagement/Save
+        // Save or Update
         [HttpPost("Save")]
         [ValidateAntiForgeryToken]
-        public IActionResult Save([Bind(Prefix = "Entry")] UserEntryViewModel entry)
+        public async Task<IActionResult> Save(UserManagementViewModel model)
         {
-            if (!entry.IsEdit && string.IsNullOrWhiteSpace(entry.Password))
+            var entry = model.Entry;
+
+            // UserID validation
+            if (string.IsNullOrWhiteSpace(entry.UserId) ||
+                !System.Text.RegularExpressions.Regex.IsMatch(
+                    entry.UserId, @"^[A-Za-z0-9]{4}$"))
             {
-                ModelState.AddModelError("Entry.Password", "Password is required.");
+                ModelState.AddModelError(
+                    "Entry.UserId",
+                    "User ID must contain exactly 4 letters or numbers.");
+            }
+
+            // Password required only when inserting
+            if (!entry.IsEdit &&
+                string.IsNullOrWhiteSpace(entry.Password))
+            {
+                ModelState.AddModelError(
+                    "Entry.Password",
+                    "Password is required.");
             }
 
             if (!ModelState.IsValid)
             {
-                var model = BuildModel(null, 1);
-                model.Entry = entry;
+                model.Users = await _service.GetUserList();
                 return View(nameof(Index), model);
             }
 
-            // TODO: insert or update M_User (store a hashed password, never plain text)
-            TempData["Message"] = $"User \"{entry.UserName}\" was not saved: the database is not connected yet.";
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        // POST /Admin/UserManagement/Delete/5
-        [HttpPost("Delete/{id:int}")]
-        [ValidateAntiForgeryToken]
-        public IActionResult Delete(int id)
-        {
-            // TODO: delete (or set DeleteDateTime on) the M_User row
-            TempData["Message"] = $"User {id:D4} was not deleted: the database is not connected yet.";
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        private UserManagementViewModel BuildModel(string? search, int page)
-        {
-            var query = SampleUsers.AsEnumerable();
-
-            if (!string.IsNullOrWhiteSpace(search))
+            try
             {
-                var keyword = search.Trim();
-                query = query.Where(u =>
-                    (u.UserName ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                    u.UserId.ToString("D4").Contains(keyword));
+                if (entry.IsEdit)
+                {
+                    // UPDATE
+                    bool result = await _service.UpdateUser(entry);
+
+                    if (result)
+                    {
+                        TempData["Message"] =
+                            "User updated successfully!";
+                    }
+                    else
+                    {
+                        TempData["ErrorMessage"] =
+                            "User update failed. User ID was not found.";
+                    }
+                }
+                else
+                {
+                    var users = await _service.GetUserList();
+
+                    bool isDuplicate = users.Any(u =>
+                        string.Equals(
+                            u.UserId,
+                            entry.UserId,
+                            StringComparison.OrdinalIgnoreCase));
+
+                    if (isDuplicate)
+                    {
+                        TempData["ErrorMessage"] =
+                            "This UserID already exists. Please enter a different UserID.";
+
+                        return RedirectToAction(nameof(Index));
+                    }
+                    // INSERT
+                    bool result = await _service.M_User_Insert(entry);
+                    if (result)
+                    {
+                        TempData["Message"] =
+                           "User inserted successfully!";
+                    }
+                    else
+                    {
+                        TempData["ErrorMessage"] =
+                           "User insertion failed.";
+                    }
+                    //if (result == 0)
+                    //{
+                    //    TempData["Message"] =
+                    //        "User inserted successfully!";
+                    //}
+                    //else
+                    //{
+                    //    TempData["ErrorMessage"] =
+                    //        "User insertion failed.";
+                    //}
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] =
+                    "An error occurred while saving user information.";
             }
 
-            var totalCount = query.Count();
-            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+            return RedirectToAction(nameof(Index));
+        }
+        // ==================================
+        // POST: DELETE USER
+        // ==================================
+
+        [HttpPost("Delete/{id}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(string id)
+        {
+            await _service.DeleteUser(id);
+
+            TempData["Message"] = $"User {id} deleted successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        // ==================================
+        // BUILD USER MANAGEMENT PAGE
+        // ==================================
+        private async Task<UserManagementViewModel> BuildModel(string? search,int page)
+        {
+            var allUsers = await _service.GetUserList();
+
+            IEnumerable<UserListModel> query = allUsers;
+
+            // Search
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string keyword = search.Trim();
+
+                query = query.Where(u =>
+                    (u.UserName ?? "").Contains(
+                        keyword,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    (u.UserId ?? "").Contains(
+                        keyword,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Total count
+            int totalCount = query.Count();
+
+            // Pagination
+            int totalPages = Math.Max(
+                1,
+                (int)Math.Ceiling(
+                    totalCount / (double)PageSize));
+            int firstItem = totalCount == 0
+                         ? 0
+                    : (page - 1) * PageSize + 1;
+
+            int lastItem = Math.Min(page * PageSize, totalCount);
+
+
             page = Math.Clamp(page, 1, totalPages);
 
             return new UserManagementViewModel
             {
-                NextUserId = SampleUsers.Count == 0 ? 1 : SampleUsers.Max(u => u.UserId) + 1,
-                Users = query.OrderBy(u => u.UserId).Skip((page - 1) * PageSize).Take(PageSize).ToList(),
+                NextUserId = string.Empty,
+
+                Users = query
+                    .OrderBy(u => u.UserId)
+                    .Skip((page - 1) * PageSize)
+                    .Take(PageSize)
+                    .ToList(),
+
                 Search = search,
                 Page = page,
                 PageSize = PageSize,
-                TotalCount = totalCount
+                TotalCount = totalCount,
+                FirstItem = firstItem,
+                LastItem = lastItem
             };
         }
     }
