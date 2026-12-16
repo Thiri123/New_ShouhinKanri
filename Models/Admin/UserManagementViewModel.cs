@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 
 namespace New_ShouhinKanri.Models.Admin;
 
@@ -8,14 +9,15 @@ public static class UserRoles
     public const int User = 0;
     public const int Admin = 1;
 
-    public static string GetName(int? role) => role == Admin ? "Admin" : "User";
+    public static string GetName(int? role) =>
+        role == Admin ? "Admin" : "User";
 }
 
-// "User Entry" form
+// User Entry form
 public class UserEntryViewModel
 {
-    // null = new user, otherwise the user being edited
-    public int? UserId { get; set; }
+    // null or empty = new user, otherwise the user being edited
+    public string? UserId { get; set; }
 
     [Required(ErrorMessage = "User Name is required.")]
     [StringLength(100)]
@@ -30,7 +32,8 @@ public class UserEntryViewModel
     [Required]
     public int Role { get; set; } = UserRoles.User;
 
-    public bool IsEdit => UserId.HasValue;
+    // Check whether this is an edit operation
+    public bool IsEdit => !string.IsNullOrWhiteSpace(UserId);
 }
 
 // Whole User Management page: entry form + user list
@@ -51,9 +54,12 @@ public class UserManagementViewModel
 
     public int TotalCount { get; set; }
 
-    public int TotalPages => Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
+    public int TotalPages =>
+        Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
 
-    public int FirstItem => TotalCount == 0 ? 0 : (Page - 1) * PageSize + 1;
+    public int FirstItem =>
+        TotalCount == 0 ? 0 : (Page - 1) * PageSize + 1;
 
-    public int LastItem => Math.Min(Page * PageSize, TotalCount);
+    public int LastItem =>
+        Math.Min(Page * PageSize, TotalCount);
 }

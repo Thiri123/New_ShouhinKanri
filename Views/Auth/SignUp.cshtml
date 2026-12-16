@@ -1,0 +1,175 @@
+﻿
+@model New_ShouhinKanri.ViewModels.Auth.SignUpViewModel
+
+@{
+    ViewData["Title"] = "SignUp";
+    Layout = "_AuthLayout";
+}
+
+@section Styles {
+    <link href="~/css/login.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<div class="login-card">
+
+    <!-- LEFT: brand panel -->
+    <div class="login-brand">
+        <div class="login-brand-content">
+
+            <svg class="login-logo" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+
+            <h1 class="login-brand-title">
+                <span>商品管理</span>
+                <span class="login-gold">システム</span>
+            </h1>
+
+            <div class="login-brand-line"></div>
+        </div>
+
+        <!-- Gold waves -->
+        <svg class="login-waves" viewBox="0 0 400 140"
+             preserveAspectRatio="none" aria-hidden="true">
+
+            <path d="M0,70 C110,20 230,40 400,120 L400,140 L0,140 Z"
+                  fill="#163a68" opacity="0.7"></path>
+
+            <path d="M0,88 C120,40 250,70 400,138"
+                  fill="none" stroke="#f2bf60" stroke-width="5"></path>
+
+            <path d="M0,104 C130,62 260,92 400,150"
+                  fill="none" stroke="#f5d58e"
+                  stroke-width="2.5" opacity="0.85"></path>
+        </svg>
+    </div>
+
+    <!-- RIGHT: Sign Up form -->
+    <div class="login-form-panel">
+
+        <h2 class="login-title">新規登録</h2>
+
+        <form asp-controller="Auth"
+              asp-action="SignUp"
+              method="post"
+              class="login-form">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-2">
+            </div>
+
+            <!-- User Name -->
+            <div class="login-input">
+                <i class="bi bi-person-fill login-input-icon"></i>
+
+                <input asp-for="UserName"
+                       type="text"
+                       placeholder="User Name"
+                       autocomplete="username"
+                       aria-label="User Name"
+                       required />
+            </div>
+
+            <span asp-validation-for="UserName"
+                  class="text-danger">
+            </span>
+
+            <!-- Password -->
+            <div class="login-input">
+                <i class="bi bi-lock-fill login-input-icon"></i>
+
+                <input asp-for="Password"
+                       type="password"
+                       id="password"
+                       placeholder="Password"
+                       autocomplete="new-password"
+                       aria-label="Password"
+                       required />
+
+                <button type="button"
+                        class="password-toggle login-eye"
+                        onclick="togglePassword('password', this)"
+                        aria-label="Show / hide password">
+
+                    <i class="bi bi-eye-slash"></i>
+                </button>
+            </div>
+
+            <span asp-validation-for="Password"
+                  class="text-danger">
+            </span>
+
+            <!-- Confirm Password -->
+            <div class="login-input">
+                <i class="bi bi-lock-fill login-input-icon"></i>
+
+                <input asp-for="ConfirmPassword"
+                       type="password"
+                       id="confirmPassword"
+                       placeholder="Confirm Password"
+                       autocomplete="new-password"
+                       aria-label="Confirm Password"
+                       required />
+
+                <button type="button"
+                        class="password-toggle login-eye"
+                        onclick="togglePassword('confirmPassword', this)"
+                        aria-label="Show / hide password">
+
+                    <i class="bi bi-eye-slash"></i>
+                </button>
+            </div>
+
+            <span asp-validation-for="ConfirmPassword"
+                  class="text-danger">
+            </span>
+
+            <!-- Sign Up Button -->
+            <button type="submit" class="login-btn login-btn-primary">
+                <i class="bi bi-person-plus-fill"></i> Sign Up
+            </button>
+
+            <!-- Login Link -->
+            <div class="text-center mt-3">
+                <span>Already have an account?</span>
+                <a asp-controller="Auth"
+                   asp-action="Login">
+                    Login
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function togglePassword(inputId, button) {
+
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector("i");
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("bi-eye-slash");
+                icon.classList.add("bi-eye");
+            }
+            else {
+                input.type = "password";
+                icon.classList.remove("bi-eye");
+                icon.classList.add("bi-eye-slash");
+            }
+        }
+    </script>
+}

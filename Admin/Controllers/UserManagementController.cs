@@ -14,23 +14,23 @@ namespace New_ShouhinKanri.Admin.Controllers
         // TODO: replace with ShouhinKanriDbContext.MUsers once the database is connected
         private static readonly List<MUser> SampleUsers = new()
         {
-            new MUser { UserId = 1, UserName = "Alice Johnson", Role = UserRoles.Admin, CreatedDateTime = new DateTime(2025, 7, 1, 10, 30, 0) },
-            new MUser { UserId = 2, UserName = "Bob Smith", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 28, 14, 20, 0) },
-            new MUser { UserId = 3, UserName = "Charlie Brown", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 25, 9, 15, 0) },
-            new MUser { UserId = 4, UserName = "Diana Lee", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 20, 16, 40, 0) },
-            new MUser { UserId = 1011, UserName = "Ethan Davis", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 18, 11, 25, 0) },
+            new MUser { UserId = "1", UserName = "Alice Johnson", Role = UserRoles.Admin, CreatedDateTime = new DateTime(2025, 7, 1, 10, 30, 0) },
+            new MUser { UserId = "2", UserName = "Bob Smith", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 28, 14, 20, 0) },
+            new MUser { UserId = "3", UserName = "Charlie Brown", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 25, 9, 15, 0) },
+            new MUser { UserId = "4", UserName = "Diana Lee", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 20, 16, 40, 0) },
+            new MUser { UserId = "1011", UserName = "Ethan Davis", Role = UserRoles.User, CreatedDateTime = new DateTime(2025, 6, 18, 11, 25, 0) },
         };
 
         // GET /Admin/UserManagement?search=&page=&editId=
         [HttpGet("")]
-        public IActionResult Index(string? search, int page = 1, int? editId = null)
+        public IActionResult Index(string? search, int page = 1, string? editId = null)
         {
             var model = BuildModel(search, page);
 
             // Edit icon: load the user into the entry form
-            if (editId.HasValue)
+            if (!string.IsNullOrEmpty(editId))
             {
-                var user = SampleUsers.FirstOrDefault(u => u.UserId == editId.Value);
+                var user = SampleUsers.FirstOrDefault(u => u.UserId == editId);
                 if (user != null)
                 {
                     model.Entry = new UserEntryViewModel
@@ -71,10 +71,10 @@ namespace New_ShouhinKanri.Admin.Controllers
         // POST /Admin/UserManagement/Delete/5
         [HttpPost("Delete/{id:int}")]
         [ValidateAntiForgeryToken]
-        public IActionResult Delete(int id)
+        public IActionResult Delete(string id)
         {
             // TODO: delete (or set DeleteDateTime on) the M_User row
-            TempData["Message"] = $"User {id:D4} was not deleted: the database is not connected yet.";
+            TempData["Message"] = $"User {id.PadLeft(4, '0')} was not deleted: the database is not connected yet.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -88,7 +88,7 @@ namespace New_ShouhinKanri.Admin.Controllers
                 var keyword = search.Trim();
                 query = query.Where(u =>
                     (u.UserName ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                    u.UserId.ToString("D4").Contains(keyword));
+                   (u.UserId ?? "").PadLeft(4, '0').Contains(keyword));
             }
 
             var totalCount = query.Count();
@@ -97,7 +97,10 @@ namespace New_ShouhinKanri.Admin.Controllers
 
             return new UserManagementViewModel
             {
-                NextUserId = SampleUsers.Count == 0 ? 1 : SampleUsers.Max(u => u.UserId) + 1,
+                NextUserId = SampleUsers
+                            .Select(u => int.TryParse(u.UserId, out int id) ? id : 0)
+                            .DefaultIfEmpty(0)
+                            .Max() + 1,
                 Users = query.OrderBy(u => u.UserId).Skip((page - 1) * PageSize).Take(PageSize).ToList(),
                 Search = search,
                 Page = page,

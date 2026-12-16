@@ -368,7 +368,7 @@ public partial class ShouhinKanriDbContext : DbContext
             entity.Property(e => e.CreatedUserId).HasColumnName("CreatedUserID");
             entity.Property(e => e.DeleteDateTime).HasColumnType("datetime");
             entity.Property(e => e.ModifiedDateTime).HasColumnType("datetime");
-            entity.Property(e => e.Passwrord)
+            entity.Property(e => e.Password)
                 .HasMaxLength(300)
                 .IsUnicode(false);
             entity.Property(e => e.Role).HasDefaultValue(0);
