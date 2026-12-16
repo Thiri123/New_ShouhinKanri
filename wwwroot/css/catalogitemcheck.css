@@ -58,8 +58,16 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 14px;
+    font-size: 12px;
+    font-weight: 600;
 }
-
+    .cic-search,
+    .cic-search .cic-label,
+    .cic-search .form-control,
+    .cic-search .input-group-text,
+    .cic-search .cic-btn {
+        font-size: 12px;
+    }
 .cic-field-code {
     flex: 0 0 170px;
     align-self: flex-start;
@@ -75,8 +83,10 @@
     min-width: 260px;
 }
 
-.cic-input textarea.form-control {
+.cic-input textarea.form-control,
+text.form-control{
     min-height: 76px;
+    font-size: 12px;
 }
 
 /* ---------- Result area (inside the same card) ---------- */
@@ -173,11 +183,29 @@
     gap: 10px;
     width: 340px;
     max-width: 100%;
+    font-size:12px;
+    font-weight:600;
 }
+    .cic-catalog .cic-label,
+    .cic-catalog .input-group-text,
+    .cic-catalog .form-control {
+        font-size: 12px;
+    }
+
+    .cic-catalog .cic-label {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
 
     .cic-catalog .input-group {
-        flex: 1;
+        flex: 1 1 auto;
+        min-width: 0;
     }
+
+
+ /*   .cic-catalog .input-group {
+        flex: 1;
+    }*/
 
 .cic-actions {
     display: flex;
