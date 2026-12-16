@@ -126,7 +126,7 @@ namespace New_ShouhinKanri.Controllers
         public IActionResult Logout()
         {
             // TODO: sign out once authentication is implemented.
-            return RedirectToAction(nameof(SignUp));
+            return RedirectToAction(nameof(Login));
         }
 
         // =========================
