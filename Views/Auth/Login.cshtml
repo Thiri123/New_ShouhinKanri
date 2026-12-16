@@ -12,32 +12,29 @@
     <!-- LEFT: brand panel -->
     <div class="login-brand">
         <div class="login-brand-content">
-            <svg class="login-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                <line x1="12" y1="22.08" x2="12" y2="12"></line>
-            </svg>
+            <img src="~/images/logo.png" class="login-logo" alt="ACT GROUP" asp-append-version="true" />
 
-            <h1 class="login-brand-title">
-                <span>商品管理</span><span class="login-gold">システム</span>
-            </h1>
+            <h1 class="login-brand-title">商品管理システム</h1>
 
             <div class="login-brand-line"></div>
         </div>
 
-        <!-- Gold waves -->
+        <!-- Green waves -->
         <svg class="login-waves" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,70 C110,20 230,40 400,120 L400,140 L0,140 Z" fill="#163a68" opacity="0.7"></path>
-            <path d="M0,88 C120,40 250,70 400,138" fill="none" stroke="#f2bf60" stroke-width="5"></path>
-            <path d="M0,104 C130,62 260,92 400,150" fill="none" stroke="#f5d58e" stroke-width="2.5" opacity="0.85"></path>
+            <path d="M0,70 C110,20 230,40 400,120 L400,140 L0,140 Z" fill="#3a9e6b" opacity="0.12"></path>
+            <path d="M0,88 C120,40 250,70 400,138" fill="none" stroke="#3a9e6b" stroke-width="5"></path>
+            <path d="M0,104 C130,62 260,92 400,150" fill="none" stroke="#8fd0ad" stroke-width="2.5" opacity="0.9"></path>
         </svg>
     </div>
 
     <!-- RIGHT: sign-in form -->
     <div class="login-form-panel">
 
-        <h2 class="login-title">サインイン</h2>
+        <div class="login-heading">
+            <h2 class="login-title">サインイン</h2>
+            <span class="login-title-bar" aria-hidden="true"></span>
+            <p class="login-subtitle">ユーザー名とパスワードを入力してください</p>
+        </div>
         <form asp-controller="Auth" asp-action="Login" method="post" class="login-form">
 
             <div class="login-input">

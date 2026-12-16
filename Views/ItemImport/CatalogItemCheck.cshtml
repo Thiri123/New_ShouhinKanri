@@ -33,9 +33,10 @@
 
 <div class="cic-page mt-3">
 
-    <!-- SEARCH CONDITIONS -->
+    <!-- One card: search conditions on top, result below -->
     <div class="cic-card">
 
+        <!-- SEARCH CONDITIONS -->
         <div class="cic-section-title">
             <div class="cic-tab">
                 <i class="bi bi-search"></i>
@@ -43,83 +44,71 @@
             </div>
         </div>
 
-        <form asp-controller="ItemImport" asp-action="CatalogItemCheck" method="get">
-            <div class="row g-3">
+        <form asp-controller="ItemImport" asp-action="CatalogItemCheck" method="get" class="cic-search">
 
-                <!-- Brand -->
-                <div class="col-12 col-md-4 col-xl-3">
-                    <label class="cic-label" for="brandCode">ブランドコード <span class="cic-required">*</span></label>
-                    <div class="input-group cic-input">
-                        <span class="input-group-text"><i class="bi bi-tag-fill"></i></span>
-                        <input type="text" class="form-control" id="brandCode" name="brandCode"
-                               value="@brandCode" maxlength="6" />
-                    </div>
-                </div>
-                <div class="col-12 col-md-8 col-xl-4">
-                    <label class="cic-label" for="brandName">ブランド名</label>
-                    <div class="cic-input">
-                        <input type="text" class="form-control" id="brandName" value="@brandName" readonly tabindex="-1" />
-                    </div>
-                </div>
-
-                <!-- Maker item numbers -->
-                <div class="col-12">
-                    <label class="cic-label" for="makerItems">メーカー品番 <span class="cic-required">*</span></label>
-                    <div class="cic-search-row">
-                        <div class="cic-input flex-grow-1">
-                            <textarea class="form-control" id="makerItems" name="makerItems" rows="4"
-                                      placeholder="例）ABC-001,ABC-009,ABC-012">@makerItems</textarea>
-                            <div class="cic-hint">
-                                <i class="bi bi-info-circle"></i> カンマ区切り、または改行で複数入力できます
-                            </div>
-                        </div>
-                        <button type="submit" class="cic-btn cic-btn-primary">
-                            <i class="bi bi-search"></i> 検索
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <!-- SEARCH RESULT -->
-    <div class="cic-card mt-3">
-
-        <div class="cic-result-header">
-            <div class="cic-tab">
-                <i class="bi bi-list-check"></i>
-                <span>検索結果</span>
-            </div>
-
-            <div class="cic-summary">
-                <span class="cic-chip"><i class="bi bi-collection"></i> 件数 <b>@rows.Count</b> 件</span>
-                <span class="cic-chip cic-chip-warning"><i class="bi bi-x-lg"></i> 未登録 <b>@notFoundCount</b> 件</span>
-            </div>
-        </div>
-
-        <!-- Catalog number + actions -->
-        <div class="cic-toolbar">
-            <div class="cic-catalog">
-                <label class="cic-label mb-0" for="catalogNo">カタログ番号</label>
+            <!-- Brand -->
+            <div class="cic-field cic-field-code">
+                <label class="cic-label" for="brandCode">ブランドコード <span class="cic-required">*</span></label>
                 <div class="input-group cic-input">
-                    <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
-                    <input type="text" class="form-control" id="catalogNo" name="catalogNo" value="@catalogNo" maxlength="50" />
+                    <span class="input-group-text"><i class="bi bi-tag-fill"></i></span>
+                    <input type="text" class="form-control" id="brandCode" name="brandCode"
+                           value="@brandCode" maxlength="6" />
+                </div>
+            </div>
+            <div class="cic-field cic-field-name">
+                <label class="cic-label" for="brandName">ブランド名</label>
+                <div class="cic-input">
+                    <input type="text" class="form-control" id="brandName" value="@brandName" readonly tabindex="-1" />
                 </div>
             </div>
 
-            <div class="cic-actions">
-                @* TODO: connect to ItemImportController actions *@
-                <button type="button" class="cic-btn cic-btn-outline">
-                    <i class="bi bi-download"></i> 初期データ取込
-                </button>
-                <button type="button" class="cic-btn cic-btn-outline">
-                    <i class="bi bi-arrow-repeat"></i> 再検索
-                </button>
-                <button type="button" class="cic-btn cic-btn-primary">
-                    <i class="bi bi-diagram-3"></i> SKU展開
-                </button>
+            <!-- Maker item numbers + search button -->
+            <div class="cic-field cic-field-items">
+                <label class="cic-label" for="makerItems">メーカー品番 <span class="cic-required">*</span></label>
+                <div class="cic-input">
+                    <textarea class="form-control" id="makerItems" name="makerItems" rows="3"
+                              title="カンマ区切り、または改行で複数入力できます"
+                              placeholder="例）ABC-001,ABC-009,ABC-012">@makerItems</textarea>
+                </div>
             </div>
-        </div>
+            <button type="submit" class="cic-btn cic-btn-primary cic-search-btn">
+                <i class="bi bi-search"></i> 検索
+            </button>
+        </form>
+
+        <!-- SEARCH RESULT -->
+        <div class="cic-result">
+
+            <!-- Catalog number + counts | actions -->
+            <div class="cic-toolbar">
+                <div class="cic-toolbar-left">
+                    <div class="cic-catalog">
+                        <label class="cic-label mb-0" for="catalogNo">カタログ番号</label>
+                        <div class="input-group cic-input">
+                            <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
+                            <input type="text" class="form-control" id="catalogNo" name="catalogNo" value="@catalogNo" maxlength="50" />
+                        </div>
+                    </div>
+
+                    <div class="cic-summary">
+                        <span class="cic-chip"><i class="bi bi-collection"></i> 件数 <b>@rows.Count</b> 件</span>
+                        <span class="cic-chip cic-chip-warning"><i class="bi bi-x-lg"></i> 未登録 <b>@notFoundCount</b> 件</span>
+                    </div>
+                </div>
+
+                <div class="cic-actions">
+                    @* TODO: connect to ItemImportController actions *@
+                    <button type="button" class="cic-btn cic-btn-outline">
+                        <i class="bi bi-download"></i> 初期データ取込
+                    </button>
+                    <button type="button" class="cic-btn cic-btn-outline">
+                        <i class="bi bi-arrow-repeat"></i> 再検索
+                    </button>
+                    <button type="button" class="cic-btn cic-btn-primary">
+                        <i class="bi bi-diagram-3"></i> SKU展開
+                    </button>
+                </div>
+            </div>
 
         <!-- Result table -->
         <div class="cic-table-wrap">
@@ -136,16 +125,16 @@
                         <th>社内品番</th>
                         <th class="cic-col-name">商品名</th>
                         <th class="text-end">税込定価</th>
-                        <th class="cic-col-edit">基本単位<br />コード</th>
-                        <th class="cic-col-edit">販売単位<br />コード</th>
-                        <th class="cic-col-edit">税区分</th>
-                        <th class="cic-col-edit">年度区分</th>
+                        <th class="cic-col-edit"><span class="cic-vertical">基本単位コード</span></th>
+                        <th class="cic-col-edit"><span class="cic-vertical">販売単位コード</span></th>
+                        <th class="cic-col-edit"><span class="cic-vertical">税区分</span></th>
+                        <th class="cic-col-edit"><span class="cic-vertical">年度区分</span></th>
                         <th>年度名</th>
-                        <th class="cic-col-edit">シーズン<br />区分</th>
+                        <th class="cic-col-edit"><span class="cic-vertical">シーズン区分</span></th>
                         <th>シーズン名</th>
-                        <th class="cic-col-edit">競技<br />コード</th>
+                        <th class="cic-col-edit"><span class="cic-vertical">競技コード</span></th>
                         <th>競技名</th>
-                        <th class="cic-col-edit">分類<br />コード</th>
+                        <th class="cic-col-edit"><span class="cic-vertical">分類コード</span></th>
                         <th>分類名</th>
                     </tr>
                 </thead>
@@ -184,10 +173,6 @@
             </table>
         </div>
 
-        <!-- Legend -->
-        <div class="cic-legend">
-            <span><span class="cic-legend-edit"></span> 赤字の項目は入力・修正できます</span>
-            <span><span class="cic-flag cic-flag-sm"><i class="bi bi-x-lg"></i></span> 社内品番が未登録の品番</span>
         </div>
     </div>
 </div>
