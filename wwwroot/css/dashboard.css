@@ -1,0 +1,265 @@
+/* =================================
+   DASHBOARD  (Views/Dashboard/Index.cshtml)  "dsb-" classes
+   Loaded after catalogitemcheck.css: uses its card, section title and
+   table classes ("cic-"), and the variables from Itemmanage.css.
+================================= */
+
+/* ---------- Period: 今日 / 1週間 / 1ヶ月 ---------- */
+
+.dsb-period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 14px;
+}
+
+.dsb-period-tabs {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid #d5dce6;
+    border-radius: 25px;
+    background-color: #ffffff;
+}
+
+.dsb-period-btn {
+    min-width: 84px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    color: #2b3338;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.18s ease;
+}
+
+    .dsb-period-btn:hover {
+        background-color: #eef2f7;
+        color: #2b3338;
+    }
+
+    .dsb-period-btn.active {
+        background: linear-gradient(110deg, #4cb07c, #2f8f5c);
+        color: #ffffff;
+    }
+
+.dsb-period-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #2b3338;
+}
+
+.dsb-period-days {
+    font-weight: 400;
+    color: #6b767d;
+}
+
+/* Date filter: [from] ～ [to] [表示] */
+.dsb-date-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 3px 3px 12px;
+    border: 1px solid #d5dce6;
+    border-radius: 25px;
+    background-color: #ffffff;
+    font-size: 12px;
+    color: #5c676e;
+}
+
+    /* The user's own range is showing */
+    .dsb-date-filter.active {
+        border-color: var(--brand-green);
+        box-shadow: 0 0 0 3px #3a9e6b1f;
+    }
+
+.cic-cell-input.dsb-date {
+    width: 132px;
+    min-width: 0;
+}
+
+.cic-btn.dsb-date-btn {
+    min-width: 0;
+    height: 30px;
+    padding: 0 14px;
+}
+
+/* ---------- Count boxes ---------- */
+
+.dsb-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.dsb-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 11px;
+    box-shadow: 0 3px 12px #1f242715;
+}
+
+.dsb-stat-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background-color: #eef2f7;
+    color: #5c676e;
+    font-size: 20px;
+}
+
+.dsb-stat-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2b3338;
+}
+
+.dsb-stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #2b3338;
+    font-variant-numeric: tabular-nums;
+}
+
+    .dsb-stat-value small {
+        margin-left: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b767d;
+    }
+
+.dsb-stat-note {
+    font-size: 11px;
+    color: #6b767d;
+}
+
+/* 完了したカタログ: the main number */
+.dsb-stat-main {
+    border-left: 4px solid var(--brand-green);
+}
+
+    .dsb-stat-main .dsb-stat-icon {
+        background-color: var(--brand-green-light);
+        color: var(--brand-green-dark);
+    }
+
+    .dsb-stat-main .dsb-stat-value {
+        color: var(--brand-green-dark);
+    }
+
+/* 作業中 */
+.dsb-stat-warning .dsb-stat-icon {
+    background-color: #fdf1dc;
+    color: #9a5b00;
+}
+
+/* ---------- Two panels: per day | history ---------- */
+
+.dsb-panels {
+    display: grid;
+    grid-template-columns: minmax(360px, 2fr) 3fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.dsb-table-wrap {
+    max-height: 480px;
+}
+
+.cic-table.dsb-table {
+    min-width: 0;
+}
+
+    .dsb-table td.dsb-num,
+    .dsb-table th.dsb-num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Total row stays at the bottom of the scroll area */
+    .dsb-table tfoot th {
+        position: sticky;
+        bottom: 0;
+        background-color: var(--brand-green-light);
+        color: var(--brand-green-dark);
+        font-weight: 700;
+        border-top: 1px solid #b9dfc9;
+    }
+
+    .dsb-table tr.dsb-row-zero td {
+        color: #b8c1cc;
+    }
+
+    .dsb-table tr.dsb-row-today td {
+        background-color: #f6fbf8;
+    }
+
+.dsb-today {
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background-color: var(--brand-green);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Status: 完了 / 作業中 */
+.dsb-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.dsb-status-done {
+    background-color: var(--brand-green-light);
+    color: var(--brand-green-dark);
+}
+
+.dsb-status-progress {
+    background-color: #fdf1dc;
+    color: #9a5b00;
+}
+
+    .dsb-status-progress:hover {
+        background-color: #fae3b8;
+        color: #9a5b00;
+    }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1200px) {
+    .dsb-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dsb-panels {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .dsb-stats {
+        grid-template-columns: 1fr;
+    }
+}

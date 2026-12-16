@@ -2,6 +2,8 @@
    ITEM IMPORT STEPS
    Step 1 CATALOG ITEM CHECK  (Views/ItemImport/CatalogItemCheck.cshtml)  "cic-" classes
    Step 2 PRODUCT SKU DETAILS (Views/ItemImport/ProductSkuDetails.cshtml) "cic-" + "psd-" classes
+   Step 3 SKU PRICING DETAILS (Views/ItemImport/SkuPricingDetails.cshtml) "cic-" + "psd-" + "spd-" classes
+   Step 4 CONFIRMATION        (Views/ItemImport/Confirmation.cshtml)      "cic-" + "cnf-" classes
    Loaded only by these pages, after Itemmanage.css, so it can use the
    variables (--brand-main, --brand-green ...) defined there.
 ================================= */
@@ -693,3 +695,368 @@ text.form-control{
     }
 }
 
+
+/* =================================
+   STEP 3: SKU PRICING DETAILS  ("spd-" classes)
+   Uses the Step 2 layout ("psd-screen", "psd-header", "psd-table" ...)
+================================= */
+
+/* ---------- Price table ---------- */
+
+.spd-table {
+    min-width: 2700px;
+}
+
+    /* Column-group colours: 定価 / 販売価格 / 原価 */
+    .spd-table thead tr.psd-group-row th.spd-group-list,
+    .spd-table thead tr.psd-group-row th.spd-group-sales,
+    .spd-table thead tr.psd-group-row th.spd-group-cost {
+        text-align: center;
+        border-left: 2px solid #ffffff;
+    }
+
+    .spd-table thead tr.psd-group-row th.spd-group-list {
+        background-color: #d5ecdf;
+    }
+
+    .spd-table thead tr.psd-group-row th.spd-group-sales {
+        background-color: #e4f0fb;
+        color: #1f5f96;
+        border-bottom-color: #5a9bd4;
+    }
+
+    .spd-table thead tr.psd-group-row th.spd-group-cost {
+        background-color: #fdf1dc;
+        color: #9a5b00;
+        border-bottom-color: #e0a640;
+    }
+
+    .spd-table thead tr.psd-head-row th small {
+        display: inline-block;
+        margin-top: 1px;
+    }
+
+    /* 定価 columns */
+    .spd-table thead th.spd-col-list {
+        background-color: #e3f1e9;
+    }
+
+    .spd-table td.spd-col-list {
+        background-color: #f6fbf8;
+    }
+
+    /* 変更後販売価格 / 変更後原価 (final values) */
+    .spd-table thead th.spd-col-result {
+        background-color: #fff3c4;
+    }
+
+    .spd-table td.spd-col-result {
+        background-color: #fffbea;
+    }
+
+        .spd-table td.spd-col-result .cic-cell-input {
+            font-weight: 700;
+        }
+
+    /* Numbers */
+    .spd-table td.spd-num,
+    .spd-table td.spd-calc {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Calculated columns (掛率, 原価率, 粗利額, 粗利率) */
+    .spd-table td.spd-calc {
+        background-color: #f4f8fc;
+        color: #1f5f96;
+        font-weight: 600;
+        min-width: 64px;
+    }
+
+        .spd-table td.spd-calc.spd-minus {
+            color: #d32f2f;
+        }
+
+/* SKUs without a sales price */
+.spd-table tbody tr.spd-row-unpriced td.cic-col-no {
+    box-shadow: inset 3px 0 0 #e0a640;
+}
+
+/* ---------- Cell inputs ---------- */
+
+.spd-cell-num   { min-width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
+.spd-cell-rate  { min-width: 56px; text-align: right; }
+.spd-cell-round { min-width: 52px; padding-right: 2px; }
+
+/* ---------- Legend ---------- */
+
+.spd-legend-calc,
+.spd-legend-unpriced {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    vertical-align: -1px;
+}
+
+.spd-legend-calc     { background-color: #f4f8fc; border: 1px solid #5a9bd4; }
+.spd-legend-unpriced { background-color: #e0a640; }
+
+
+
+/* =================================
+   STEP 4: CONFIRMATION  ("cnf-" classes)
+   One block per item: item information + size x color matrix.
+   Sizes (rows) and colors (columns) can be reordered by drag and drop.
+================================= */
+
+/* Plain value inside a cic-info-table cell */
+.cnf-val {
+    display: block;
+    padding: 0 12px;
+    line-height: 35px;
+}
+
+.cnf-val-strong {
+    font-weight: 700;
+}
+
+.cnf-val-price {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Hint next to the counts */
+.cnf-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 4px 4px 8px;
+    font-size: 11px;
+    color: #6b767d;
+}
+
+    .cnf-hint i {
+        color: var(--brand-green);
+    }
+
+/* ---------- Item blocks ---------- */
+
+.cnf-items {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cnf-item {
+    padding: 12px 14px 14px;
+    border: 1px solid #e5eaf1;
+    border-left: 4px solid var(--brand-green);
+    border-radius: 8px;
+    background-color: #fcfdfe;
+    transition: border-color 0.18s ease;
+}
+
+    .cnf-item.cnf-is-changed {
+        border-left-color: #e0a640;
+    }
+
+.cnf-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.cnf-page {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 12px;
+    border-radius: 15px;
+    background-color: var(--brand-green-light);
+    color: var(--brand-green-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* "並び順変更あり" + reset, shown after a drag */
+.cnf-changed-badge {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 15px;
+    background-color: #fdf1dc;
+    color: #9a5b00;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cnf-item.cnf-is-changed .cnf-changed-badge {
+    display: inline-flex;
+}
+
+.cnf-reset {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 12px;
+    border: 1px solid #d5dce6;
+    border-radius: 15px;
+    background-color: #ffffff;
+    color: #2b3338;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+    .cnf-reset:hover:not(:disabled) {
+        background-color: #eaf0f7;
+    }
+
+    .cnf-reset:disabled {
+        visibility: hidden;
+    }
+
+/* Item information table */
+.cic-info-table.cnf-item-info th {
+    min-width: 80px;
+    height: 30px;
+}
+
+.cic-info-table.cnf-item-info td {
+    min-width: 80px;
+}
+
+    .cic-info-table.cnf-item-info td.cnf-info-name {
+        min-width: 260px;
+    }
+
+/* ---------- Size x color matrix ---------- */
+
+.cnf-matrix-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-top: -1px; /* joined to the item table: the two borders overlap */
+}
+
+/* Item table + SKU table read as one table: square corners where they meet */
+.cic-info-table.cnf-item-info {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.cnf-matrix {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #c8d2df;
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+    font-size: 12px;
+    color: #2b3338;
+    background-color: #ffffff;
+}
+
+    .cnf-matrix th,
+    .cnf-matrix td {
+        height: 32px;
+        padding: 0 12px;
+        border-right: 1px solid #e5eaf1;
+        border-bottom: 1px solid #e5eaf1;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .cnf-matrix tr > :last-child {
+        border-right: 0;
+    }
+
+    .cnf-matrix tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+
+    .cnf-matrix thead th {
+        background-color: #eef2f7;
+        font-weight: 700;
+        text-align: center;
+        border-bottom: 1px solid #c8d2df;
+    }
+
+    .cnf-matrix th.cnf-corner {
+        background-color: #e9edf4;
+        color: #5c676e;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* JAN cells (text boxes) */
+    .cnf-matrix td {
+        min-width: 136px;
+        padding: 3px 5px;
+    }
+
+        .cnf-matrix .cnf-jan-input {
+            min-width: 124px;
+            font-family: Consolas, "Courier New", monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+            .cnf-matrix .cnf-jan-input.cnf-jan-temp {
+                color: #d32f2f;
+                font-weight: 700;
+                border-color: #f1b3b3;
+                background-color: #fff6f6;
+            }
+
+        .cnf-matrix td.cnf-jan-none {
+            color: #b8c1cc;
+            text-align: center;
+        }
+
+    /* Size (row) and color (column) headings: drag handles */
+    .cnf-matrix th.cnf-size,
+    .cnf-matrix th.cnf-color {
+        cursor: grab;
+        user-select: none;
+    }
+
+    .cnf-matrix th.cnf-size {
+        min-width: 110px;
+        background-color: #f7f9fc;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .cnf-matrix th.cnf-color {
+        background-color: var(--brand-green-light);
+    }
+
+        .cnf-matrix th.cnf-size:hover,
+        .cnf-matrix th.cnf-color:hover {
+            background-color: #d5ecdf;
+        }
+
+        .cnf-matrix th.cnf-size:focus-visible,
+        .cnf-matrix th.cnf-color:focus-visible {
+            outline: 2px solid var(--brand-green);
+            outline-offset: -2px;
+        }
+
+.cnf-grip {
+    margin-right: 4px;
+    color: #9aa5b1;
+    font-size: 13px;
+}
+
+/* Row/column being dragged */
+.cnf-matrix .cnf-dragging {
+    opacity: 0.45;
+}
+
+/* Drop position: a green line where the row/column will go */
+.cnf-matrix .cnf-drop-top    { box-shadow: inset 0 3px 0 var(--brand-green); }
+.cnf-matrix .cnf-drop-bottom { box-shadow: inset 0 -3px 0 var(--brand-green); }
+.cnf-matrix .cnf-drop-left   { box-shadow: inset 3px 0 0 var(--brand-green); }
+.cnf-matrix .cnf-drop-right  { box-shadow: inset -3px 0 0 var(--brand-green); }

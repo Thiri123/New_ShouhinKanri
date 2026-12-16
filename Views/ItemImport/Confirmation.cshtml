@@ -1,9 +1,354 @@
-﻿@{
-    ViewData["Title"] = "確認";
+﻿@using New_ShouhinKanri.Models.ItemImport
+@model ConfirmationViewModel
+@{
+    ViewData["Title"] = "確認 & 登録";
+
+    var vm = Model ?? new ConfirmationViewModel();
+    var skuCount = vm.Items.Sum(i => i.SkuCount);
+    var tempJanCount = vm.Items.Sum(i => i.Jans.Values.Count(ProductSkuDetailsViewModel.IsTemporaryJan));
+}
+
+@section Styles {
+    <link href="~/css/catalogitemcheck.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <partial name="_StepTabs" />
 
-<div class="mt-3">
-    @* TODO: 確認 *@
+<div class="cic-page mt-3">
+
+    @* TODO: add a POST action for 登録 *@
+    <form id="confirmForm" method="post">
+
+    <div class="cic-card">
+
+        <!-- BASIC INFORMATION -->
+        <div class="cic-section-title">
+            <div class="cic-tab">
+                <i class="bi bi-info-circle"></i>
+                <span>基本情報</span>
+            </div>
+        </div>
+
+        <div class="cic-info-wrap">
+            <table class="cic-info-table">
+                <tr>
+                    <th scope="col">カタログ番号</th>
+                    <th scope="col">ブランドコード</th>
+                    <th scope="col">ブランド名</th>
+                </tr>
+                <tr>
+                    <td class="cic-info-ref"><span class="cnf-val">@vm.CatalogNo</span></td>
+                    <td class="cic-info-ref"><span class="cnf-val">@vm.BrandCd</span></td>
+                    <td class="cic-info-ref"><span class="cnf-val">@vm.BrandName</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ITEMS -->
+        <div class="cic-result">
+
+            <div class="cic-toolbar">
+                <div class="cic-summary">
+                    <span class="cic-chip"><i class="bi bi-tags"></i> 品番数 <b>@vm.Items.Count</b> 件</span>
+                    <span class="cic-chip"><i class="bi bi-collection"></i> SKU件数 <b>@skuCount</b> 件</span>
+                    <span class="cic-chip cic-chip-warning"><i class="bi bi-upc"></i> 仮JAN <b>@tempJanCount</b> 件</span>
+                    <span class="cnf-hint"><i class="bi bi-arrows-move"></i> サイズ（行）・カラー（列）はドラッグで並び替えできます</span>
+                </div>
+                <div class="cic-actions">
+                    <button type="button" class="cic-btn cic-btn-primary" id="registerBtn">
+                        <i class="bi bi-check2-circle"></i> 登録
+                    </button>
+                </div>
+            </div>
+
+            @if (vm.Items.Count == 0)
+            {
+                <p class="text-center text-muted py-4">データがありません</p>
+            }
+
+            <div class="cnf-items">
+                @for (var i = 0; i < vm.Items.Count; i++)
+                {
+                    var item = vm.Items[i];
+                    <section class="cnf-item" aria-label="@item.ItemCd">
+
+                        <div class="cnf-item-head">
+                            <span class="cnf-page"><i class="bi bi-book"></i> カタログページ <b>@item.CatalogPage</b></span>
+                            <span class="cnf-changed-badge"><i class="bi bi-pencil"></i> 並び順変更あり</span>
+                            <button type="button" class="cnf-reset" disabled>
+                                <i class="bi bi-arrow-counterclockwise"></i> 元の並び順に戻す
+                            </button>
+                        </div>
+
+                        <!-- Item information -->
+                        <div class="cic-info-wrap">
+                            <table class="cic-info-table cnf-item-info">
+                                <tr>
+                                    <th scope="col">品番</th>
+                                    <th scope="col">商品名</th>
+                                    <th scope="col">ブランド</th>
+                                    <th scope="col">年度</th>
+                                    <th scope="col">シーズン</th>
+                                    <th scope="col">競技</th>
+                                    <th scope="col">分類</th>
+                                    <th scope="col">税込定価</th>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" class="cic-info-input cnf-val-strong" name="Items[@i].ItemCd" value="@item.ItemCd" aria-label="品番" /></td>
+                                    <td class="cnf-info-name"><input type="text" class="cic-info-input" name="Items[@i].ItemName" value="@item.ItemName" aria-label="商品名" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].BrandName" value="@item.BrandName" aria-label="ブランド" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].YearName" value="@item.YearName" aria-label="年度" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].SeasonName" value="@item.SeasonName" aria-label="シーズン" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].SportsName" value="@item.SportsName" aria-label="競技" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].SegmentName" value="@item.SegmentName" aria-label="分類" /></td>
+                                    <td><input type="text" class="cic-info-input cnf-val-price" name="Items[@i].PriceWithTax" value="@item.PriceWithTax?.ToString("#,0")" inputmode="numeric" aria-label="税込定価" /></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Size x color matrix: drag a size (row) or a color (column) to reorder.
+                             The hidden inputs move with their cells, so the posted order is the display order. -->
+                        <div class="cnf-matrix-wrap">
+                            <table class="cnf-matrix">
+                                <thead>
+                                    <tr>
+                                        <th class="cnf-corner" scope="col">サイズ ＼ カラー</th>
+                                        @foreach (var color in item.Colors)
+                                        {
+                                            <th class="cnf-color" scope="col" draggable="true" tabindex="0" data-key="@color"
+                                                title="ドラッグで並び替え（Alt + ←→ でも移動できます）">
+                                                <i class="bi bi-grip-horizontal cnf-grip"></i>
+                                                <span>@color</span>
+                                                <input type="hidden" name="Items[@i].Colors" value="@color" />
+                                            </th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var size in item.Sizes)
+                                    {
+                                        <tr data-key="@size">
+                                            <th class="cnf-size" scope="row" draggable="true" tabindex="0"
+                                                title="ドラッグで並び替え（Alt + ↑↓ でも移動できます）">
+                                                <i class="bi bi-grip-vertical cnf-grip"></i>
+                                                <span>@size</span>
+                                                <input type="hidden" name="Items[@i].Sizes" value="@size" />
+                                            </th>
+                                            @foreach (var color in item.Colors)
+                                            {
+                                                var jan = item.GetJan(size, color);
+                                                var temp = ProductSkuDetailsViewModel.IsTemporaryJan(jan);
+                                                if (jan == null)
+                                                {
+                                                    <td class="cnf-jan-none">—</td>
+                                                }
+                                                else
+                                                {
+                                                    @* TODO: bind JAN codes (size + color) when 登録 is implemented *@
+                                                    <td>
+                                                        <input type="text" class="cic-cell-input cnf-jan-input @(temp ? "cnf-jan-temp" : "")"
+                                                               value="@jan" maxlength="13" inputmode="numeric"
+                                                               data-size="@size" data-color="@color"
+                                                               aria-label="JANCD @size @color" title="@(temp ? "仮JAN" : "")" />
+                                                    </td>
+                                                }
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                }
+            </div>
+
+            <!-- Legend -->
+            <div class="psd-legend">
+                <div class="psd-legend-items">
+                    <span><span class="psd-legend-temp">25…</span> 仮JAN</span>
+                    <span><i class="bi bi-grip-vertical"></i> サイズ・カラーをドラッグして、移動したい位置で離してください</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </form>
 </div>
+
+@section Scripts {
+    <script>
+        // Step 4: reorder sizes (rows) and colors (columns) of each matrix by drag and drop.
+        // Keyboard: focus a size/color heading and press Alt + arrow key.
+        (function () {
+            document.querySelectorAll('.cnf-item').forEach(initItem);
+
+            function initItem(section) {
+                const table = section.querySelector('.cnf-matrix');
+                const tbody = table.tBodies[0];
+                const headRow = table.tHead.rows[0];
+                const resetBtn = section.querySelector('.cnf-reset');
+
+                const keysOf = () => ({
+                    sizes: [...tbody.rows].map(r => r.dataset.key).join('\n'),
+                    colors: [...headRow.cells].slice(1).map(c => c.dataset.key).join('\n'),
+                });
+                const original = keysOf();
+                const originalSizes = [...tbody.rows].map(r => r.dataset.key);
+                const originalColors = [...headRow.cells].slice(1).map(c => c.dataset.key);
+
+                let drag = null; // { type: 'row' | 'col', index }
+
+                // ---------- Moving ----------
+
+                function moveRow(from, to) {
+                    // "to" is the index the row should end up before (0..rows.length)
+                    const rows = tbody.rows;
+                    if (to === from || to === from + 1) return;
+                    tbody.insertBefore(rows[from], rows[to] || null);
+                    changed();
+                }
+
+                function moveCol(from, to) {
+                    // indexes include the corner cell (0); "to" is the cell index to insert before
+                    if (to === from || to === from + 1) return;
+                    [...table.rows].forEach(tr => tr.insertBefore(tr.cells[from], tr.cells[to] || null));
+                    changed();
+                }
+
+                function changed() {
+                    const now = keysOf();
+                    const isChanged = now.sizes !== original.sizes || now.colors !== original.colors;
+                    section.classList.toggle('cnf-is-changed', isChanged);
+                    resetBtn.disabled = !isChanged;
+                }
+
+                resetBtn.addEventListener('click', () => {
+                    originalSizes.forEach(key => tbody.appendChild([...tbody.rows].find(r => r.dataset.key === key)));
+                    originalColors.forEach(key => {
+                        const index = [...headRow.cells].findIndex(c => c.dataset.key === key);
+                        [...table.rows].forEach(tr => tr.appendChild(tr.cells[index]));
+                    });
+                    changed();
+                });
+
+                // ---------- Drop markers ----------
+
+                const dropClasses = ['cnf-drop-top', 'cnf-drop-bottom', 'cnf-drop-left', 'cnf-drop-right'];
+
+                function clearDrop() {
+                    table.querySelectorAll('.' + dropClasses.join(', .')).forEach(el => el.classList.remove(...dropClasses));
+                }
+
+                function clearMarkers() {
+                    clearDrop();
+                    table.querySelectorAll('.cnf-dragging').forEach(el => el.classList.remove('cnf-dragging'));
+                }
+
+                function markRow(row, after) {
+                    [...row.cells].forEach(c => c.classList.add(after ? 'cnf-drop-bottom' : 'cnf-drop-top'));
+                }
+
+                function markCol(index, after) {
+                    [...table.rows].forEach(tr => tr.cells[index].classList.add(after ? 'cnf-drop-right' : 'cnf-drop-left'));
+                }
+
+                // ---------- Drag start / end ----------
+
+                table.addEventListener('dragstart', e => {
+                    const size = e.target.closest('th.cnf-size');
+                    const color = e.target.closest('th.cnf-color');
+                    if (size) {
+                        drag = { type: 'row', index: size.parentElement.sectionRowIndex };
+                        [...size.parentElement.cells].forEach(c => c.classList.add('cnf-dragging'));
+                    } else if (color) {
+                        drag = { type: 'col', index: color.cellIndex };
+                        [...table.rows].forEach(tr => tr.cells[drag.index].classList.add('cnf-dragging'));
+                    } else {
+                        return;
+                    }
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', ''); // required by Firefox
+                });
+
+                table.addEventListener('dragend', () => {
+                    drag = null;
+                    clearMarkers();
+                });
+
+                // ---------- Drag over / drop ----------
+
+                // Works out where the dragged row/column would go: { to, target, after }
+                function dropPlace(e) {
+                    const cell = e.target.closest('td, th');
+                    if (!drag || !cell || !table.contains(cell)) return null;
+                    const rect = cell.getBoundingClientRect();
+
+                    if (drag.type === 'row') {
+                        const row = cell.parentElement;
+                        if (row.parentElement !== tbody) return null;
+                        const after = e.clientY > rect.top + rect.height / 2;
+                        return { target: row, after, to: row.sectionRowIndex + (after ? 1 : 0) };
+                    }
+
+                    if (cell.cellIndex === 0) return null; // corner / size column
+                    const after = e.clientX > rect.left + rect.width / 2;
+                    return { target: cell.cellIndex, after, to: cell.cellIndex + (after ? 1 : 0) };
+                }
+
+                table.addEventListener('dragover', e => {
+                    const place = dropPlace(e);
+                    if (!place) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    clearDrop();
+                    if (drag.type === 'row') markRow(place.target, place.after);
+                    else markCol(place.target, place.after);
+                });
+
+                table.addEventListener('drop', e => {
+                    const place = dropPlace(e);
+                    if (!place) return;
+                    e.preventDefault();
+                    if (drag.type === 'row') moveRow(drag.index, place.to);
+                    else moveCol(drag.index, place.to);
+                    drag = null;
+                    clearMarkers();
+                });
+
+                // ---------- 仮JAN (starts with "2") is shown in red while typing ----------
+
+                table.addEventListener('input', e => {
+                    const input = e.target.closest('.cnf-jan-input');
+                    if (!input) return;
+                    const temp = input.value.trim().startsWith('2');
+                    input.classList.toggle('cnf-jan-temp', temp);
+                    input.title = temp ? '仮JAN' : '';
+                });
+
+                // ---------- Keyboard (Alt + arrow) ----------
+
+                table.addEventListener('keydown', e => {
+                    if (!e.altKey) return;
+                    const size = e.target.closest('th.cnf-size');
+                    const color = e.target.closest('th.cnf-color');
+
+                    if (size && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                        const from = size.parentElement.sectionRowIndex;
+                        const to = e.key === 'ArrowUp' ? from - 1 : from + 2;
+                        if (to < 0 || to > tbody.rows.length) return;
+                        e.preventDefault();
+                        moveRow(from, to);
+                        size.focus();
+                    } else if (color && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                        const from = color.cellIndex;
+                        const to = e.key === 'ArrowLeft' ? from - 1 : from + 2;
+                        if (to < 1 || to > headRow.cells.length) return;
+                        e.preventDefault();
+                        moveCol(from, to);
+                        color.focus();
+                    }
+                });
+            }
+        })();
+    </script>
+}
