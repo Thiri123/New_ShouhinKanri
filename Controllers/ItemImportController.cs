@@ -45,6 +45,123 @@ namespace New_ShouhinKanri.Controllers
             {
                 ViewData.Model = BuildProductSkuDetailsSample();
             }
+            else if (string.Equals(action, nameof(SkuPricingDetails), StringComparison.OrdinalIgnoreCase))
+            {
+                ViewData.Model = BuildSkuPricingDetailsSample();
+            }
+            else if (string.Equals(action, nameof(Confirmation), StringComparison.OrdinalIgnoreCase))
+            {
+                ViewData.Model = BuildConfirmationSample();
+            }
+        }
+
+        // Step 4 sample: the Step 3 SKUs grouped by item as a size x color matrix
+        private static ConfirmationViewModel BuildConfirmationSample()
+        {
+            var step3 = BuildSkuPricingDetailsSample();
+            var model = new ConfirmationViewModel
+            {
+                CatalogNo = step3.CatalogNo,
+                BrandCd = step3.BrandCd,
+                BrandName = step3.BrandName,
+            };
+
+            // JAN codes come from the Step 2 sample
+            var step2Jans = BuildProductSkuDetailsSample().Rows.ToDictionary(r => r.SalesAdminCd, r => r.JanCd);
+
+            // Initial size order; sizes not listed here go to the end
+            var sizeOrder = new List<string> { "XS", "S", "M", "L", "XL", "Free" };
+
+            foreach (var group in step3.Rows.GroupBy(r => r.ItemCd))
+            {
+                var first = group.First();
+                var item = new ConfirmationItem
+                {
+                    CatalogPage = first.CatalogPage,
+                    ItemCd = first.ItemCd,
+                    ItemName = first.ItemName,
+                    BrandName = step3.BrandName,
+                    YearName = "2025",
+                    SeasonName = "SS",
+                    SportsName = first.SportsName,
+                    SegmentName = first.SegmentName,
+                    PriceWithTax = first.ListPriceWithTax,
+                    Sizes = group.Select(r => r.SizeName).Distinct()
+                                 .OrderBy(s => sizeOrder.IndexOf(s) is var i && i >= 0 ? i : int.MaxValue)
+                                 .ToList(),
+                    Colors = group.Select(r => r.ColorName).Distinct().ToList(),
+                };
+
+                foreach (var sku in group)
+                {
+                    item.Jans[(sku.SizeName, sku.ColorName)] = step2Jans[sku.SalesAdminCd];
+                }
+
+                model.Items.Add(item);
+            }
+
+            return model;
+        }
+
+        // Step 3 sample: the Step 2 SKUs with prices.
+        // ABC-009 and ABC-015 are priced; ABC-012 is not priced yet.
+        private static SkuPricingDetailsViewModel BuildSkuPricingDetailsSample()
+        {
+            var step2 = BuildProductSkuDetailsSample();
+            var model = new SkuPricingDetailsViewModel
+            {
+                CatalogNo = step2.CatalogNo,
+                BrandCd = step2.BrandCd,
+                BrandName = step2.BrandName,
+                CapitalCd = step2.CapitalCd,
+                CapitalName = step2.CapitalName,
+                CapitalLongName = step2.CapitalLongName,
+            };
+
+            // メーカー品番 -> (税抜定価, 割引率%, 原価)
+            var prices = new Dictionary<string, (decimal ListPrice, decimal? Discount, decimal? Cost)>
+            {
+                ["ABC-009"] = (8000, 30, 4000),
+                ["ABC-012"] = (5000, null, null),
+                ["ABC-015"] = (3000, 20, 1500),
+            };
+
+            foreach (var sku in step2.Rows)
+            {
+                var (listPrice, discount, cost) = prices[sku.MakerItem];
+                var listPriceWithTax = Math.Floor(listPrice * 1.1m);
+                decimal? salesPrice = discount.HasValue
+                    ? Math.Floor(listPriceWithTax * (100 - discount.Value) / 100)
+                    : null;
+
+                model.Rows.Add(new SkuPricingRow
+                {
+                    No = sku.No,
+                    Flag = sku.Flag,
+                    BaseAdminCd = sku.BaseAdminCd,
+                    SalesAdminCd = sku.SalesAdminCd,
+                    CatalogPage = sku.CatalogPage,
+                    MakerItem = sku.MakerItem,
+                    ItemCd = sku.ItemCd,
+                    ItemName = sku.ItemName,
+                    SizeName = sku.SizeName,
+                    ColorName = sku.ColorName,
+                    // ABC-015 is already registered: show its 元販売価格 / 元原価
+                    OriginalSalesPrice = sku.MakerItem == "ABC-015" ? Math.Floor(listPriceWithTax * 0.9m) : null,
+                    OriginalCost = sku.MakerItem == "ABC-015" ? 1600 : null,
+                    ListPriceWithTax = listPriceWithTax,
+                    ListPrice = listPrice,
+                    SalesPrice = salesPrice,
+                    DiscountRate = discount,
+                    NewSalesPrice = salesPrice,
+                    Cost = cost,
+                    NewCost = cost,
+                    SportsName = sku.SportsName,
+                    SegmentName = sku.SegmentName,
+                });
+            }
+
+            return model;
         }
 
         // Step 2 sample: 3 maker items expanded to SKUs (size x color)

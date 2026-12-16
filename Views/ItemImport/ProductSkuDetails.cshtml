@@ -60,16 +60,6 @@
                     </tr>
                 </table>
             </div>
-
-            <div class="cic-actions">
-                @* TODO: connect to ItemImportController actions *@
-                <button type="button" class="cic-btn cic-btn-outline">
-                    <i class="bi bi-file-earmark-arrow-down"></i> 出力
-                </button>
-                <button type="button" class="cic-btn cic-btn-primary">
-                    <i class="bi bi-file-earmark-arrow-up"></i> 取込
-                </button>
-            </div>
         </div>
 
         <!-- SKU LIST -->
@@ -79,6 +69,15 @@
                 <div class="cic-summary">
                     <span class="cic-chip"><i class="bi bi-collection"></i> SKU件数 <b>@vm.Rows.Count</b> 件</span>
                     <span class="cic-chip cic-chip-warning"><i class="bi bi-upc"></i> 仮JAN <b>@tempJanCount</b> 件</span>
+                </div>
+                <div class="cic-actions">
+                    @* TODO: connect to ItemImportController actions *@
+                    <button type="button" class="cic-btn cic-btn-outline">
+                        <i class="bi bi-file-earmark-arrow-down"></i> 出力
+                    </button>
+                    <button type="button" class="cic-btn cic-btn-primary">
+                        <i class="bi bi-file-earmark-arrow-up"></i> 取込
+                    </button>
                 </div>
             </div>
 

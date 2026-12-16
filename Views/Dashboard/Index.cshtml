@@ -1,5 +1,20 @@
-﻿@{
+﻿@model DashboardViewModel
+@{
     ViewData["Title"] = "Dashboard";
+
+    var vm = Model ?? new DashboardViewModel();
+    var periodName = vm.PeriodName;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    string Day(DateOnly d) => d.ToString("yyyy/MM/dd") + "（" + "日月火水木金土"[(int)d.DayOfWeek] + "）";
+
+    // 作業中: the step the import stopped at
+    string[] stepActions = { "", "CatalogItemCheck", "ProductSkuDetails", "SkuPricingDetails", "Confirmation" };
+    string[] stepNames = { "", "品番存在チェック", "SKU詳細設定（商品）", "SKU詳細設定（金額）", "確認" };
+}
+
+@section Styles {
+    <link href="~/css/catalogitemcheck.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/dashboard.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <div class="page-header">
@@ -7,5 +22,184 @@
     <div>
         <h2>Dashboard</h2>
         <div class="breadcrumb-area">Dashboard / Index</div>
+    </div>
+</div>
+
+<div class="cic-page mt-3">
+
+    <!-- PERIOD -->
+    <div class="dsb-period">
+        <div class="dsb-period-tabs" role="group" aria-label="期間">
+            @foreach (var p in DashboardViewModel.Periods)
+            {
+                <a asp-action="Index" asp-route-period="@p.Key"
+                   class="dsb-period-btn @(p.Key == vm.Period ? "active" : "")"
+                   aria-current="@(p.Key == vm.Period ? "true" : null)">@p.Value</a>
+            }
+        </div>
+
+        <!-- Date filter: any range the user wants -->
+        <form method="get" asp-action="Index" class="dsb-date-filter @(vm.IsCustom ? "active" : "")" aria-label="期間指定">
+            <i class="bi bi-calendar3"></i>
+            <input type="date" name="from" class="cic-cell-input dsb-date" value="@vm.From.ToString("yyyy-MM-dd")"
+                   max="@today.ToString("yyyy-MM-dd")" aria-label="開始日" required />
+            <span>～</span>
+            <input type="date" name="to" class="cic-cell-input dsb-date" value="@vm.To.ToString("yyyy-MM-dd")"
+                   max="@today.ToString("yyyy-MM-dd")" aria-label="終了日" required />
+            <button type="submit" class="cic-btn cic-btn-primary dsb-date-btn">
+                <i class="bi bi-search"></i> 表示
+            </button>
+        </form>
+
+        <span class="dsb-period-range">
+            @(vm.From == vm.To ? Day(vm.To) : $"{Day(vm.From)} ～ {Day(vm.To)}")
+            <span class="dsb-period-days">（@(vm.To.DayNumber - vm.From.DayNumber + 1)日間）</span>
+        </span>
+    </div>
+
+    <!-- COUNTS -->
+    <div class="dsb-stats">
+        <div class="dsb-stat dsb-stat-main">
+            <div class="dsb-stat-icon"><i class="bi bi-journal-check"></i></div>
+            <div>
+                <div class="dsb-stat-label">完了したカタログ</div>
+                <div class="dsb-stat-value">@vm.CompletedCatalogCount<small>件</small></div>
+                <div class="dsb-stat-note">登録まで終わったカタログ</div>
+            </div>
+        </div>
+        <div class="dsb-stat">
+            <div class="dsb-stat-icon"><i class="bi bi-tags"></i></div>
+            <div>
+                <div class="dsb-stat-label">登録した品番</div>
+                <div class="dsb-stat-value">@vm.ItemCount.ToString("#,0")<small>件</small></div>
+                <div class="dsb-stat-note">完了したカタログの品番数</div>
+            </div>
+        </div>
+        <div class="dsb-stat">
+            <div class="dsb-stat-icon"><i class="bi bi-collection"></i></div>
+            <div>
+                <div class="dsb-stat-label">登録したSKU</div>
+                <div class="dsb-stat-value">@vm.SkuCount.ToString("#,0")<small>件</small></div>
+                <div class="dsb-stat-note">サイズ × カラーの件数</div>
+            </div>
+        </div>
+        <div class="dsb-stat dsb-stat-warning">
+            <div class="dsb-stat-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="dsb-stat-label">作業中のカタログ</div>
+                <div class="dsb-stat-value">@vm.InProgressCount<small>件</small></div>
+                <div class="dsb-stat-note">まだ登録していないカタログ</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dsb-panels">
+
+        <!-- PER DAY -->
+        <div class="cic-card dsb-panel dsb-panel-daily">
+            <div class="cic-section-title">
+                <div class="cic-tab">
+                    <i class="bi bi-calendar-week"></i>
+                    <span>日別の完了件数</span>
+                </div>
+            </div>
+
+            <div class="cic-table-wrap dsb-table-wrap">
+                <table class="cic-table dsb-table">
+                    <thead>
+                        <tr>
+                            <th>日付</th>
+                            <th>カタログ</th>
+                            <th>品番</th>
+                            <th>SKU</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in vm.Daily)
+                        {
+                            <tr class="@(d.CatalogCount == 0 ? "dsb-row-zero" : "") @(d.Date == today ? "dsb-row-today" : "")">
+                                <td>
+                                    @Day(d.Date)
+                                    @if (d.Date == today)
+                                    {
+                                        <span class="dsb-today">今日</span>
+                                    }
+                                </td>
+                                <td class="dsb-num">@d.CatalogCount</td>
+                                <td class="dsb-num">@d.ItemCount.ToString("#,0")</td>
+                                <td class="dsb-num">@d.SkuCount.ToString("#,0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th>合計（@periodName）</th>
+                            <th class="dsb-num">@vm.CompletedCatalogCount</th>
+                            <th class="dsb-num">@vm.ItemCount.ToString("#,0")</th>
+                            <th class="dsb-num">@vm.SkuCount.ToString("#,0")</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div class="cic-card dsb-panel dsb-panel-history">
+            <div class="cic-section-title">
+                <div class="cic-tab">
+                    <i class="bi bi-clock-history"></i>
+                    <span>取込履歴</span>
+                </div>
+            </div>
+
+            <div class="cic-table-wrap dsb-table-wrap">
+                <table class="cic-table dsb-table">
+                    <thead>
+                        <tr>
+                            <th>取込日時</th>
+                            <th>カタログ番号</th>
+                            <th>ブランド</th>
+                            <th>品番</th>
+                            <th>SKU</th>
+                            <th>状態</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (vm.History.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">この期間の取込はありません</td>
+                            </tr>
+                        }
+                        @foreach (var h in vm.History)
+                        {
+                            <tr>
+                                <td>@h.ImportedAt.ToString("yyyy/MM/dd HH:mm")</td>
+                                <td>@h.CatalogNo</td>
+                                <td>@h.BrandName</td>
+                                <td class="dsb-num">@h.ItemCount</td>
+                                <td class="dsb-num">@h.SkuCount</td>
+                                <td>
+                                    @if (h.IsCompleted)
+                                    {
+                                        <span class="dsb-status dsb-status-done"><i class="bi bi-check-circle-fill"></i> 完了</span>
+                                    }
+                                    else
+                                    {
+                                        @* TODO: open this import (catalog number) at the step where it stopped *@
+                                        <a asp-controller="ItemImport" asp-action="@stepActions[h.Step]"
+                                           class="dsb-status dsb-status-progress" title="続きから作業する">
+                                            <i class="bi bi-hourglass-split"></i> 作業中 Step@(h.Step)：@stepNames[h.Step]
+                                            <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 </div>
