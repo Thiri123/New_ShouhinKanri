@@ -1,7 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Models;
+using New_ShouhinKanri.Models.Admin;
+using System;
+using System.Collections.Generic;
 
 namespace New_ShouhinKanri.Data;
 
@@ -31,6 +32,8 @@ public partial class ShouhinKanriDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<UserListModel>().HasNoKey();
+
         modelBuilder.Entity<MCommonItem>(entity =>
         {
             entity.HasKey(e => new { e.ItemCd, e.ChangeDate });
