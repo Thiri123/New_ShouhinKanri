@@ -8,7 +8,7 @@
     <link href="~/css/usermanagement.css" rel="stylesheet" asp-append-version="true" />
 }
 
-<div class="page-background">
+<div class="page-background um-page">
 
     <!-- PAGE HEADER -->
     <div class="page-header">
@@ -361,7 +361,7 @@
 
         </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive user-table-wrap">
             <table class="table user-table align-middle mb-0">
 
                 <thead>
@@ -410,7 +410,7 @@
                                        asp-route-userId="@user.UserId"
                                        class="action-btn action-access"
                                        title="Form Access">
-                                        <i class="bi bi-person-lines-fill"></i>
+                                        <i class="bi bi-file-lock"></i>
                                     </a>
 
                                     <a asp-action="Index"

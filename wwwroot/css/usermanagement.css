@@ -175,3 +175,52 @@
     border-color: var(--brand-main);
     color: #ffffff;
 }
+
+/* =================================
+   FIT TO SCREEN (desktop)
+   The page fills the window height, so the browser shows no scroll bar.
+   Only the user table scrolls, and its header row stays visible.
+================================= */
+
+@media (min-width: 992px) {
+    .um-page {
+        display: flex;
+        flex-direction: column;
+        /* window - header - main padding (1rem top + 1rem bottom) */
+        height: calc(100vh - var(--header-height) - 2rem);
+    }
+
+        .um-page > * {
+            flex-shrink: 0;
+        }
+
+        .um-page > .user-form-card {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .um-page > .user-form-card > * {
+                flex-shrink: 0;
+            }
+
+            .um-page > .user-form-card > .user-table-wrap {
+                flex: 1 1 auto;
+                min-height: 140px;
+                overflow: auto;
+                border: 1px solid #e5eaf1;
+                border-radius: 6px;
+            }
+
+    .user-table-wrap .user-table {
+        border: 0;
+    }
+
+        .user-table-wrap .user-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+}
+
