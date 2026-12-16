@@ -1,4 +1,5 @@
 ﻿@model UserManagementViewModel
+
 @{
     ViewData["Title"] = "User Management";
 }
@@ -7,7 +8,7 @@
     <link href="~/css/usermanagement.css" rel="stylesheet" asp-append-version="true" />
 }
 
-<div class="page-background">
+<div class="page-background um-page">
 
     <!-- PAGE HEADER -->
     <div class="page-header">
@@ -23,14 +24,48 @@
         </div>
     </div>
 
-    @if (TempData["Message"] is string message)
+    @if (!ViewData.ModelState.IsValid)
     {
-        <div class="alert alert-warning alert-dismissible fade show py-2 small" role="alert">
-            @message
-            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+            <strong>Validation Error!</strong>
+
+            <div asp-validation-summary="All"></div>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
         </div>
     }
 
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+            @TempData["Message"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
     <div class="user-form-card">
 
         <!-- USER ENTRY -->
@@ -40,66 +75,240 @@
                 <span>@(Model.Entry.IsEdit ? "User Edit" : "User Entry")</span>
             </div>
         </div>
+        <form asp-action="Save"
+              method="post"
+              autocomplete="off">
 
-        <form asp-action="Save" method="post" autocomplete="off">
+            @Html.AntiForgeryToken()
 
-            @if (Model.Entry.IsEdit)
-            {
-                <input type="hidden" asp-for="Entry.UserId" />
-            }
+            <input type="hidden" asp-for="Entry.IsEdit" />
 
             <div class="row g-3">
-                <!-- UserID (assigned automatically) -->
+
+                <!-- UserID -->
                 <div class="col-12 col-md-4">
-                    <label class="form-label" for="displayUserId">UserID <span class="required">*</span></label>
+                    <label asp-for="Entry.UserId" class="form-label">
+                        UserID <span class="required">*</span>
+                    </label>
+
                     <div class="custom-input">
-                        <input type="text" class="form-control" id="displayUserId"
-                              value="@(Model.Entry.IsEdit
-    ? Model.Entry.UserId?.PadLeft(4, '0')
-    : Model.NextUserId.ToString("D4"))" disabled />
+                        <input asp-for="Entry.UserId"
+                               type="text"
+                               class="form-control"
+                               maxlength="4"
+                               placeholder="Enter 4 characters"
+                               readonly="@Model.Entry.IsEdit" />
                     </div>
+
+                    <span asp-validation-for="Entry.UserId"
+                          class="field-error"></span>
                 </div>
 
                 <!-- User Name -->
                 <div class="col-12 col-md-4">
-                    <label class="form-label" asp-for="Entry.UserName">User Name <span class="required">*</span></label>
+                    <label asp-for="Entry.UserName" class="form-label">
+                        User Name <span class="required">*</span>
+                    </label>
+
                     <div class="input-group custom-input">
-                        <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
-                        <input asp-for="Entry.UserName" class="form-control" required maxlength="100" />
+                        <span class="input-group-text">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+
+                        <input asp-for="Entry.UserName"
+                               class="form-control"
+                               maxlength="200"
+                               placeholder="Enter UserName" />
                     </div>
+
+                    <span asp-validation-for="Entry.UserName"
+                          class="field-error"></span>
+                </div>
+
+                <!-- Password -->
+                <div class="col-12 col-md-4">
+                    <label asp-for="Entry.Password" class="form-label">
+                        Password
+                        @if (!Model.Entry.IsEdit)
+                        {
+                            <span class="required">*</span>
+                        }
+                    </label>
+
+                    <div class="input-group custom-input">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
+
+                        <input asp-for="Entry.Password"
+                               type="password"
+                               class="form-control"
+                               maxlength="300"
+                               autocomplete="new-password"
+                               placeholder="@(Model.Entry.IsEdit  ? "Leave blank to keep current password" : "Enter password")" />
+
+                        <span class="input-group-text password-toggle"
+                              title="Show / hide password">
+                            <i class="bi bi-eye-slash"></i>
+                        </span>
+                    </div>
+
+                    <span asp-validation-for="Entry.Password"
+                          class="field-error"></span>
+                </div>
+
+            </div>
+
+            <!-- Role + Buttons -->
+            <div class="d-flex flex-wrap align-items-center
+                justify-content-between gap-3 mt-3">
+
+                <div class="status-area">
+                    <span class="form-label mb-0">
+                        Role <span class="required">*</span>
+                    </span>
+
+                    <div class="form-check">
+                        <input class="form-check-input role-radio"
+                               type="radio"
+                               asp-for="Entry.Role"
+                               value="@UserRoles.User"
+                               id="roleUser" />
+
+                        <label class="form-check-label" for="roleUser">
+                            User
+                        </label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input role-radio"
+                               type="radio"
+                               asp-for="Entry.Role"
+                               value="@UserRoles.Admin"
+                               id="roleAdmin" />
+
+                        <label class="form-check-label" for="roleAdmin">
+                            Admin
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-footer mt-0">
+
+                    <button type="submit" class="btn btn-save">
+                        <i class="bi bi-floppy-fill me-1"></i>
+                        @(Model.Entry.IsEdit ? "Update" : "Save")
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-clear">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Clear
+                    </a>
+
+                </div>
+            </div>
+
+        </form>
+        @*  <form asp-action="Save" method="post" autocomplete="off">
+            
+            @if (Model.Entry.IsEdit)
+            {
+                <input type="hidden" asp-for="Entry.UserId" />
+                <input type="hidden" asp-for="Entry.IsEdit" />
+            }
+
+            <div class="row g-3">
+
+                <!-- UserID -->
+                <div class="col-12 col-md-4">
+                    <label asp-for="Entry.UserId" class="form-label">
+                        UserID <span class="required">*</span>
+                    </label>
+
+                    <div class="custom-input">
+                        <input asp-for="Entry.UserId"
+                               type="text"
+                               class="form-control"
+                               maxlength="4"
+                               placeholder="Enter 4 characters"
+                               readonly="@(Model.Entry.IsEdit)" />
+                    </div>
+
+                    <span asp-validation-for="Entry.UserId" class="field-error"></span>
+                </div>
+
+                <!-- User Name -->
+                <div class="col-12 col-md-4">
+                    <label asp-for="Entry.UserName" class="form-label">
+                        User Name <span class="required">*</span>
+                    </label>
+
+                    <div class="input-group custom-input">
+                        <span class="input-group-text">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+                        <input asp-for="Entry.UserName"
+                               class="form-control"
+                               maxlength="200" />
+                    </div>
+
                     <span asp-validation-for="Entry.UserName" class="field-error"></span>
                 </div>
 
                 <!-- Password -->
                 <div class="col-12 col-md-4">
-                    <label class="form-label" asp-for="Entry.Password">
-                        Password @if (!Model.Entry.IsEdit) { <span class="required">*</span> }
+                    <label asp-for="Entry.Password" class="form-label">
+                        Password
+                        @if (!Model.Entry.IsEdit)
+                        {
+                            <span class="required">*</span>
+                        }
                     </label>
+
                     <div class="input-group custom-input">
-                        <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                        <input asp-for="Entry.Password" class="form-control" maxlength="100"
+                        <span class="input-group-text">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
+
+                        <input asp-for="Entry.Password"
+                               class="form-control"
+                               maxlength="300"
                                autocomplete="new-password"
-                               placeholder="@(Model.Entry.IsEdit ? "Leave blank to keep current" : "")" />
+                               placeholder="@(Model.Entry.IsEdit ? "Leave blank to keep current" : "Enter Password")" />
+
                         <span class="input-group-text password-toggle" title="Show / hide password">
                             <i class="bi bi-eye-slash"></i>
                         </span>
                     </div>
+
                     <span asp-validation-for="Entry.Password" class="field-error"></span>
                 </div>
+
             </div>
 
-            <!-- Role + buttons -->
+            <!-- Role + Buttons -->
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+
                 <div class="status-area">
-                    <span class="form-label mb-0">Role <span class="required">*</span></span>
+                    <span class="form-label mb-0">
+                        Role <span class="required">*</span>
+                    </span>
+
                     <div class="form-check">
-                        <input class="form-check-input role-radio" type="radio" asp-for="Entry.Role"
-                               value="@UserRoles.User" id="roleUser" />
+                        <input class="form-check-input role-radio"
+                               type="radio"
+                               asp-for="Entry.Role"
+                               value="@UserRoles.User"
+                               id="roleUser" />
                         <label class="form-check-label" for="roleUser">User</label>
                     </div>
+
                     <div class="form-check">
-                        <input class="form-check-input role-radio" type="radio" asp-for="Entry.Role"
-                               value="@UserRoles.Admin" id="roleAdmin" />
+                        <input class="form-check-input role-radio"
+                               type="radio"
+                               asp-for="Entry.Role"
+                               value="@UserRoles.Admin"
+                               id="roleAdmin" />
                         <label class="form-check-label" for="roleAdmin">Admin</label>
                     </div>
                 </div>
@@ -108,17 +317,23 @@
                     <button type="submit" class="btn btn-save">
                         <i class="bi bi-floppy-fill me-1"></i> Save
                     </button>
+
+
                     <a asp-action="Index" class="btn btn-clear">
                         <i class="bi bi-arrow-clockwise me-1"></i> Clear
                     </a>
                 </div>
+
             </div>
-        </form>
+
+        </form> *@
+
 
         <hr class="section-divider" />
 
         <!-- USER LIST -->
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+
             <div class="form-tab mb-0">
                 <i class="bi bi-list-ul"></i>
                 <span>User List</span>
@@ -126,18 +341,28 @@
 
             <form asp-action="Index" method="get" class="list-search" role="search">
                 <div class="input-group custom-input">
-                    <span class="input-group-text"><i class="bi bi-search"></i></span>
-                    <input type="search" name="search" value="@Model.Search" class="form-control"
-                           placeholder="Search users..." aria-label="Search users" />
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="search"
+                           name="search"
+                           value="@Model.Search"
+                           class="form-control"
+                           placeholder="Search users..."
+                           aria-label="Search users" />
+
                     <button type="submit" class="btn btn-search" aria-label="Search">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
             </form>
+
         </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive user-table-wrap">
             <table class="table user-table align-middle mb-0">
+
                 <thead>
                     <tr>
                         <th>UserID</th>
@@ -147,75 +372,127 @@
                         <th class="text-center">Action</th>
                     </tr>
                 </thead>
+
                 <tbody>
+
                     @if (Model.Users.Count == 0)
                     {
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-4">No users found.</td>
-                        </tr>
-                    }
-                    @foreach (var user in Model.Users)
-                    {
-                        <tr class="@(Model.Entry.UserId == user.UserId ? "editing" : "")">
-                            <td class="fw-bold">@user.UserId.PadLeft(4, '0')</td>
-                            <td>@user.UserName</td>
-                            <td class="text-center">@UserRoles.GetName(user.Role)</td>
-                            <td class="text-center">@user.CreatedDateTime?.ToString("yyyy-MM-dd HH:mm")</td>
-                            <td class="text-center">
-                                <div class="table-actions">
-                                    <a asp-controller="FormAccess" asp-action="Index" asp-route-userId="@user.UserId"
-                                       class="action-btn action-access" title="Form Access">
-                                        <i class="bi bi-person-lines-fill"></i>
-                                    </a>
-                                    <a asp-action="Index" asp-route-editId="@user.UserId"
-                                       asp-route-search="@Model.Search" asp-route-page="@Model.Page"
-                                       class="action-btn action-edit" title="Edit">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
-                                    <form asp-action="Delete" asp-route-id="@user.UserId" method="post" class="d-inline"
-                                          onsubmit="return confirm('Delete user @user.UserId.PadLeft(4, '0')?');">
-                                        <button type="submit" class="action-btn action-delete" title="Delete">
-                                            <i class="bi bi-trash3-fill"></i>
-                                        </button>
-                                    </form>
-                                </div>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No users found.
                             </td>
                         </tr>
                     }
+
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr class="@(Model.Entry.UserId == user.UserId ? "editing" : "")">
+
+                            <!-- UserID is now string -->
+                            <td class="fw-bold">@user.UserId</td>
+
+                            <td>@user.UserName</td>
+
+                            <td class="text-center">
+                                @UserRoles.GetName(user.Role)
+                            </td>
+
+                            <td class="text-center">
+                                @user.CreatedDateTime?.ToString("yyyy-MM-dd HH:mm")
+                            </td>
+
+                            <td class="text-center">
+                                <div class="table-actions">
+
+                                    <a asp-controller="FormAccess"
+                                       asp-action="Index"
+                                       asp-route-userId="@user.UserId"
+                                       class="action-btn action-access"
+                                       title="Form Access">
+                                        <i class="bi bi-file-lock"></i>
+                                    </a>
+
+                                    <a asp-action="Index"
+                                       asp-route-editId="@user.UserId"
+                                       asp-route-search="@Model.Search"
+                                       asp-route-page="@Model.Page"
+                                       class="action-btn action-edit"
+                                       title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@user.UserId"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Delete user @user.UserId?');">
+
+                                        <button type="submit"
+                                                class="action-btn action-delete"
+                                                title="Delete">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+
                 </tbody>
             </table>
         </div>
 
-        <!-- Paging -->
+        <!-- PAGINATION -->
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+
             <div class="list-summary">
                 Showing @Model.FirstItem to @Model.LastItem of @Model.TotalCount entries
             </div>
 
             <nav aria-label="User list pages">
                 <ul class="pagination user-pagination mb-0">
+
                     <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)"
-                           asp-route-search="@Model.Search" aria-label="Previous">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-page="@(Model.Page - 1)"
+                           asp-route-search="@Model.Search"
+                           aria-label="Previous">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                     </li>
+
                     @for (var p = 1; p <= Model.TotalPages; p++)
                     {
                         <li class="page-item @(p == Model.Page ? "active" : "")">
-                            <a class="page-link" asp-action="Index" asp-route-page="@p"
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@p"
                                asp-route-search="@Model.Search">@p</a>
                         </li>
                     }
+
                     <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)"
-                           asp-route-search="@Model.Search" aria-label="Next">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-page="@(Model.Page + 1)"
+                           asp-route-search="@Model.Search"
+                           aria-label="Next">
                             <i class="bi bi-chevron-right"></i>
                         </a>
                     </li>
+
                 </ul>
             </nav>
+
         </div>
 
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

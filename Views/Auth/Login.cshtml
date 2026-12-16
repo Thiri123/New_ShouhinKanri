@@ -15,136 +15,58 @@
     <!-- LEFT: brand panel -->
     <div class="login-brand">
         <div class="login-brand-content">
+            <img src="~/images/logo.png" class="login-logo" alt="ACT GROUP" asp-append-version="true" />
 
-            <svg class="login-logo" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.6"
-                 stroke-linecap="round" stroke-linejoin="round"
-                 aria-hidden="true">
-
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-
-                <line x1="12" y1="22.08" x2="12" y2="12"></line>
-
-            </svg>
-
-            <h1 class="login-brand-title">
-                <span>商品管理</span>
-                <span class="login-gold">システム</span>
-            </h1>
+            <h1 class="login-brand-title">商品管理システム</h1>
 
             <div class="login-brand-line"></div>
 
         </div>
 
-        <!-- Gold waves -->
-        <svg class="login-waves" viewBox="0 0 400 140"
-             preserveAspectRatio="none" aria-hidden="true">
-
-            <path d="M0,70 C110,20 230,40 400,120 L400,140 L0,140 Z"
-                  fill="#163a68" opacity="0.7"></path>
-
-            <path d="M0,88 C120,40 250,70 400,138"
-                  fill="none" stroke="#f2bf60" stroke-width="5"></path>
-
-            <path d="M0,104 C130,62 260,92 400,150"
-                  fill="none" stroke="#f5d58e"
-                  stroke-width="2.5" opacity="0.85"></path>
-
+        <!-- Green waves -->
+        <svg class="login-waves" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,70 C110,20 230,40 400,120 L400,140 L0,140 Z" fill="#3a9e6b" opacity="0.12"></path>
+            <path d="M0,88 C120,40 250,70 400,138" fill="none" stroke="#3a9e6b" stroke-width="5"></path>
+            <path d="M0,104 C130,62 260,92 400,150" fill="none" stroke="#8fd0ad" stroke-width="2.5" opacity="0.9"></path>
         </svg>
     </div>
 
-    <!-- RIGHT: Login form -->
+    <!-- RIGHT: sign-in form -->
     <div class="login-form-panel">
 
-        <h2 class="login-title">サインイン</h2>
+        <div class="login-heading">
+            <h2 class="login-title">サインイン</h2>
+            <span class="login-title-bar" aria-hidden="true"></span>
+            <p class="login-subtitle">ユーザー名とパスワードを入力してください</p>
+        </div>
+        <form asp-controller="Auth" asp-action="Login" method="post" class="login-form">
 
-        <form asp-controller="Auth"
-              asp-action="Login"
-              method="post"
-              class="login-form">
-
-            @Html.AntiForgeryToken()
-
-            <!-- Validation Summary -->
-            <div asp-validation-summary="ModelOnly"
-                 class="text-danger mb-2">
-            </div>
-
-            <!-- Username -->
             <div class="login-input">
-
                 <i class="bi bi-person-fill login-input-icon"></i>
-
-                <input asp-for="UserName"
-                       type="text"
-                       placeholder="User Name"
-                       autocomplete="username"
-                       aria-label="User Name"
-                       required />
-
+                <input type="text" id="userName" name="userName" placeholder="User Name"
+                       autocomplete="username" aria-label="User Name" required />
             </div>
 
-            <span asp-validation-for="UserName"
-                  class="text-danger">
-            </span>
-
-            <!-- Password -->
             <div class="login-input">
-
                 <i class="bi bi-lock-fill login-input-icon"></i>
-
-                <input asp-for="Password"
-                       type="password"
-                       id="password"
-                       placeholder="Password"
-                       autocomplete="current-password"
-                       aria-label="Password"
-                       required />
-
-                <button type="button"
-                        class="password-toggle login-eye"
-                        onclick="togglePassword()"
-                        aria-label="Show / hide password">
-
+                <input type="password" id="password" name="password" placeholder="Password"
+                       autocomplete="current-password" aria-label="Password" required />
+                <button type="button" class="password-toggle login-eye" aria-label="Show / hide password">
                     <i class="bi bi-eye-slash"></i>
 
                 </button>
 
             </div>
 
-            <span asp-validation-for="Password"
-                  class="text-danger">
-            </span>
-
-            <!-- Remember Me -->
             <div class="login-options">
-
                 <div class="form-check login-remember">
-
-                    <input class="form-check-input"
-                           type="checkbox"
-                           id="rememberMe"
-                           name="rememberMe"
-                           value="true" />
-
-                    <label class="form-check-label"
-                           for="rememberMe">
-                        ログイン状態を保持する
-                    </label>
-
+                    <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" value="true" />
+                    <label class="form-check-label" for="rememberMe">ログイン状態を保持する</label>
                 </div>
-
             </div>
 
-            <!-- Login Button -->
-            <button type="submit"
-                    class="login-btn login-btn-primary">
-
-                <i class="bi bi-box-arrow-in-right"></i>
-                サインイン
-
+            <button type="submit" class="login-btn login-btn-primary">
+                <i class="bi bi-box-arrow-in-right"></i> サインイン
             </button>
 
           

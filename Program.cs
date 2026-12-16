@@ -1,4 +1,10 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using New_ShouhinKanri.Data;
+using New_ShouhinKanri.DL;
+using New_ShouhinKanri.Models.Admin;
+using New_ShouhinKanri.Services.Admin;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Data;
 using New_ShouhinKanri.Models;
