@@ -1,4 +1,5 @@
-﻿@{
+﻿@model New_ShouhinKanri.Models.ItemImport.ItemManagementViewModel;
+@{
     ViewData["Title"] = "カタログ品番存在チェック";
 
     // TODO: design sample only. Replace with a ViewModel filled by ItemImportController.
@@ -44,34 +45,39 @@
             </div>
         </div>
 
-        <form asp-controller="ItemImport" asp-action="CatalogItemCheck" method="get" class="cic-search">
+        <form asp-controller="ItemImport" asp-action="CatalogItemCheck" method="post" class="cic-search">
+            
+            @Html.AntiForgeryToken()
 
             <!-- Brand -->
             <div class="cic-field cic-field-code">
-                <label class="cic-label" for="brandCode">ブランドコード <span class="cic-required">*</span></label>
+                <label class="cic-label" asp-for="@Model.BrandCD">ブランドコード <span class="cic-required">*</span></label>
                 <div class="input-group cic-input">
                     <span class="input-group-text"><i class="bi bi-tag-fill"></i></span>
-                    <input type="text" class="form-control" id="brandCode" name="brandCode"
-                           value="@brandCode" maxlength="6" />
+                    <input type="text" class="form-control" asp-for="@Model.BrandCD" maxlength="6" />
                 </div>
+                <span asp-validation-for="@Model.BrandCD"
+                      class="field-error"></span>
             </div>
             <div class="cic-field cic-field-name">
-                <label class="cic-label" for="brandName">ブランド名</label>
+                <label class="cic-label" asp-for="@Model.BrandName">ブランド名</label>
                 <div class="cic-input">
-                    <input type="text" class="form-control" id="brandName" value="@brandName" readonly tabindex="-1" />
+                    <input type="text" class="form-control" asp-for="@Model.BrandName" readonly disabled tabindex="-1" />
                 </div>
             </div>
 
             <!-- Maker item numbers + search button -->
             <div class="cic-field cic-field-items">
-                <label class="cic-label" for="makerItems">メーカー品番 <span class="cic-required">*</span></label>
+                <label class="cic-label" asp-for="@Model.MakerItems">メーカー品番 <span class="cic-required">*</span></label>
                 <div class="cic-input">
-                    <textarea class="form-control" id="makerItems" name="makerItems" rows="3"
+                    <textarea class="form-control" asp-for="@Model.MakerItems" id="makerItems" name="makerItems" rows="3"
                               title="カンマ区切り、または改行で複数入力できます"
                               placeholder="例）ABC-001,ABC-009,ABC-012">@makerItems</textarea>
                 </div>
+                <span asp-validation-for="@Model.MakerItems"
+                      class="field-error"></span>
             </div>
-            <button type="submit" class="cic-btn cic-btn-primary cic-search-btn">
+            <button type="button" id="btnSearch" class="cic-btn cic-btn-primary cic-search-btn">
                 <i class="bi bi-search"></i> 検索
             </button>
         </form>
@@ -83,10 +89,10 @@
             <div class="cic-toolbar">
                 <div class="cic-toolbar-left">
                     <div class="cic-catalog">
-                        <label class="cic-label mb-0" for="catalogNo">カタログ番号</label>
+                        <label class="cic-label mb-0" asp-for="@Model.CatalogNo">カタログ番号</label>
                         <div class="input-group cic-input">
                             <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
-                            <input type="text" class="form-control" id="catalogNo" name="catalogNo" value="@catalogNo" maxlength="50" />
+                            <input type="text" class="form-control" asp-asp-for="@Model.CatalogNo"/>
                         </div>
                     </div>
 
@@ -176,3 +182,65 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+             $("#BrandCode").on("keydown", function (e) {
+                if (e.key === "Enter" || e.which === 13 || e.keyCode === 13) {
+                    e.preventDefault();
+                var brandCd = $(this).val();
+
+                if (!brandCd) {
+                    $("#BrandName").val("");
+                    return;
+                }
+               
+                $.ajax({
+                    url: '@Url.Action("GetBrandNameByBrandCD", "ItemImportApi")?id='+brandCd,
+                    type: 'GET',
+                    success: function (response) {ျ
+                        $("#BrandName").val(response.brandName);
+                    },
+                    error: function (xhr) {
+                        $("#BrandName").val("");
+                        if (xhr.status === 404) {
+                            alert("Brand not found.");
+                        } else {
+                            console.error("Error:", xhr.responseText);
+                        }
+                    }
+                });
+                }
+            });
+
+             $("#btnSearch").on("click",function(e){
+
+                var brandCd = $(this).val();
+
+                if (!brandCd) {
+                    $("#BrandName").val("");
+                    return;
+                }
+
+                 $.ajax({
+                    url: '@Url.Action("GetBrandNameByBrandCD", "ItemImportApi")?id='+,
+                    type: 'GET',
+                    success: function (response) {ျ
+                        $("#brandName").val(response.brandName);
+                    },
+                    error: function (xhr) {brandCd
+                        $("#brandName").val("");
+                        if (xhr.status === 404) {
+                            alert("Brand not found.");
+                        } else {
+                            console.error("Error:", xhr.responseText);
+                        }
+                    }
+                });
+             })
+
+        });
+    </script>
+}
