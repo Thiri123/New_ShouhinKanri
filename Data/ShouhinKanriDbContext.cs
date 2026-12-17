@@ -1,21 +1,18 @@
-﻿using Microsoft.EntityFrameworkCore;
-using New_ShouhinKanri.Models;
-using New_ShouhinKanri.Models.Admin;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using New_ShouhinKanri.Models;
 
 namespace New_ShouhinKanri.Data;
 
 public partial class ShouhinKanriDbContext : DbContext
 {
-    public ShouhinKanriDbContext()
-    {
-    }
-
     public ShouhinKanriDbContext(DbContextOptions<ShouhinKanriDbContext> options)
         : base(options)
     {
     }
+
+    public virtual DbSet<MCommonBrand> MCommonBrands { get; set; }
 
     public virtual DbSet<MCommonItem> MCommonItems { get; set; }
 
@@ -27,12 +24,25 @@ public partial class ShouhinKanriDbContext : DbContext
 
     public virtual DbSet<UserAccessProgram> UserAccessPrograms { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseSqlServer("Server=163.43.116.245;Database=ShouhinKanri;User Id=sa;Password=admin123456!;TrustServerCertificate=True;Encrypt=True;");
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<UserListModel>().HasNoKey();
+        modelBuilder.Entity<MCommonBrand>(entity =>
+        {
+            entity.HasKey(e => e.BrandCd);
+
+            entity.ToTable("M_CommonBrand");
+
+            entity.Property(e => e.BrandCd)
+                .HasMaxLength(6)
+                .IsUnicode(false)
+                .HasColumnName("BrandCD");
+            entity.Property(e => e.BrandName)
+                .HasMaxLength(40)
+                .IsUnicode(false);
+            entity.Property(e => e.BrandPrefix)
+                .HasMaxLength(3)
+                .IsUnicode(false);
+        });
 
         modelBuilder.Entity<MCommonItem>(entity =>
         {
@@ -364,8 +374,11 @@ public partial class ShouhinKanriDbContext : DbContext
 
             entity.ToTable("M_User");
 
+            entity.HasIndex(e => e.UserId, "UX_M_User_UserID").IsUnique();
+
             entity.Property(e => e.UserId)
-                .ValueGeneratedNever()
+                .HasMaxLength(4)
+                .IsUnicode(false)
                 .HasColumnName("UserID");
             entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
             entity.Property(e => e.CreatedUserId).HasColumnName("CreatedUserID");
@@ -376,7 +389,7 @@ public partial class ShouhinKanriDbContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.Role).HasDefaultValue(0);
             entity.Property(e => e.UserName)
-                .HasMaxLength(100)
+                .HasMaxLength(200)
                 .IsUnicode(false);
         });
 
@@ -388,7 +401,10 @@ public partial class ShouhinKanriDbContext : DbContext
                 .ValueGeneratedNever()
                 .HasColumnName("ID");
             entity.Property(e => e.FormId).HasColumnName("FormID");
-            entity.Property(e => e.UserId).HasColumnName("UserID");
+            entity.Property(e => e.UserId)
+                .HasMaxLength(4)
+                .IsUnicode(false)
+                .HasColumnName("UserID");
         });
 
         OnModelCreatingPartial(modelBuilder);
