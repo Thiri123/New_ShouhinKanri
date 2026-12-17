@@ -1,11 +1,339 @@
-﻿@{
+﻿@model FormListViewModel
+
+@{
     ViewData["Title"] = "Form List";
 }
 
-<div class="page-header">
-    <div class="page-icon"><i class="bi bi-window-stack"></i></div>
-    <div>
-        <h2>Form List</h2>
-        <div class="breadcrumb-area">Admin / Form List</div>
+@section Styles {
+    <link href="~/css/usermanagement.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<div class="page-background um-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-icon"><i class="bi bi-window-stack"></i></div>
+        <div>
+            <h2>Form List</h2>
+            <div class="breadcrumb-area">
+                <i class="bi bi-house-door-fill"></i>
+                <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Form List</span>
+            </div>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Validation Error!</strong>
+            <div asp-validation-summary="All"></div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="user-form-card">
+
+        <!-- FORM ENTRY -->
+        <div class="section-title">
+            <div class="form-tab">
+                <i class="bi @(Model.Entry.IsEdit ? "bi-pencil-square" : "bi-window-plus")"></i>
+                <span>@(Model.Entry.IsEdit ? "Form Edit" : "Form Entry")</span>
+            </div>
+        </div>
+
+        <form asp-action="Save" method="post" autocomplete="off">
+
+            <input type="hidden" asp-for="Entry.IsEdit" />
+            <!-- Keep the list position after saving -->
+            <input type="hidden" name="search" value="@Model.Search" />
+            <input type="hidden" name="page" value="@Model.Page" />
+
+            <div class="row g-3">
+
+                <!-- Form ID -->
+                <div class="col-12 col-md-2">
+                    <label asp-for="Entry.FormId" class="form-label">
+                        Form ID <span class="required">*</span>
+                    </label>
+
+                    <div class="custom-input">
+                        <input asp-for="Entry.FormId"
+                               type="number"
+                               min="1"
+                               class="form-control"
+                               placeholder="e.g. 1"
+                               readonly="@Model.Entry.IsEdit" />
+                    </div>
+
+                    <span asp-validation-for="Entry.FormId" class="field-error"></span>
+                </div>
+
+                <!-- Form Name -->
+                <div class="col-12 col-md-3">
+                    <label asp-for="Entry.FormName" class="form-label">
+                        Form Name <span class="required">*</span>
+                    </label>
+
+                    <div class="input-group custom-input">
+                        <span class="input-group-text">
+                            <i class="bi bi-window"></i>
+                        </span>
+                        <input asp-for="Entry.FormName"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="e.g. FormList" />
+                    </div>
+
+                    <span asp-validation-for="Entry.FormName" class="field-error"></span>
+                </div>
+
+                <!-- Display Name -->
+                <div class="col-12 col-md-3">
+                    <label asp-for="Entry.DisplayName" class="form-label">
+                        Display Name <span class="required">*</span>
+                    </label>
+
+                    <div class="input-group custom-input">
+                        <span class="input-group-text">
+                            <i class="bi bi-card-text"></i>
+                        </span>
+                        <input asp-for="Entry.DisplayName"
+                               class="form-control"
+                               maxlength="500"
+                               placeholder="Name shown in the menu" />
+                    </div>
+
+                    <span asp-validation-for="Entry.DisplayName" class="field-error"></span>
+                </div>
+
+                <!-- Path -->
+                <div class="col-12 col-md-4">
+                    <label asp-for="Entry.Path" class="form-label">
+                        Path <span class="required">*</span>
+                    </label>
+
+                    <div class="input-group custom-input">
+                        <span class="input-group-text">
+                            <i class="bi bi-link-45deg"></i>
+                        </span>
+                        <input asp-for="Entry.Path"
+                               class="form-control fl-path-input"
+                               maxlength="500"
+                               placeholder="e.g. /Admin/FormList" />
+                    </div>
+
+                    <span asp-validation-for="Entry.Path" class="field-error"></span>
+                </div>
+
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+
+                <div class="fl-entry-note">
+                    @if (Model.Entry.IsEdit)
+                    {
+                        <i class="bi bi-info-circle"></i>
+                        <span>Editing Form ID <b>@Model.Entry.FormId</b>. Form ID cannot be changed.</span>
+                    }
+                </div>
+
+                <div class="form-footer mt-0">
+                    <button type="submit" class="btn btn-save">
+                        <i class="bi bi-floppy-fill me-1"></i>
+                        @(Model.Entry.IsEdit ? "Update" : "Save")
+                    </button>
+
+                    <a asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-page="@Model.Page"
+                       class="btn btn-clear">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Clear
+                    </a>
+                </div>
+            </div>
+
+        </form>
+
+        <hr class="section-divider" />
+
+        <!-- FORM LIST -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+
+            <div class="form-tab mb-0">
+                <i class="bi bi-list-ul"></i>
+                <span>Form List</span>
+            </div>
+
+            <form asp-action="Index" method="get" class="list-search" role="search">
+                <div class="input-group custom-input">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="search"
+                           name="search"
+                           value="@Model.Search"
+                           class="form-control"
+                           placeholder="Search forms..."
+                           aria-label="Search forms" />
+
+                    <button type="submit" class="btn btn-search" aria-label="Search">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+        <div class="table-responsive user-table-wrap">
+            <table class="table user-table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th class="text-center">Form ID</th>
+                        <th>Form Name</th>
+                        <th>Display Name</th>
+                        <th>Path</th>
+                        <th class="text-center">Created Date</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Forms.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                @(string.IsNullOrWhiteSpace(Model.Search) ? "No forms found." : $"No forms match \"{Model.Search}\".")
+                            </td>
+                        </tr>
+                    }
+
+                    @foreach (var form in Model.Forms)
+                    {
+                        <tr class="@(Model.Entry.IsEdit && Model.Entry.FormId == form.FormId ? "editing" : "")">
+
+                            <td class="text-center fw-bold">@form.FormId</td>
+
+                            <td>@form.FormName</td>
+
+                            <td>@form.DisplayName</td>
+
+                            <td><span class="fl-path">@form.Path</span></td>
+
+                            <td class="text-center">
+                                @form.CreatedDateTime?.ToString("yyyy-MM-dd HH:mm")
+                            </td>
+
+                            <td class="text-center">
+                                <div class="table-actions">
+
+                                    <a asp-action="Index"
+                                       asp-route-editId="@form.FormId"
+                                       asp-route-search="@Model.Search"
+                                       asp-route-page="@Model.Page"
+                                       class="action-btn action-edit"
+                                       title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@form.FormId"
+                                          asp-route-search="@Model.Search"
+                                          asp-route-page="@Model.Page"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Delete form @form.FormId (@form.FormName)?');">
+
+                                        <button type="submit"
+                                                class="action-btn action-delete"
+                                                title="Delete">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+
+            <div class="list-summary">
+                Showing @Model.FirstItem to @Model.LastItem of @Model.TotalCount entries
+            </div>
+
+            <nav aria-label="Form list pages">
+                <ul class="pagination user-pagination mb-0">
+
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-page="@(Model.Page - 1)"
+                           asp-route-search="@Model.Search"
+                           aria-label="Previous">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+
+                    @for (var p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@p"
+                               asp-route-search="@Model.Search">@p</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-page="@(Model.Page + 1)"
+                           asp-route-search="@Model.Search"
+                           aria-label="Next">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+
+        </div>
+
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
