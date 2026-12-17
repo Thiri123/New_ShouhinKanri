@@ -58,9 +58,10 @@ namespace New_ShouhinKanri.Controllers
                 string.IsNullOrEmpty(storedPassword))
             {
                 ModelState.AddModelError(
-                    "",
-                    "Invalid username or password."
-                );
+                     "",
+                     "ユーザー名またはパスワードが正しくありません。"
+                 );
+
 
                 return View(model);
             }
@@ -76,7 +77,7 @@ namespace New_ShouhinKanri.Controllers
             {
                 ModelState.AddModelError(
                     "",
-                    "Invalid username or password."
+                    "ユーザー名またはパスワードが正しくありません。"
                 );
 
                 return View(model);
