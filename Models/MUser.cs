@@ -5,7 +5,7 @@ namespace New_ShouhinKanri.Models;
 
 public partial class MUser
 {
-    public string? UserId { get; set; } = string.Empty;
+    public string UserId { get; set; } = null!;
 
     public string? UserName { get; set; }
 
