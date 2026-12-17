@@ -34,98 +34,98 @@ namespace New_ShouhinKanri.Controllers
         // Login - POST
         // =========================
 
-    //    [HttpPost]
-    //    [ValidateAntiForgeryToken]
-    //    public async Task<IActionResult> Login(LoginViewModel model)
-    //    {
-             
-    //        if (!ModelState.IsValid)
-    //        {
-    //            return View(model);
-    //        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginViewModel model)
+        {
 
-    //        // Find user
-    //        var user = _context.MUsers.FirstOrDefault(
-    //            x => x.UserName == model.UserName &&
-    //                 x.DeleteDateTime == null
-    //        );
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
 
-    //        // Check user and password
-    //        var storedPassword = user?.Password;
+            // Find user
+            var user = _context.MUsers.FirstOrDefault(
+                x => x.UserName == model.UserName &&
+                     x.DeleteDateTime == null
+            );
 
-    //        if (user == null ||
-    //            string.IsNullOrWhiteSpace(user.UserId) ||
-    //            string.IsNullOrEmpty(storedPassword))
-    //        {
-    //            ModelState.AddModelError(
-    //                 "",
-    //                 "ユーザー名またはパスワードが正しくありません。"
-    //             );
+            // Check user and password
+            var storedPassword = user?.Password;
+
+            if (user == null ||
+                string.IsNullOrWhiteSpace(user.UserId) ||
+                string.IsNullOrEmpty(storedPassword))
+            {
+                ModelState.AddModelError(
+                     "",
+                     "ユーザー名またはパスワードが正しくありません。"
+                 );
 
 
-    //            return View(model);
-    //        }
+                return View(model);
+            }
 
-    //        // Verify Password
-    //        bool isValid = _passwordService.VerifyPassword(
-    //            user,
-    //            storedPassword,
-    //            model.Password
-    //        );
+            // Verify Password
+            bool isValid = _passwordService.VerifyPassword(
+                user,
+                storedPassword,
+                model.Password
+            );
 
-    //        if (!isValid)
-    //        {
-    //            ModelState.AddModelError(
-    //                "",
-    //                "ユーザー名またはパスワードが正しくありません。"
-    //            );
+            if (!isValid)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "ユーザー名またはパスワードが正しくありません。"
+                );
 
-    //            return View(model);
-    //        }
+                return View(model);
+            }
 
-    //        // Create Authentication Claims
-    //        var claims = new List<Claim>
-    //{
-    //    new Claim(
-    //        ClaimTypes.NameIdentifier,
-    //        user.UserId
-    //    ),
+            // Create Authentication Claims
+            var claims = new List<Claim>
+    {
+        new Claim(
+            ClaimTypes.NameIdentifier,
+            user.UserId
+        ),
 
-    //    new Claim(
-    //        ClaimTypes.Name,
-    //        user.UserName ?? ""
-    //    )
-    //};
+        new Claim(
+            ClaimTypes.Name,
+            user.UserName ?? ""
+        )
+    };
 
-    //        // Add Role Claim
-    //        if (user.Role.HasValue)
-    //        {
-    //            claims.Add(new Claim(
-    //                ClaimTypes.Role,
-    //                user.Role.Value.ToString()
-    //            ));
-    //        }
+            // Add Role Claim
+            if (user.Role.HasValue)
+            {
+                claims.Add(new Claim(
+                    ClaimTypes.Role,
+                    user.Role.Value.ToString()
+                ));
+            }
 
-    //        var identity = new ClaimsIdentity(
-    //            claims,
-    //            CookieAuthenticationDefaults.AuthenticationScheme
-    //        );
+            var identity = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
 
-    //        var principal = new ClaimsPrincipal(identity);
+            var principal = new ClaimsPrincipal(identity);
 
-    //        await HttpContext.SignInAsync(
-    //             CookieAuthenticationDefaults.AuthenticationScheme,
-    //             principal,
-    //             new AuthenticationProperties
-    //             {
-    //                 IsPersistent = model.RememberMe,
-    //                 ExpiresUtc = model.RememberMe
-    //                     ? DateTimeOffset.UtcNow.AddDays(30)
-    //                     : null
-    //             });
+            await HttpContext.SignInAsync(
+                 CookieAuthenticationDefaults.AuthenticationScheme,
+                 principal,
+                 new AuthenticationProperties
+                 {
+                     IsPersistent = model.RememberMe,
+                     ExpiresUtc = model.RememberMe
+                         ? DateTimeOffset.UtcNow.AddDays(30)
+                         : null
+                 });
 
-    //        return RedirectToAction("Index", "Dashboard");
-    //    }
+            return RedirectToAction("Index", "Dashboard");
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
