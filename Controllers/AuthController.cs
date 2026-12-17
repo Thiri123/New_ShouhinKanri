@@ -46,7 +46,7 @@ namespace New_ShouhinKanri.Controllers
 
             // Find user
             var user = _context.MUsers.FirstOrDefault(
-                x => x.UserName == model.UserName &&
+                x => x.UserId == model.UserID &&
                      x.DeleteDateTime == null
             );
 
