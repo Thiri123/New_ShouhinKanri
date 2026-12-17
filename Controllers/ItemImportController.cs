@@ -1,14 +1,24 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using New_ShouhinKanri.Data;
+using New_ShouhinKanri.Services.Admin;
+using New_ShouhinKanri.Models.ItemImport;
 
 namespace New_ShouhinKanri.Controllers
 {
     public class ItemImportController : Controller
     {
+        private readonly ICatalogCheckService _service;
+        public ItemImportController(ICatalogCheckService service)
+        {
+            _service = service;
+        }
+
         // Step 1: カタログ品番存在チェック
         public IActionResult CatalogItemCheck()
         {
-            return View();
-        }
+            ItemManagementViewModel model=new ItemManagementViewModel();
+            return View(model);
+        }       
 
         // Step 2: SKU詳細設定（商品）
         public IActionResult ProductSkuDetails()
