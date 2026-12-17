@@ -49,12 +49,12 @@ namespace New_ShouhinKanri.Services.Master
 
             return result switch
             {
-                MasterSaveResult.Inserted => _L["{0} {1} inserted successfully!", _L[def.ItemName], entry.Code].Value,
-                MasterSaveResult.Restored => _L["{0} {1} inserted successfully!", _L[def.ItemName], entry.Code].Value,
-                MasterSaveResult.Updated => _L["{0} {1} updated successfully!", _L[def.ItemName], entry.Code].Value,
+                MasterSaveResult.Inserted => _L["{0} {1} inserted successfully!", _L[def.ItemName], entry.Code ?? ""].Value,
+                MasterSaveResult.Restored => _L["{0} {1} inserted successfully!", _L[def.ItemName], entry.Code ?? ""].Value,
+                MasterSaveResult.Updated => _L["{0} {1} updated successfully!", _L[def.ItemName], entry.Code ?? ""].Value,
                 MasterSaveResult.Duplicate => throw new ArgumentException(
-                    _L["{0} {1} already exists. Please enter a different {0}.", _L[def.CodeLabel], entry.Code].Value),
-                _ => throw new KeyNotFoundException(_L["{0} {1} was not found.", _L[def.CodeLabel], entry.Code].Value),
+                    _L["{0} {1} already exists. Please enter a different {0}.", _L[def.CodeLabel], entry.Code ?? ""].Value),
+                _ => throw new KeyNotFoundException(_L["{0} {1} was not found.", _L[def.CodeLabel], entry.Code ?? ""].Value),
             };
         }
 

@@ -90,11 +90,11 @@ namespace New_ShouhinKanri.Admin.Controllers
                     // UPDATE
                     if (await _service.UpdateForm(entry))
                     {
-                        TempData["Message"] = _L["Form {0} updated successfully!", entry.FormId].Value;
+                        TempData["Message"] = _L["Form {0} updated successfully!", entry.FormId?.ToString() ?? ""].Value;
                     }
                     else
                     {
-                        TempData["ErrorMessage"] = _L["Form update failed. Form ID {0} was not found.", entry.FormId].Value;
+                        TempData["ErrorMessage"] = _L["Form update failed. Form ID {0} was not found.", entry.FormId?.ToString() ?? ""].Value;
                     }
                 }
                 else
@@ -102,7 +102,7 @@ namespace New_ShouhinKanri.Admin.Controllers
                     // INSERT
                     if (await _service.InsertForm(entry))
                     {
-                        TempData["Message"] = _L["Form {0} inserted successfully!", entry.FormId].Value;
+                        TempData["Message"] = _L["Form {0} inserted successfully!", entry.FormId?.ToString() ?? ""].Value;
                     }
                     else
                     {

@@ -311,7 +311,7 @@
                                           asp-route-id="@user.UserId"
                                           method="post"
                                           class="d-inline"
-                                          data-confirm="@L["Delete user {0}?", user.UserId]">
+                                          data-confirm="@L["Delete user {0}?", user.UserId ?? ""]">
 
                                         <button type="submit"
                                                 class="action-btn action-delete"

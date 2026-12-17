@@ -268,7 +268,7 @@
                                           asp-route-page="@Model.Page"
                                           method="post"
                                           class="d-inline"
-                                          data-confirm="@L["Delete form {0} ({1})?", form.FormId, form.FormName]">
+                                          data-confirm="@L["Delete form {0} ({1})?", form.FormId, form.FormName ?? ""]">
 
                                         <button type="submit"
                                                 class="action-btn action-delete"
