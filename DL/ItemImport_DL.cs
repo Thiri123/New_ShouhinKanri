@@ -1,7 +1,7 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Data;
-using New_ShouhinKanri.Models.Admin;
+using New_ShouhinKanri.Models;
 
 namespace New_ShouhinKanri.DL
 {

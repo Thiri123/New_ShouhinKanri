@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using New_ShouhinKanri.Data;
 using New_ShouhinKanri.DL;
-using New_ShouhinKanri.Models.ItemImport;
+using New_ShouhinKanri.Models;
 
 namespace New_ShouhinKanri.Services.Admin
 {

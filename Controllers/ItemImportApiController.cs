@@ -4,6 +4,7 @@ using New_ShouhinKanri.Data;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Services.Admin;
 using System.Threading.Tasks;
+using New_ShouhinKanri.Models;
 
 namespace New_ShouhinKanri.Controllers
 {

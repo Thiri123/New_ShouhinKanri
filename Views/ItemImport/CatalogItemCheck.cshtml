@@ -1,4 +1,5 @@
-﻿@{
+﻿@model New_ShouhinKanri.Models.ItemImport.ItemManagementViewModel;
+@{
     ViewData["Title"] = "カタログ品番存在チェック";
 
     // TODO: design sample only. Replace with a ViewModel filled by ItemImportController.
@@ -49,16 +50,16 @@
             <!-- Brand: code + name -->
             <table class="cic-info-table cic-info-brand">
                 <tr>
-                    <th scope="col"><label for="brandCode">ブランドコード <span class="cic-required">*</span></label></th>
-                    <th scope="col"><label for="brandName">ブランド名</label></th>
+                    <th scope="col"><label asp-for="@Model.BrandCD">ブランドコード <span class="cic-required">*</span></label></th>
+                    <th scope="col"><label asp-for="@Model.BrandName">ブランド名</label></th>
                 </tr>
                 <tr>
                     <td>
-                        <input type="text" class="cic-info-input" id="brandCode" name="brandCode"
+                        <input type="text" asp-for="@Model.BrandCD" class="cic-info-input"
                                value="@brandCode" maxlength="6" />
                     </td>
                     <td class="cic-info-ref">
-                        <input type="text" class="cic-info-input" id="brandName" value="@brandName" readonly tabindex="-1" />
+                        <input type="text" asp-for="@Model.BrandName" class="cic-info-input" id="brandName" value="@brandName" readonly tabindex="-1" />
                     </td>
                 </tr>
             </table>
