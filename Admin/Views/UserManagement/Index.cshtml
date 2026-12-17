@@ -488,6 +488,21 @@
                 close = L["Close"].Value
             });
 
+            // Password is required only for a new user (not when editing).
+            // Added after jquery.validate.unobtrusive has set up the form on document ready.
+            @if (!Model.Entry.IsEdit)
+            {
+                <text>
+                $(function () {
+                    $("#Entry_Password").rules("add", {
+                        required: true,
+                        normalizer: v => $.trim(v),
+                        messages: { required: @Json.Serialize(L["Password is required."].Value) }
+                    });
+                });
+                </text>
+            }
+
             // Delete buttons: ask before submitting (text comes from data-confirm)
             document.addEventListener("submit", e => {
                 const m = e.target.dataset && e.target.dataset.confirm;

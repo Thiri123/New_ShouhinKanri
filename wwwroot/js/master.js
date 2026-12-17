@@ -2,6 +2,16 @@
 //  - Live search: the list updates while the user types
 //  - Delete: asks first (text from the form's data-confirm)
 
+// ---------- Required fields (Code, Name) ----------
+// jquery.validate.unobtrusive shows the red message under the field (same as User Management).
+// Trim first so a value of only spaces counts as empty, like the server check.
+// Must run before document ready, when unobtrusive sets up the form.
+if (window.jQuery && jQuery.validator) {
+    jQuery.validator.setDefaults({
+        normalizer: value => jQuery.trim(value)
+    });
+}
+
 (() => {
     const form = document.getElementById("masterSearchForm");
     const input = document.getElementById("masterSearch");

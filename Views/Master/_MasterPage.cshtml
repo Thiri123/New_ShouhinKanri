@@ -76,7 +76,7 @@
             <input type="hidden" name="search" value="@Model.Search" id="entrySearch" />
             <input type="hidden" name="page" value="@Model.Page" id="entryPage" />
 
-            <div class="row g-3 align-items-end">
+            <div class="row g-3 align-items-start">
 
                 <!-- Code -->
                 <div class="col-12 col-md-3 col-xl-2">
@@ -90,9 +90,11 @@
                                class="form-control ms-code-input"
                                maxlength="@def.CodeMaxLength"
                                placeholder="@(def.CodePlaceholder == null ? null : L[def.CodePlaceholder])"
-                               required
+                               data-val="true"
+                               data-val-required="@L["{0} is required.", L[def.CodeLabel]]"
                                readonly="@entry.IsEdit" />
                     </div>
+                    <span class="field-error" data-valmsg-for="Entry.Code" data-valmsg-replace="true"></span>
                 </div>
 
                 <!-- Name -->
@@ -110,8 +112,10 @@
                                class="form-control"
                                maxlength="@def.NameMaxLength"
                                placeholder="@(def.NamePlaceholder != null ? L[def.NamePlaceholder] : L["Up to {0} characters", def.NameMaxLength])"
-                               required />
+                               data-val="true"
+                               data-val-required="@L["{0} is required.", L[def.NameLabel]]" />
                     </div>
+                    <span class="field-error" data-valmsg-for="Entry.Name" data-valmsg-replace="true"></span>
                 </div>
 
                 @if (def.HasExtra)
@@ -132,6 +136,8 @@
 
                 <!-- Buttons -->
                 <div class="col-12 col-md-auto">
+                    <!-- Empty label: keeps the buttons in line with the inputs -->
+                    <span class="form-label d-none d-md-block" aria-hidden="true">&nbsp;</span>
                     <div class="form-footer mt-0">
                         <button type="submit" class="btn btn-save">
                             <i class="bi bi-floppy-fill me-1"></i>
