@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Models;
+using New_ShouhinKanri.Models.Admin;
 
 namespace New_ShouhinKanri.Data;
 
@@ -26,6 +27,7 @@ public partial class ShouhinKanriDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<UserListModel>().HasNoKey();
         modelBuilder.Entity<MCommonBrand>(entity =>
         {
             entity.HasKey(e => e.BrandCd);
