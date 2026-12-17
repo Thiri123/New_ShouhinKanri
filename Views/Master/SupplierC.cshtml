@@ -1,0 +1,16 @@
+﻿@using New_ShouhinKanri.Models.Master
+@model MasterPageViewModel
+@* SupplierC master (M_Supplier_C (Capital)). The page body is shared: _MasterPage.cshtml *@
+@{
+    ViewData["Title"] = Model.Definition.Title;
+}
+
+@section Styles {
+    <link href="~/css/usermanagement.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<partial name="_MasterPage" model="Model" />
+
+@section Scripts {
+    <script src="~/js/master.js" asp-append-version="true"></script>
+}

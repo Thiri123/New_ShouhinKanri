@@ -242,7 +242,7 @@
 
         </div>
 
-        <div id="userListResults">
+        <div id="userListResults" class="um-list-results">
         <div class="table-responsive user-table-wrap">
             <table class="table user-table align-middle mb-0">
 
@@ -287,13 +287,15 @@
                             <td class="text-center">
                                 <div class="table-actions">
 
-                                    <a asp-controller="FormAccess"
-                                       asp-action="Index"
-                                       asp-route-userId="@user.UserId"
-                                       class="action-btn action-access"
-                                       title="Form Access">
+                                    <!-- Opens the Form Access popup (script below) -->
+                                    <button type="button"
+                                            class="action-btn action-access"
+                                            data-access-user-id="@user.UserId"
+                                            data-access-user-name="@user.UserName"
+                                            data-access-user-role="@UserRoles.GetName(user.Role)"
+                                            title="Form Access">
                                         <i class="bi bi-file-lock"></i>
-                                    </a>
+                                    </button>
 
                                     <a asp-action="Index"
                                        asp-route-editId="@user.UserId"
@@ -372,11 +374,96 @@
             </nav>
 
         </div>
-        </<div>
         </div>
-            <div id="userSearchError"
-                 class="text-danger mt-2"
-                 role="status"></div>
+
+        <div id="userSearchError"
+             class="text-danger"
+             role="status"></div>
+    </div>
+</div>
+
+<!-- FORM ACCESS POPUP (table: UserAccessProgram = M_User + M_Program) -->
+<div class="modal fade"
+     id="formAccessModal"
+     tabindex="-1"
+     aria-labelledby="formAccessTitle"
+     aria-hidden="true"
+     data-forms-url="@Url.Content("~/Admin/FormAccess/Forms")"
+     data-user-url="@Url.Content("~/Admin/FormAccess/User/")">
+
+    <div class="modal-dialog modal-dialog-centered fa-dialog">
+        <div class="modal-content fa-modal">
+
+            <!-- Header: icon | title + user | close -->
+            <div class="modal-header">
+                <div class="fa-title-icon"><i class="bi bi-lock"></i></div>
+                <div class="fa-title-text">
+                    <h5 class="modal-title" id="formAccessTitle">Form Access</h5>
+                    <div class="fa-user">
+                        <span id="faUserId" class="fa-user-id"></span>
+                        <span id="faUserName" class="fa-user-name"></span>
+                        <span id="faUserRole" class="fa-user-role"></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- Search | All / Allowed / Not allowed | Select all -->
+                <div class="fa-toolbar">
+                    <div class="fa-filter">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search"
+                               id="faFilter"
+                               placeholder="Search forms..."
+                               aria-label="Search forms" />
+                    </div>
+
+                    <div class="fa-segment" role="group" aria-label="Show">
+                        <button type="button" class="active" data-fa-show="all" aria-pressed="true">
+                            All <span id="faCountAll">0</span>
+                        </button>
+                        <button type="button" data-fa-show="on" aria-pressed="false">
+                            Allowed <span id="faCountOn">0</span>
+                        </button>
+                        <button type="button" data-fa-show="off" aria-pressed="false">
+                            Not allowed <span id="faCountOff">0</span>
+                        </button>
+                    </div>
+
+                    <span id="faLoading" class="fa-loading" hidden>
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        Loading...
+                    </span>
+
+                    <label class="fa-select-all">
+                        <input type="checkbox" id="faSelectAll" class="form-check-input fa-check" />
+                        Select all
+                    </label>
+                </div>
+
+                <!-- Forms: two columns of tiles [icon | Display Name + Form Name | checkbox] -->
+                <div id="faRows" class="fa-rows" role="group" aria-label="Forms"></div>
+
+                <div id="faNoMatch" class="fa-info" hidden>No forms match.</div>
+            </div>
+
+            <!-- Unsaved changes / message | Cancel + Save -->
+            <div class="modal-footer">
+                <div class="fa-footer-left">
+                    <span id="faDirty" class="fa-dirty" hidden>
+                        <span class="fa-dirty-dot" aria-hidden="true"></span>
+                        <span id="faDirtyText"></span>
+                    </span>
+                    <span id="faMessage" class="fa-message" role="status"></span>
+                </div>
+
+                <button type="button" class="btn fa-btn fa-btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="faSave" class="btn fa-btn fa-btn-save">Save</button>
+            </div>
+
+        </div>
     </div>
 </div>
 
@@ -438,6 +525,359 @@
                     event.preventDefault();
                     clearTimeout(timer);
                     searchUsers();
+                });
+            })();
+
+            // ==================================
+            // FORM ACCESS POPUP
+            // GET  /Admin/FormAccess/Forms          -> all forms (loaded once, in the background)
+            // GET  /Admin/FormAccess/User/{userId}  -> { formIds: [...] } the user can open
+            // POST /Admin/FormAccess/User/{userId}  -> { formIds: [...] } save
+            //
+            // The database is remote (~150-300 ms per call), so the form names are
+            // fetched once when the page opens and the popup shows them at once.
+            // Opening the popup only waits for the ticks of that user.
+            // ==================================
+            (() => {
+                const modalEl = document.getElementById("formAccessModal");
+                const modal = new bootstrap.Modal(modalEl);
+                const formsUrl = modalEl.dataset.formsUrl;
+                const userUrl = modalEl.dataset.userUrl;
+
+                const $ = id => document.getElementById(id);
+                const userIdEl = $("faUserId");
+                const userNameEl = $("faUserName");
+                const userRoleEl = $("faUserRole");
+                const filter = $("faFilter");
+                const segmentButtons = [...modalEl.querySelectorAll("[data-fa-show]")];
+                const noMatch = $("faNoMatch");
+                const loading = $("faLoading");
+                const selectAll = $("faSelectAll");
+                const rows = $("faRows");
+                const dirty = $("faDirty");
+                const dirtyText = $("faDirtyText");
+                const message = $("faMessage");
+                const saveBtn = $("faSave");
+
+                let currentUserId = null;
+                let request = null;
+                let saved = new Set();     // ticks as loaded from the database
+                let show = "all";          // all | on | off
+
+                // ---------- Form names: fetched once, shared by every user ----------
+                let formsPromise = null;
+
+                function loadForms() {
+                    if (!formsPromise) {
+                        formsPromise = fetch(formsUrl, { headers: { "Accept": "application/json" } })
+                            .then(r => {
+                                if (!r.ok) throw new Error("Could not load forms.");
+                                return r.json();
+                            })
+                            .catch(error => {
+                                formsPromise = null;   // try again next time
+                                throw error;
+                            });
+                    }
+                    return formsPromise;
+                }
+
+                // Start in the background once the page has loaded
+                loadForms().catch(() => { });
+
+                // ---------- Helpers ----------
+                function token() {
+                    const input = document.querySelector('input[name="__RequestVerificationToken"]');
+                    return input ? input.value : "";
+                }
+
+                function showMessage(text, isError) {
+                    message.textContent = text || "";
+                    message.classList.toggle("is-error", !!isError);
+                }
+
+                function infoRow(text) {
+                    const info = document.createElement("div");
+                    info.className = "fa-info";
+                    info.textContent = text;
+                    rows.replaceChildren(info);
+                }
+
+                function checkboxes() {
+                    return [...rows.querySelectorAll("input.fa-row-check")];
+                }
+
+                function visibleCheckboxes() {
+                    return checkboxes().filter(c => !c.closest(".fa-item").hidden);
+                }
+
+                function isLoading() {
+                    return !loading.hidden;
+                }
+
+                function markTile(box) {
+                    box.closest(".fa-item").classList.toggle("fa-granted", box.checked);
+                }
+
+                // Counts on the filter buttons, Select all, and "n unsaved changes"
+                function updateState() {
+                    const all = checkboxes();
+                    const on = all.filter(c => c.checked).length;
+
+                    $("faCountAll").textContent = all.length;
+                    $("faCountOn").textContent = on;
+                    $("faCountOff").textContent = all.length - on;
+
+                    const visible = visibleCheckboxes();
+                    const visibleOn = visible.filter(c => c.checked).length;
+                    selectAll.disabled = visible.length === 0 || isLoading();
+                    selectAll.checked = visible.length > 0 && visibleOn === visible.length;
+                    selectAll.indeterminate = visibleOn > 0 && visibleOn < visible.length;
+
+                    const changes = isLoading()
+                        ? 0
+                        : all.filter(c => c.checked !== saved.has(Number(c.value))).length;
+                    dirty.hidden = changes === 0;
+                    dirtyText.textContent = `${changes} unsaved change${changes === 1 ? "" : "s"}`;
+                    if (changes > 0) showMessage("");
+                }
+
+                // Search text + All / Allowed / Not allowed
+                function applyFilter() {
+                    const keyword = filter.value.trim().toLowerCase();
+                    const items = [...rows.querySelectorAll(".fa-item")];
+
+                    for (const item of items) {
+                        const checked = item.querySelector("input").checked;
+                        const byText = keyword === "" || item.dataset.search.includes(keyword);
+                        const byState = show === "all" || (show === "on") === checked;
+                        item.hidden = !(byText && byState);
+                    }
+
+                    noMatch.hidden = items.length === 0 || items.some(item => !item.hidden);
+                    updateState();
+                }
+
+                function setShow(value) {
+                    show = value;
+                    for (const button of segmentButtons) {
+                        const active = button.dataset.faShow === value;
+                        button.classList.toggle("active", active);
+                        button.setAttribute("aria-pressed", active);
+                    }
+                    applyFilter();
+                }
+
+                // One tile = [icon | Display Name + Form Name | checkbox]; the whole tile is clickable.
+                // Text is set with textContent so form names cannot inject HTML.
+                function renderForms(forms) {
+                    rows.replaceChildren();
+
+                    if (!forms.length) {
+                        infoRow("No forms registered. Add forms in Form List first.");
+                        updateState();
+                        return;
+                    }
+
+                    for (const form of forms) {
+                        const item = document.createElement("label");
+                        item.className = "fa-item";
+
+                        const icon = document.createElement("span");
+                        icon.className = "fa-item-icon";
+                        icon.setAttribute("aria-hidden", "true");
+                        icon.innerHTML = '<i class="bi bi-file-text"></i>';
+
+                        const text = document.createElement("span");
+                        text.className = "fa-item-text";
+
+                        // Display Name is the name shown in the menu
+                        const name = document.createElement("span");
+                        name.className = "fa-name";
+                        name.textContent = form.displayName || form.formName || `Form ${form.formId}`;
+                        name.title = name.textContent;
+
+                        const sub = document.createElement("span");
+                        sub.className = "fa-sub";
+                        sub.textContent = form.formName || "";
+
+                        text.append(name, sub);
+
+                        const box = document.createElement("input");
+                        box.type = "checkbox";
+                        box.className = "form-check-input fa-check fa-row-check";
+                        box.value = form.formId;
+
+                        item.dataset.search = `${name.textContent} ${sub.textContent}`.toLowerCase();
+                        item.append(icon, text, box);
+                        rows.appendChild(item);
+                    }
+
+                    applyFilter();
+                }
+
+                function applyTicks(formIds) {
+                    saved = new Set(formIds.map(Number));
+                    for (const box of checkboxes()) {
+                        box.checked = saved.has(Number(box.value));
+                        markTile(box);
+                    }
+                }
+
+                function setBusy(isBusy) {
+                    loading.hidden = !isBusy;
+                    saveBtn.disabled = isBusy || checkboxes().length === 0;
+                    for (const box of checkboxes()) box.disabled = isBusy;
+                    applyFilter();
+                }
+
+                // ---------- Open ----------
+                async function open(userId, userName, userRole) {
+                    if (request) request.abort();
+                    const current = new AbortController();
+                    request = current;
+
+                    currentUserId = userId;
+                    userIdEl.textContent = userId;
+                    userNameEl.textContent = userName || "";
+                    userRoleEl.textContent = userRole || "";
+                    userRoleEl.hidden = !userRole;
+                    filter.value = "";
+                    show = "all";
+                    noMatch.hidden = true;
+                    showMessage("");
+
+                    // Ask for the ticks now; draw the names while it is on its way
+                    const accessPromise = fetch(userUrl + encodeURIComponent(userId), {
+                        signal: current.signal,
+                        headers: { "Accept": "application/json" }
+                    });
+                    accessPromise.catch(() => { });   // handled below; avoids an "unhandled" warning
+
+                    modal.show();
+
+                    try {
+                        if (!rows.querySelector(".fa-item")) infoRow("Loading forms...");
+                        renderForms(await loadForms());
+                        if (current.signal.aborted) return;
+
+                        applyTicks([]);
+                        loading.hidden = false;
+                        setShow("all");
+                        setBusy(true);
+
+                        const response = await accessPromise;
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok) throw new Error(data.message || "Could not load form access.");
+
+                        if (!current.signal.aborted) {
+                            applyTicks(data.formIds || []);
+                            setBusy(false);
+                        }
+                    } catch (error) {
+                        if (error.name !== "AbortError" && !current.signal.aborted) {
+                            if (!rows.querySelector(".fa-item")) infoRow("Could not load forms.");
+                            loading.hidden = true;
+                            saveBtn.disabled = true;
+                            showMessage(error.message, true);
+                        }
+                    }
+                }
+
+                // ---------- Save ----------
+                async function save() {
+                    const formIds = checkboxes().filter(c => c.checked).map(c => Number(c.value));
+
+                    saveBtn.disabled = true;
+                    dirty.hidden = true;
+                    showMessage("Saving...");
+
+                    try {
+                        const response = await fetch(userUrl + encodeURIComponent(currentUserId), {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Accept": "application/json",
+                                "RequestVerificationToken": token()
+                            },
+                            body: JSON.stringify({ formIds })
+                        });
+                        const data = await response.json().catch(() => ({}));
+
+                        if (!response.ok) throw new Error(data.message || "Could not save form access.");
+
+                        saved = new Set(formIds);
+                        modal.hide();
+                        showPageMessage(data.message || "Form access saved.");
+                    } catch (error) {
+                        updateState();
+                        showMessage(error.message, true);
+                    } finally {
+                        saveBtn.disabled = false;
+                    }
+                }
+
+                // Same green alert the page shows after saving a user
+                function showPageMessage(text) {
+                    document.getElementById("faPageAlert")?.remove();
+
+                    const alert = document.createElement("div");
+                    alert.id = "faPageAlert";
+                    alert.className = "alert alert-success alert-dismissible fade show";
+                    alert.setAttribute("role", "alert");
+
+                    const icon = document.createElement("i");
+                    icon.className = "bi bi-check-circle-fill me-1";
+                    alert.append(icon, document.createTextNode(text));
+
+                    const close = document.createElement("button");
+                    close.type = "button";
+                    close.className = "btn-close";
+                    close.setAttribute("data-bs-dismiss", "alert");
+                    close.setAttribute("aria-label", "Close");
+                    alert.appendChild(close);
+
+                    document.querySelector(".um-page > .user-form-card").before(alert);
+                }
+
+                // ---------- Events ----------
+                // The user list is replaced by live search, so listen on the document
+                document.addEventListener("click", event => {
+                    const button = event.target.closest("[data-access-user-id]");
+                    if (!button) return;
+                    open(button.dataset.accessUserId,
+                         button.dataset.accessUserName,
+                         button.dataset.accessUserRole);
+                });
+
+                // A tick changes the counts; the tile stays put even under
+                // "Allowed" / "Not allowed" until the filter is changed again
+                rows.addEventListener("change", event => {
+                    if (event.target.matches("input.fa-row-check")) {
+                        markTile(event.target);
+                        updateState();
+                    }
+                });
+
+                // Select all ticks / unticks only the forms shown
+                selectAll.addEventListener("change", () => {
+                    for (const box of visibleCheckboxes()) {
+                        box.checked = selectAll.checked;
+                        markTile(box);
+                    }
+                    updateState();
+                });
+
+                for (const button of segmentButtons) {
+                    button.addEventListener("click", () => setShow(button.dataset.faShow));
+                }
+
+                filter.addEventListener("input", applyFilter);
+                saveBtn.addEventListener("click", save);
+
+                modalEl.addEventListener("shown.bs.modal", () => filter.focus());
+                modalEl.addEventListener("hidden.bs.modal", () => {
+                    if (request) request.abort();
                 });
             })();
         </script>

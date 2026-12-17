@@ -26,12 +26,16 @@ namespace New_ShouhinKanri.Admin.Controllers
         [HttpGet("")]
         public async Task<IActionResult> Index(string? search, int page = 1, int? editId = null)
         {
-            var model = await BuildModel(search, page);
+            // One database call: the database is on a remote server, so every
+            // extra query adds a network round trip (~150-300 ms).
+            // The edit form and the next Form ID come from this same list.
+            var allForms = await _service.GetFormList();
+            var model = BuildModel(allForms, search, page);
 
             // Load the selected form into the Entry form
             if (editId.HasValue)
             {
-                var form = await _service.GetForm(editId.Value);
+                var form = allForms.FirstOrDefault(f => f.FormId == editId.Value);
 
                 if (form != null)
                 {
@@ -52,8 +56,8 @@ namespace New_ShouhinKanri.Admin.Controllers
 
             if (!model.Entry.IsEdit)
             {
-                // New entry: suggest the next Form ID
-                model.Entry.FormId = await _service.GetNextFormId();
+                // New entry: suggest the next Form ID (the list has every form)
+                model.Entry.FormId = allForms.Count == 0 ? 1 : allForms.Max(f => f.FormId) + 1;
             }
 
             return View(ViewPath, model);
@@ -71,7 +75,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             if (!ModelState.IsValid)
             {
                 // Show the form again with the user's input and the errors
-                var redisplay = await BuildModel(search, page);
+                var redisplay = BuildModel(await _service.GetFormList(), search, page);
                 redisplay.Entry = entry;
                 return View(ViewPath, redisplay);
             }
@@ -107,7 +111,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 // Keep the user's input on screen
                 ModelState.AddModelError(string.Empty, ex.Message);
-                var redisplay = await BuildModel(search, page);
+                var redisplay = BuildModel(await _service.GetFormList(), search, page);
                 redisplay.Entry = entry;
                 return View(ViewPath, redisplay);
             }
@@ -152,9 +156,9 @@ namespace New_ShouhinKanri.Admin.Controllers
         // ==================================
         // BUILD FORM LIST PAGE
         // ==================================
-        private async Task<FormListViewModel> BuildModel(string? search, int page)
+        private static FormListViewModel BuildModel(List<MProgram> allForms, string? search, int page)
         {
-            IEnumerable<MProgram> query = await _service.GetFormList();
+            IEnumerable<MProgram> query = allForms;
 
             // Search: Form ID, Form Name, Display Name, Path
             if (!string.IsNullOrWhiteSpace(search))

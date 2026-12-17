@@ -38,6 +38,14 @@ builder.Services.AddScoped<ICatalogCheckService, CatalogCheckService>();
 builder.Services.AddScoped<IFormListRepository, FormList_DL>();
 builder.Services.AddScoped<IFormListService, FormListService>();
 
+// Form Access (UserAccessProgram) DL + Service
+builder.Services.AddScoped<IFormAccessRepository, FormAccess_DL>();
+builder.Services.AddScoped<IFormAccessService, FormAccessService>();
+
+// Master Data Management (M_CommonBrand, M_Season, M_Supplier_C/T, M_Year, M_Maker)
+builder.Services.AddScoped<IMasterRepository, Master_DL>();
+builder.Services.AddScoped<New_ShouhinKanri.Services.Master.IMasterService, New_ShouhinKanri.Services.Master.MasterService>();
+
 // Password Hasher
 builder.Services.AddScoped<IPasswordHasher<UserEntryViewModel>, PasswordHasher<UserEntryViewModel>>();
 // Password Service

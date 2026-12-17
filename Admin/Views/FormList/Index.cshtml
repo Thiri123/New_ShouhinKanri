@@ -65,8 +65,8 @@
 
             <input type="hidden" asp-for="Entry.IsEdit" />
             <!-- Keep the list position after saving -->
-            <input type="hidden" name="search" value="@Model.Search" />
-            <input type="hidden" name="page" value="@Model.Page" />
+            <input type="hidden" name="search" value="@Model.Search" id="entrySearch" />
+            <input type="hidden" name="page" value="@Model.Page" id="entryPage" />
 
             <div class="row g-3">
 
@@ -164,9 +164,8 @@
                         @(Model.Entry.IsEdit ? "Update" : "Save")
                     </button>
 
+                    <!-- Clears the entry form and the search box -->
                     <a asp-action="Index"
-                       asp-route-search="@Model.Search"
-                       asp-route-page="@Model.Page"
                        class="btn btn-clear">
                         <i class="bi bi-arrow-clockwise me-1"></i>
                         Clear
@@ -186,13 +185,14 @@
                 <span>Form List</span>
             </div>
 
-            <form asp-action="Index" method="get" class="list-search" role="search">
+            <form asp-action="Index" method="get" class="list-search" role="search" id="formSearchForm">
                 <div class="input-group custom-input">
                     <span class="input-group-text">
                         <i class="bi bi-search"></i>
                     </span>
 
                     <input type="search"
+                           id="formSearch"
                            name="search"
                            value="@Model.Search"
                            class="form-control"
@@ -207,6 +207,8 @@
 
         </div>
 
+        <!-- Live search replaces the contents of this block -->
+        <div id="formListResults" class="um-list-results">
         <div class="table-responsive user-table-wrap">
             <table class="table user-table align-middle mb-0">
 
@@ -330,10 +332,79 @@
             </nav>
 
         </div>
+        </div>
+
+        <div id="formSearchError"
+             class="text-danger"
+             role="status"></div>
 
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const form = document.getElementById("formSearchForm");
+            const input = document.getElementById("formSearch");
+            const results = document.getElementById("formListResults");
+            const errorBox = document.getElementById("formSearchError");
+            const entrySearch = document.getElementById("entrySearch");
+            const entryPage = document.getElementById("entryPage");
+
+            let timer;
+            let request;
+
+            async function searchForms() {
+                if (request) request.abort();
+
+                const current = new AbortController();
+                request = current;
+
+                const search = input.value.trim();
+                const url = new URL(form.action, window.location.origin);
+                url.searchParams.set("search", search);
+                url.searchParams.set("page", "1");
+
+                try {
+                    const response = await fetch(url, { signal: current.signal });
+
+                    if (!response.ok) throw new Error("Search failed");
+
+                    const html = await response.text();
+                    const doc = new DOMParser().parseFromString(html, "text/html");
+                    const newResults = doc.getElementById("formListResults");
+
+                    if (!newResults) throw new Error("Form list not found");
+
+                    if (!current.signal.aborted) {
+                        results.innerHTML = newResults.innerHTML;
+                        errorBox.textContent = "";
+
+                        // Saving returns to the list the user is looking at
+                        entrySearch.value = search;
+                        entryPage.value = "1";
+                    }
+                } catch (error) {
+                    if (error.name !== "AbortError" && !current.signal.aborted) {
+                        errorBox.textContent = "Search failed. Please try again.";
+                    }
+                }
+            }
+
+            // Search as the user types or clears the search box.
+            input.addEventListener("input", () => {
+                clearTimeout(timer);
+                if (request) request.abort();
+                timer = setTimeout(searchForms, 300);
+            });
+
+            // Search immediately if Enter or the search button is pressed.
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+                clearTimeout(timer);
+                searchForms();
+            });
+        })();
+    </script>
 }
