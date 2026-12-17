@@ -25,6 +25,14 @@ builder.Services.AddDbContext<ShouhinKanriDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
+// User Management DL
+builder.Services.AddScoped<IUserEntryRepository, UserManagement_DL>();
+
+// User Management Service
+builder.Services.AddScoped<IUserManagementService, UserManagementService>();
+
+// Password Hasher
+builder.Services.AddScoped<IPasswordHasher<UserEntryViewModel>, PasswordHasher<UserEntryViewModel>>();
 // Password Service
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 
