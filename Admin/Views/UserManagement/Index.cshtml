@@ -117,7 +117,8 @@
 
                         <input asp-for="Entry.UserName"
                                class="form-control"
-                               maxlength="100" />
+                               maxlength="200"
+                               placeholder="Enter UserName" />
                     </div>
 
                     <span asp-validation-for="Entry.UserName"
@@ -142,11 +143,9 @@
                         <input asp-for="Entry.Password"
                                type="password"
                                class="form-control"
-                               maxlength="255"
+                               maxlength="300"
                                autocomplete="new-password"
-                               placeholder="@(Model.Entry.IsEdit
-                                                                                         ? "Leave blank to keep current password"
-                                                                                         : "Enter password")" />
+                               placeholder="@(Model.Entry.IsEdit  ? "Leave blank to keep current password" : "Enter password")" />
 
                         <span class="input-group-text password-toggle"
                               title="Show / hide password">
@@ -210,125 +209,6 @@
             </div>
 
         </form>
-        @*  <form asp-action="Save" method="post" autocomplete="off">
-            
-            @if (Model.Entry.IsEdit)
-            {
-                <input type="hidden" asp-for="Entry.UserId" />
-                <input type="hidden" asp-for="Entry.IsEdit" />
-            }
-
-            <div class="row g-3">
-
-                <!-- UserID -->
-                <div class="col-12 col-md-4">
-                    <label asp-for="Entry.UserId" class="form-label">
-                        UserID <span class="required">*</span>
-                    </label>
-
-                    <div class="custom-input">
-                        <input asp-for="Entry.UserId"
-                               type="text"
-                               class="form-control"
-                               maxlength="4"
-                               placeholder="Enter 4 characters"
-                               readonly="@(Model.Entry.IsEdit)" />
-                    </div>
-
-                    <span asp-validation-for="Entry.UserId" class="field-error"></span>
-                </div>
-
-                <!-- User Name -->
-                <div class="col-12 col-md-4">
-                    <label asp-for="Entry.UserName" class="form-label">
-                        User Name <span class="required">*</span>
-                    </label>
-
-                    <div class="input-group custom-input">
-                        <span class="input-group-text">
-                            <i class="bi bi-person-fill"></i>
-                        </span>
-                        <input asp-for="Entry.UserName"
-                               class="form-control"
-                               maxlength="200" />
-                    </div>
-
-                    <span asp-validation-for="Entry.UserName" class="field-error"></span>
-                </div>
-
-                <!-- Password -->
-                <div class="col-12 col-md-4">
-                    <label asp-for="Entry.Password" class="form-label">
-                        Password
-                        @if (!Model.Entry.IsEdit)
-                        {
-                            <span class="required">*</span>
-                        }
-                    </label>
-
-                    <div class="input-group custom-input">
-                        <span class="input-group-text">
-                            <i class="bi bi-lock-fill"></i>
-                        </span>
-
-                        <input asp-for="Entry.Password"
-                               class="form-control"
-                               maxlength="300"
-                               autocomplete="new-password"
-                               placeholder="@(Model.Entry.IsEdit ? "Leave blank to keep current" : "Enter Password")" />
-
-                        <span class="input-group-text password-toggle" title="Show / hide password">
-                            <i class="bi bi-eye-slash"></i>
-                        </span>
-                    </div>
-
-                    <span asp-validation-for="Entry.Password" class="field-error"></span>
-                </div>
-
-            </div>
-
-            <!-- Role + Buttons -->
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
-
-                <div class="status-area">
-                    <span class="form-label mb-0">
-                        Role <span class="required">*</span>
-                    </span>
-
-                    <div class="form-check">
-                        <input class="form-check-input role-radio"
-                               type="radio"
-                               asp-for="Entry.Role"
-                               value="@UserRoles.User"
-                               id="roleUser" />
-                        <label class="form-check-label" for="roleUser">User</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input role-radio"
-                               type="radio"
-                               asp-for="Entry.Role"
-                               value="@UserRoles.Admin"
-                               id="roleAdmin" />
-                        <label class="form-check-label" for="roleAdmin">Admin</label>
-                    </div>
-                </div>
-
-                <div class="form-footer mt-0">
-                    <button type="submit" class="btn btn-save">
-                        <i class="bi bi-floppy-fill me-1"></i> Save
-                    </button>
-
-
-                    <a asp-action="Index" class="btn btn-clear">
-                        <i class="bi bi-arrow-clockwise me-1"></i> Clear
-                    </a>
-                </div>
-
-            </div>
-
-        </form> *@
-
 
         <hr class="section-divider" />
 
@@ -340,13 +220,14 @@
                 <span>User List</span>
             </div>
 
-            <form asp-action="Index" method="get" class="list-search" role="search">
+            <form asp-action="Index" method="get" class="list-search" role="search" id="userSearchForm">
                 <div class="input-group custom-input">
                     <span class="input-group-text">
                         <i class="bi bi-search"></i>
                     </span>
 
                     <input type="search"
+                           id="userSearch"
                            name="search"
                            value="@Model.Search"
                            class="form-control"
@@ -361,6 +242,7 @@
 
         </div>
 
+        <div id="userListResults">
         <div class="table-responsive user-table-wrap">
             <table class="table user-table align-middle mb-0">
 
@@ -490,10 +372,73 @@
             </nav>
 
         </div>
-
+        </<div>
+        </div>
+            <div id="userSearchError"
+                 class="text-danger mt-2"
+                 role="status"></div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+        <script>
+            (() => {
+                const form = document.getElementById("userSearchForm");
+                const input = document.getElementById("userSearch");
+                const results = document.getElementById("userListResults");
+                const errorBox = document.getElementById("userSearchError");
+
+                let timer;
+                let request;
+
+                async function searchUsers() {
+                    if (request) request.abort();
+
+                    const current = new AbortController();
+                    request = current;
+
+                    const url = new URL(form.action, window.location.origin);
+                    url.searchParams.set("search", input.value.trim());
+                    url.searchParams.set("page", "1");
+
+                    try {
+                        const response = await fetch(url, {
+                            signal: current.signal
+                        });
+
+                        if (!response.ok) throw new Error("Search failed");
+
+                        const html = await response.text();
+                        const doc = new DOMParser().parseFromString(html, "text/html");
+                        const newResults = doc.getElementById("userListResults");
+
+                        if (!newResults) throw new Error("User list not found");
+
+                        if (!current.signal.aborted) {
+                            results.innerHTML = newResults.innerHTML;
+                            errorBox.textContent = "";
+                        }
+                    } catch (error) {
+                        if (error.name !== "AbortError" && !current.signal.aborted) {
+                            errorBox.textContent = "Search failed. Please try again.";
+                        }
+                    }
+                }
+
+                // Search as the user types or clears the search box.
+                input.addEventListener("input", () => {
+                    clearTimeout(timer);
+                    if (request) request.abort();
+                    timer = setTimeout(searchUsers, 300);
+                });
+
+                // Search immediately if Enter or the search button is pressed.
+                form.addEventListener("submit", event => {
+                    event.preventDefault();
+                    clearTimeout(timer);
+                    searchUsers();
+                });
+            })();
+        </script>
 }

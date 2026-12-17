@@ -15,6 +15,26 @@
     overflow: hidden;
 }
 
+
+/* Login Error Message */
+.login-error {
+    color: #dc3545;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    margin-top: 12px;
+}
+
+    .login-error ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .login-error li {
+        margin: 0;
+    }
+
     .auth-body::before,
     .auth-body::after {
         content: "";

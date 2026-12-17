@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <Folder Include="Services\Admin\" />
-    <Folder Include="Services\Auth\" />
     <Folder Include="Services\ItemImport\" />
   </ItemGroup>
 

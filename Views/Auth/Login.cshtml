@@ -1,4 +1,7 @@
-﻿@{
+﻿
+@model New_ShouhinKanri.ViewModels.Auth.LoginViewModel
+
+@{
     ViewData["Title"] = "Login";
     Layout = "_AuthLayout";
 }
@@ -17,6 +20,7 @@
             <h1 class="login-brand-title">商品管理システム</h1>
 
             <div class="login-brand-line"></div>
+
         </div>
 
         <!-- Green waves -->
@@ -49,19 +53,58 @@
                        autocomplete="current-password" aria-label="Password" required />
                 <button type="button" class="password-toggle login-eye" aria-label="Show / hide password">
                     <i class="bi bi-eye-slash"></i>
+
                 </button>
+
             </div>
 
             <div class="login-options">
                 <div class="form-check login-remember">
-                    <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" value="true" />
-                    <label class="form-check-label" for="rememberMe">ログイン状態を保持する</label>
+                    <input class="form-check-input" type="checkbox" id="RememberMe" name="RememberMe" value="true" />
+                    <label class="form-check-label" for="RememberMe">ログイン状態を保持する</label>
                 </div>
             </div>
-
             <button type="submit" class="login-btn login-btn-primary">
                 <i class="bi bi-box-arrow-in-right"></i> サインイン
             </button>
+
+            <!-- Login Error Message -->
+            <div asp-validation-summary="ModelOnly"
+                 class="login-error"
+                 role="alert">
+            </div>
+
         </form>
+
     </div>
+
 </div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function togglePassword() {
+
+            const password = document.getElementById("password");
+            const icon = document.querySelector(".login-eye i");
+
+            if (password.type === "password") {
+
+                password.type = "text";
+
+                icon.classList.remove("bi-eye-slash");
+                icon.classList.add("bi-eye");
+
+            } else {
+
+                password.type = "password";
+
+                icon.classList.remove("bi-eye");
+                icon.classList.add("bi-eye-slash");
+
+            }
+        }
+    </script>
+}

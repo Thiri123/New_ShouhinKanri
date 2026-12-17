@@ -9,7 +9,7 @@ namespace New_ShouhinKanri.Admin.Controllers
     [Route("Admin/[controller]")]
     public class UserManagementController : Controller
     {
-        private const int PageSize = 10;
+        private const int PageSize = 8;
 
         private readonly IUserManagementService _service;
 
@@ -209,6 +209,7 @@ namespace New_ShouhinKanri.Admin.Controllers
                 1,
                 (int)Math.Ceiling(
                     totalCount / (double)PageSize));
+            page = Math.Clamp(page, 1, totalPages);
             int firstItem = totalCount == 0
                          ? 0
                     : (page - 1) * PageSize + 1;

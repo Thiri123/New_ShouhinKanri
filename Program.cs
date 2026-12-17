@@ -4,17 +4,27 @@ using New_ShouhinKanri.Data;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models.Admin;
 using New_ShouhinKanri.Services.Admin;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
+using New_ShouhinKanri.Data;
+using New_ShouhinKanri.Models;
+using New_ShouhinKanri.Services;
+using New_ShouhinKanri.Services.Auth;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews()
+
     // Admin feature folder: Admin/Views/{controller}/{action}.cshtml
     // ({1} = controller name, {0} = action name)
     .AddRazorOptions(options => options.ViewLocationFormats.Add("/Admin/Views/{1}/{0}.cshtml"));
-
-// Database connection
+// Database Connection
 builder.Services.AddDbContext<ShouhinKanriDbContext>(options =>
-options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
 // User Management DL
 builder.Services.AddScoped<IUserEntryRepository, UserManagement_DL>();
 builder.Services.AddScoped<IItemImportRepository, ItemImport_DL>();
@@ -25,9 +35,23 @@ builder.Services.AddScoped<ICatalogCheckService, CatalogCheckService>();
 
 
 // Password Hasher
-builder.Services.AddScoped<IPasswordHasher<UserEntryViewModel>,PasswordHasher<UserEntryViewModel>>();
+builder.Services.AddScoped<IPasswordHasher<UserEntryViewModel>, PasswordHasher<UserEntryViewModel>>();
+// Password Service
+builder.Services.AddScoped<IPasswordService, PasswordService>();
 
-
+// Authentication
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Auth/Login";
+        options.AccessDeniedPath = "/Auth/AccessDenied";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+builder.Services.AddAuthorization();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -42,7 +66,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

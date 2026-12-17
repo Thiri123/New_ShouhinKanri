@@ -5,11 +5,11 @@ namespace New_ShouhinKanri.Models;
 
 public partial class MUser
 {
-    public int UserId { get; set; }
+    public string? UserId { get; set; } = string.Empty;
 
     public string? UserName { get; set; }
 
-    public string? Passwrord { get; set; }
+    public string? Password { get; set; }
 
     public int? Role { get; set; }
 

@@ -1,22 +1,130 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
+using New_ShouhinKanri.Data;
+using New_ShouhinKanri.Models;
+using New_ShouhinKanri.Services.Auth;
+using New_ShouhinKanri.ViewModels.Auth;
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 
 namespace New_ShouhinKanri.Controllers
 {
     public class AuthController : Controller
     {
+        private readonly ShouhinKanriDbContext _context;
+        private readonly IPasswordService _passwordService;
+
+        public AuthController(
+            ShouhinKanriDbContext context,
+            IPasswordService passwordService)
+        {
+            _context = context;
+            _passwordService = passwordService;
+        }
+
+
         [HttpGet]
         public IActionResult Login()
         {
             return View();
         }
 
+        // =========================
+        // Login - POST
+        // =========================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Login(string userName, string password)
+        public async Task<IActionResult> Login(LoginViewModel model)
         {
-            // TODO: check the user against M_User and sign in.
-            // Until then, stay on the login page.
-            return View();
+             
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            // Find user
+            var user = _context.MUsers.FirstOrDefault(
+                x => x.UserName == model.UserName &&
+                     x.DeleteDateTime == null
+            );
+
+            // Check user and password
+            var storedPassword = user?.Password;
+
+            if (user == null ||
+                string.IsNullOrWhiteSpace(user.UserId) ||
+                string.IsNullOrEmpty(storedPassword))
+            {
+                ModelState.AddModelError(
+                     "",
+                     "ユーザー名またはパスワードが正しくありません。"
+                 );
+
+
+                return View(model);
+            }
+
+            // Verify Password
+            bool isValid = _passwordService.VerifyPassword(
+                user,
+                storedPassword,
+                model.Password
+            );
+
+            if (!isValid)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "ユーザー名またはパスワードが正しくありません。"
+                );
+
+                return View(model);
+            }
+
+            // Create Authentication Claims
+            var claims = new List<Claim>
+    {
+        new Claim(
+            ClaimTypes.NameIdentifier,
+            user.UserId
+        ),
+
+        new Claim(
+            ClaimTypes.Name,
+            user.UserName ?? ""
+        )
+    };
+
+            // Add Role Claim
+            if (user.Role.HasValue)
+            {
+                claims.Add(new Claim(
+                    ClaimTypes.Role,
+                    user.Role.Value.ToString()
+                ));
+            }
+
+            var identity = new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(
+                 CookieAuthenticationDefaults.AuthenticationScheme,
+                 principal,
+                 new AuthenticationProperties
+                 {
+                     IsPersistent = model.RememberMe,
+                     ExpiresUtc = model.RememberMe
+                         ? DateTimeOffset.UtcNow.AddDays(30)
+                         : null
+                 });
+
+            return RedirectToAction("Index", "Dashboard");
         }
 
         [HttpPost]
@@ -26,5 +134,9 @@ namespace New_ShouhinKanri.Controllers
             // TODO: sign out once authentication is implemented.
             return RedirectToAction(nameof(Login));
         }
+
+       
+
+
     }
 }

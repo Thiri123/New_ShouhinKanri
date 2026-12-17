@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 
 namespace New_ShouhinKanri.Models.Admin;
 
@@ -8,10 +9,11 @@ public static class UserRoles
     public const int User = 0;
     public const int Admin = 1;
 
-    public static string GetName(int? role) => role == Admin ? "Admin" : "User";
+    public static string GetName(int? role) =>
+        role == Admin ? "Admin" : "User";
 }
 
-// "User Entry" form
+// User Entry form
 public class UserEntryViewModel
 {
     [Required(ErrorMessage = "User ID is required.")]
@@ -50,7 +52,7 @@ public class UserManagementViewModel
 
     public int Page { get; set; } = 1;
 
-    public int PageSize { get; set; } = 10;
+    public int PageSize { get; set; } = 8;
 
     public int TotalCount { get; set; }
     public int FirstItem { get; set; }

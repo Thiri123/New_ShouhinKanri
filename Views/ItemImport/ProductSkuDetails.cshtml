@@ -1,9 +1,198 @@
-﻿@{
+﻿@using New_ShouhinKanri.Models.ItemImport
+@model ProductSkuDetailsViewModel
+@{
     ViewData["Title"] = "SKU詳細設定（商品）";
+
+    var vm = Model ?? new ProductSkuDetailsViewModel();
+    var tempJanCount = vm.Rows.Count(r => ProductSkuDetailsViewModel.IsTemporaryJan(r.JanCd));
+
+    string Date(DateOnly? d) => d?.ToString("yyyy-MM-dd") ?? "";
 }
+
+@section Styles {
+    <link href="~/css/catalogitemcheck.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<!-- psd-screen: fits the window on desktop; only the SKU table scrolls -->
+<div class="psd-screen">
 
 <partial name="_StepTabs" />
 
-<div class="mt-3">
-    @* TODO: SKU詳細設定（商品） *@
+<div class="cic-page mt-3">
+
+    <div class="cic-card">
+
+        <!-- BASIC INFORMATION -->
+        <div class="cic-section-title">
+            <div class="cic-tab">
+                <i class="bi bi-info-circle"></i>
+                <span>基本情報</span>
+            </div>
+        </div>
+
+        <div class="psd-header">
+            <!-- Header information as a small table (same layout as the Excel sheet) -->
+            <div class="cic-info-wrap">
+                <table class="cic-info-table">
+                    <tr>
+                        <th scope="col"><label for="catalogNo">カタログ番号</label></th>
+                        <th scope="col"><label for="brandCode">ブランドコード <span class="cic-required">*</span></label></th>
+                        <th scope="col"><label for="brandName">ブランド名</label></th>
+                        <th scope="row"><label for="capitalName">キャピタル</label></th>
+                        <td class="cic-info-wide">
+                            <input type="text" class="cic-info-input" id="capitalName" name="capitalName" value="@vm.CapitalLongName" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="cic-info-ref">
+                            <input type="text" class="cic-info-input" id="catalogNo" value="@vm.CatalogNo" readonly tabindex="-1" />
+                        </td>
+                        <td>
+                            <input type="text" class="cic-info-input" id="brandCode" name="brandCode" value="@vm.BrandCd" maxlength="6" />
+                        </td>
+                        <td class="cic-info-ref">
+                            <input type="text" class="cic-info-input" id="brandName" value="@vm.BrandName" readonly tabindex="-1" />
+                        </td>
+                        <th scope="row"><label for="capitalSubName">@vm.CapitalCd</label></th>
+                        <td class="cic-info-wide">
+                            <input type="text" class="cic-info-input" id="capitalSubName" name="capitalSubName" value="@vm.CapitalName" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- SKU LIST -->
+        <div class="cic-result">
+
+            <div class="cic-toolbar">
+                <div class="cic-summary">
+                    <span class="cic-chip"><i class="bi bi-collection"></i> SKU件数 <b>@vm.Rows.Count</b> 件</span>
+                    <span class="cic-chip cic-chip-warning"><i class="bi bi-upc"></i> 仮JAN <b>@tempJanCount</b> 件</span>
+                </div>
+                <div class="cic-actions">
+                    @* TODO: connect to ItemImportController actions *@
+                    <button type="button" class="cic-btn cic-btn-outline">
+                        <i class="bi bi-file-earmark-arrow-down"></i> 出力
+                    </button>
+                    <button type="button" class="cic-btn cic-btn-primary">
+                        <i class="bi bi-file-earmark-arrow-up"></i> 取込
+                    </button>
+                </div>
+            </div>
+
+            <div class="cic-table-wrap psd-table-wrap">
+                <table class="cic-table psd-table">
+                    <thead>
+                        <!-- Column groups -->
+                        <tr class="psd-group-row">
+                            <th colspan="15" class="psd-group">SKU情報</th>
+                            <th class="psd-group psd-group-web">Web販売</th>
+                            <th colspan="11" class="psd-group psd-group-sales">販売・カタログ情報</th>
+                        </tr>
+                        <tr class="psd-head-row">
+                            <th class="cic-col-no">No</th>
+                            <th class="cic-col-edit">フラグ</th>
+                            <th>基本管理<br />コード</th>
+                            <th>販売管理<br />コード</th>
+                            <th>カタログ<br />ページ</th>
+                            <th>メーカー品番</th>
+                            <th class="cic-col-edit">社内品番</th>
+                            <th class="cic-col-edit cic-col-name">商品名</th>
+                            <th class="cic-col-edit">サイズ名<br /><small>≦32byte</small></th>
+                            <th class="cic-col-edit">カラー名<br /><small>≦32byte</small></th>
+                            <th class="cic-col-edit">JANCD</th>
+                            <th class="cic-col-edit">競技<br />コード</th>
+                            <th>競技名</th>
+                            <th class="cic-col-edit">分類<br />コード</th>
+                            <th>分類名</th>
+                            <th class="cic-col-edit psd-col-web">Web販売商品名</th>
+                            <th class="cic-col-edit">発売開始日付</th>
+                            <th class="cic-col-edit">販売開始日付</th>
+                            <th class="cic-col-edit">掲示番号</th>
+                            <th class="cic-col-edit">掲示日付</th>
+                            <th>登録済み<br />備考</th>
+                            <th class="cic-col-edit">今回追加<br />備考</th>
+                            <th class="cic-col-edit">変更後<br />備考</th>
+                            <th>登録済み元<br />カタログ情報</th>
+                            <th class="cic-col-edit">追加<br />カタログ情報</th>
+                            <th class="cic-col-edit">変更後<br />カタログ情報</th>
+                            <th class="cic-col-edit">承認日付</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (vm.Rows.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="27" class="text-center text-muted py-4">データがありません</td>
+                            </tr>
+                        }
+                        @foreach (var row in vm.Rows)
+                        {
+                            var tempJan = ProductSkuDetailsViewModel.IsTemporaryJan(row.JanCd);
+                            <tr class="@(tempJan ? "psd-row-tempjan" : "")">
+                                <td class="cic-col-no">@row.No</td>
+                                <td>
+                                    <select class="cic-cell-input psd-cell-flag" aria-label="フラグ">
+                                        <option value=""></option>
+                                        @foreach (var flag in ProductSkuDetailsViewModel.Flags)
+                                        {
+                                            <option value="@flag.Key" selected="@(row.Flag == flag.Key)">@flag.Key:@flag.Value</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td class="psd-col-ref">@row.BaseAdminCd</td>
+                                <td class="psd-col-ref">@row.SalesAdminCd</td>
+                                <td class="psd-col-ref text-center">@row.CatalogPage</td>
+                                <td class="psd-col-ref">@row.MakerItem</td>
+                                <td><input type="text" class="cic-cell-input psd-cell-item" value="@row.ItemCd" aria-label="社内品番" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-web" value="@row.ItemName" aria-label="商品名" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.SizeName" maxlength="32" aria-label="サイズ名" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.ColorName" maxlength="32" aria-label="カラー名" /></td>
+                                <td>
+                                    <input type="text" class="cic-cell-input psd-cell-jan @(tempJan ? "psd-jan-temp" : "")"
+                                           value="@row.JanCd" maxlength="13" aria-label="JANCD"
+                                           title="@(tempJan ? "仮JAN" : "")" />
+                                </td>
+                                <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SportsCd" aria-label="競技コード" /></td>
+                                <td class="psd-col-ref">@row.SportsName</td>
+                                <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SegmentCd" aria-label="分類コード" /></td>
+                                <td class="psd-col-ref">@row.SegmentName</td>
+                                <td class="psd-col-web"><input type="text" class="cic-cell-input psd-cell-web" value="@row.WebItemName" aria-label="Web販売商品名" /></td>
+                                <td><input type="date" class="cic-cell-input psd-cell-date" value="@Date(row.ReleaseDate)" aria-label="発売開始日付" /></td>
+                                <td><input type="date" class="cic-cell-input psd-cell-date" value="@Date(row.SalesStartDate)" aria-label="販売開始日付" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.NoticeNo" aria-label="掲示番号" /></td>
+                                <td><input type="date" class="cic-cell-input psd-cell-date" value="@Date(row.NoticeDate)" aria-label="掲示日付" /></td>
+                                <td class="psd-col-ref">@row.RegisteredNote</td>
+                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.AddedNote" aria-label="今回追加備考" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.ChangedNote" aria-label="変更後備考" /></td>
+                                <td class="psd-col-ref">@row.RegisteredCatalog</td>
+                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.AddedCatalog" aria-label="追加カタログ情報" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.ChangedCatalog" aria-label="変更後カタログ情報" /></td>
+                                <td><input type="date" class="cic-cell-input psd-cell-date" value="@Date(row.ApprovalDate)" aria-label="承認日付" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Legend -->
+            <div class="psd-legend">
+                <div class="psd-legend-items">
+                    <span><span class="psd-legend-edit"></span> 赤字の項目は入力・修正できます</span>
+                    <span><span class="psd-legend-ref"></span> グレーの項目は表示のみ（入力不可）</span>
+                    <span><span class="psd-legend-temp">25…</span> 仮JAN</span>
+                </div>
+                <div class="psd-flags">
+                    <span class="psd-flags-title"><i class="bi bi-flag"></i> フラグ</span>
+                    @foreach (var flag in ProductSkuDetailsViewModel.Flags)
+                    {
+                        <span class="psd-flag-item"><b>@flag.Key</b> @flag.Value</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 </div>
