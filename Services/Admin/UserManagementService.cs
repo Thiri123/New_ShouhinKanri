@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models.Admin;
 
@@ -23,12 +24,16 @@ namespace New_ShouhinKanri.Services.Admin
         private readonly IPasswordHasher<UserEntryViewModel>
             _passwordHasher;
 
+        private readonly IStringLocalizer<SharedResource> _L;
+
         public UserManagementService(
             IUserEntryRepository repo,
-            IPasswordHasher<UserEntryViewModel> passwordHasher)
+            IPasswordHasher<UserEntryViewModel> passwordHasher,
+            IStringLocalizer<SharedResource> localizer)
         {
             _repo = repo;
             _passwordHasher = passwordHasher;
+            _L = localizer;
         }
 
         // ==================================
@@ -47,20 +52,20 @@ namespace New_ShouhinKanri.Services.Admin
             if (string.IsNullOrWhiteSpace(m.UserName))
             {
                 throw new ArgumentException(
-                    "User Name is required.");
+                    _L["User Name is required."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.Password))
             {
                 throw new ArgumentException(
-                    "Password is required.");
+                    _L["Password is required."].Value);
             }
 
             if (m.Role != UserRoles.User &&
                 m.Role != UserRoles.Admin)
             {
                 throw new ArgumentException(
-                    "Invalid user role.");
+                    _L["Invalid user role."].Value);
             }
 
             string userName = m.UserName.Trim();
@@ -89,20 +94,20 @@ namespace New_ShouhinKanri.Services.Admin
                     m.UserId, @"^[A-Za-z0-9]{4}$"))
             {
                 throw new ArgumentException(
-                    "User ID must be exactly 4 characters and contain only letters or numbers.");
+                    _L["User ID must be exactly 4 characters and contain only letters or numbers."].Value);
             }
 
             // Validate UserName
             if (string.IsNullOrWhiteSpace(m.UserName))
             {
-                throw new ArgumentException("User Name is required.");
+                throw new ArgumentException(_L["User Name is required."].Value);
             }
 
             // Validate Role
             if (m.Role != UserRoles.User &&
                 m.Role != UserRoles.Admin)
             {
-                throw new ArgumentException("Invalid Role.");
+                throw new ArgumentException(_L["Invalid user role."].Value);
             }
 
             string? hashedPassword = null;

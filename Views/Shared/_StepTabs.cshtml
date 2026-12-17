@@ -12,29 +12,29 @@
         isItemImport && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 }
 
-<div class="row g-2" role="tablist" aria-label="Workflow Steps">
+<div class="row g-2" role="tablist" aria-label="@L["Workflow Steps"]">
     <div class="col-12 col-sm-6 col-lg-3">
         <a asp-controller="ItemImport" asp-action="CatalogItemCheck"
            class="btn step-btn w-100 @StepClass("CatalogItemCheck")">
-            カタログ品番存在チェック
+            @L["Catalog Item Number Check"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
         <a asp-controller="ItemImport" asp-action="ProductSkuDetails"
            class="btn step-btn w-100 @StepClass("ProductSkuDetails")">
-            SKU詳細設定（商品）
+            @L["SKU Details (Product)"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
         <a asp-controller="ItemImport" asp-action="SkuPricingDetails"
            class="btn step-btn w-100 @StepClass("SkuPricingDetails")">
-            SKU詳細設定（金額）
+            @L["SKU Details (Price)"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
         <a asp-controller="ItemImport" asp-action="Confirmation"
            class="btn step-btn w-100 @StepClass("Confirmation")">
-            確認
+            @L["Confirm"]
         </a>
     </div>
 </div>

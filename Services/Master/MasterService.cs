@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models.Master;
 using System.Text.RegularExpressions;
@@ -22,10 +23,12 @@ namespace New_ShouhinKanri.Services.Master
         private static readonly Regex CodePattern = new(@"^[A-Za-z0-9_-]+$");
 
         private readonly IMasterRepository _repo;
+        private readonly IStringLocalizer<SharedResource> _L;
 
-        public MasterService(IMasterRepository repo)
+        public MasterService(IMasterRepository repo, IStringLocalizer<SharedResource> localizer)
         {
             _repo = repo;
+            _L = localizer;
         }
 
         public Task<MasterPageResult> Search(MasterDefinition def, string? keyword, int page, int pageSize) =>
@@ -46,12 +49,12 @@ namespace New_ShouhinKanri.Services.Master
 
             return result switch
             {
-                MasterSaveResult.Inserted => $"{def.ItemName} {entry.Code} inserted successfully!",
-                MasterSaveResult.Restored => $"{def.ItemName} {entry.Code} inserted successfully!",
-                MasterSaveResult.Updated => $"{def.ItemName} {entry.Code} updated successfully!",
+                MasterSaveResult.Inserted => _L["{0} {1} inserted successfully!", _L[def.ItemName], entry.Code].Value,
+                MasterSaveResult.Restored => _L["{0} {1} inserted successfully!", _L[def.ItemName], entry.Code].Value,
+                MasterSaveResult.Updated => _L["{0} {1} updated successfully!", _L[def.ItemName], entry.Code].Value,
                 MasterSaveResult.Duplicate => throw new ArgumentException(
-                    $"{def.CodeLabel} {entry.Code} already exists. Please enter a different {def.CodeLabel}."),
-                _ => throw new KeyNotFoundException($"{def.CodeLabel} {entry.Code} was not found."),
+                    _L["{0} {1} already exists. Please enter a different {0}.", _L[def.CodeLabel], entry.Code].Value),
+                _ => throw new KeyNotFoundException(_L["{0} {1} was not found.", _L[def.CodeLabel], entry.Code].Value),
             };
         }
 
@@ -59,7 +62,7 @@ namespace New_ShouhinKanri.Services.Master
             _repo.For(def).Delete(code);
 
         // Trims the input and checks it against the column sizes
-        private static void Validate(MasterDefinition def, MasterEntry entry)
+        private void Validate(MasterDefinition def, MasterEntry entry)
         {
             entry.Code = entry.Code?.Trim();
             entry.Name = entry.Name?.Trim();
@@ -67,32 +70,32 @@ namespace New_ShouhinKanri.Services.Master
 
             if (string.IsNullOrEmpty(entry.Code))
             {
-                throw new ArgumentException($"{def.CodeLabel} is required.");
+                throw new ArgumentException(_L["{0} is required.", _L[def.CodeLabel]].Value);
             }
 
             if (entry.Code.Length > def.CodeMaxLength)
             {
-                throw new ArgumentException($"{def.CodeLabel} must be {def.CodeMaxLength} characters or less.");
+                throw new ArgumentException(_L["{0} must be {1} characters or less.", _L[def.CodeLabel], def.CodeMaxLength].Value);
             }
 
             if (!entry.IsEdit && !CodePattern.IsMatch(entry.Code))
             {
-                throw new ArgumentException($"{def.CodeLabel} can contain only letters, numbers, \"-\" and \"_\".");
+                throw new ArgumentException(_L["{0} can contain only letters, numbers, \"-\" and \"_\".", _L[def.CodeLabel]].Value);
             }
 
             if (string.IsNullOrEmpty(entry.Name))
             {
-                throw new ArgumentException($"{def.NameLabel} is required.");
+                throw new ArgumentException(_L["{0} is required.", _L[def.NameLabel]].Value);
             }
 
             if (entry.Name.Length > def.NameMaxLength)
             {
-                throw new ArgumentException($"{def.NameLabel} must be {def.NameMaxLength} characters or less.");
+                throw new ArgumentException(_L["{0} must be {1} characters or less.", _L[def.NameLabel], def.NameMaxLength].Value);
             }
 
             if (def.HasExtra && entry.Extra?.Length > def.ExtraMaxLength)
             {
-                throw new ArgumentException($"{def.ExtraLabel} must be {def.ExtraMaxLength} characters or less.");
+                throw new ArgumentException(_L["{0} must be {1} characters or less.", _L[def.ExtraLabel!], def.ExtraMaxLength].Value);
             }
         }
     }

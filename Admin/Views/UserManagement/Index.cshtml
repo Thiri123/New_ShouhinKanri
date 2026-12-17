@@ -1,7 +1,7 @@
 ﻿@model UserManagementViewModel
 
 @{
-    ViewData["Title"] = "User Management";
+    ViewData["Title"] = L["User Management"];
 }
 
 @section Styles {
@@ -14,12 +14,12 @@
     <div class="page-header">
         <div class="page-icon"><i class="bi bi-person-plus-fill"></i></div>
         <div>
-            <h2>User Management</h2>
+            <h2>@L["User Management"]</h2>
             <div class="breadcrumb-area">
                 <i class="bi bi-house-door-fill"></i>
-                <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                <a asp-controller="Dashboard" asp-action="Index">@L["Home"]</a>
                 <i class="bi bi-chevron-right"></i>
-                <span>User Management</span>
+                <span>@L["User Management"]</span>
             </div>
         </div>
     </div>
@@ -28,14 +28,14 @@
     {
         <div class="alert alert-danger alert-dismissible fade show"
              role="alert">
-            <strong>Validation Error!</strong>
+            <strong>@L["Validation Error!"]</strong>
 
             <div asp-validation-summary="All"></div>
 
             <button type="button"
                     class="btn-close"
                     data-bs-dismiss="alert"
-                    aria-label="Close">
+                    aria-label="@L["Close"]">
             </button>
         </div>
     }
@@ -49,7 +49,7 @@
             <button type="button"
                     class="btn-close"
                     data-bs-dismiss="alert"
-                    aria-label="Close">
+                    aria-label="@L["Close"]">
             </button>
         </div>
     }
@@ -62,7 +62,8 @@
 
             <button type="button"
                     class="btn-close"
-                    data-bs-dismiss="alert">
+                    data-bs-dismiss="alert"
+                    aria-label="@L["Close"]">
             </button>
         </div>
     }
@@ -72,7 +73,7 @@
         <div class="section-title">
             <div class="form-tab">
                 <i class="bi bi-person-plus-fill"></i>
-                <span>@(Model.Entry.IsEdit ? "User Edit" : "User Entry")</span>
+                <span>@(Model.Entry.IsEdit ? L["User Edit"] : L["User Entry"])</span>
             </div>
         </div>
         <form asp-action="Save"
@@ -88,7 +89,7 @@
                 <!-- UserID -->
                 <div class="col-12 col-md-4">
                     <label asp-for="Entry.UserId" class="form-label">
-                        UserID <span class="required">*</span>
+                        @L["User ID"] <span class="required">*</span>
                     </label>
 
                     <div class="custom-input">
@@ -96,7 +97,7 @@
                                type="text"
                                class="form-control"
                                maxlength="4"
-                               placeholder="Enter 4 characters"
+                               placeholder="@L["Enter 4 characters"]"
                                readonly="@Model.Entry.IsEdit" />
                     </div>
 
@@ -107,7 +108,7 @@
                 <!-- User Name -->
                 <div class="col-12 col-md-4">
                     <label asp-for="Entry.UserName" class="form-label">
-                        User Name <span class="required">*</span>
+                        @L["User Name"] <span class="required">*</span>
                     </label>
 
                     <div class="input-group custom-input">
@@ -118,7 +119,7 @@
                         <input asp-for="Entry.UserName"
                                class="form-control"
                                maxlength="200"
-                               placeholder="Enter UserName" />
+                               placeholder="@L["Enter user name"]" />
                     </div>
 
                     <span asp-validation-for="Entry.UserName"
@@ -128,7 +129,7 @@
                 <!-- Password -->
                 <div class="col-12 col-md-4">
                     <label asp-for="Entry.Password" class="form-label">
-                        Password
+                        @L["Password"]
                         @if (!Model.Entry.IsEdit)
                         {
                             <span class="required">*</span>
@@ -145,10 +146,10 @@
                                class="form-control"
                                maxlength="300"
                                autocomplete="new-password"
-                               placeholder="@(Model.Entry.IsEdit  ? "Leave blank to keep current password" : "Enter password")" />
+                               placeholder="@(Model.Entry.IsEdit  ? L["Leave blank to keep current password"] : L["Enter password"])" />
 
                         <span class="input-group-text password-toggle"
-                              title="Show / hide password">
+                              title="@L["Show / hide password"]">
                             <i class="bi bi-eye-slash"></i>
                         </span>
                     </div>
@@ -165,7 +166,7 @@
 
                 <div class="status-area">
                     <span class="form-label mb-0">
-                        Role <span class="required">*</span>
+                        @L["Role"] <span class="required">*</span>
                     </span>
 
                     <div class="form-check">
@@ -176,7 +177,7 @@
                                id="roleUser" />
 
                         <label class="form-check-label" for="roleUser">
-                            User
+                            @L["User"]
                         </label>
                     </div>
 
@@ -188,7 +189,7 @@
                                id="roleAdmin" />
 
                         <label class="form-check-label" for="roleAdmin">
-                            Admin
+                            @L["Admin"]
                         </label>
                     </div>
                 </div>
@@ -197,12 +198,12 @@
 
                     <button type="submit" class="btn btn-save">
                         <i class="bi bi-floppy-fill me-1"></i>
-                        @(Model.Entry.IsEdit ? "Update" : "Save")
+                        @(Model.Entry.IsEdit ? L["Update"] : L["Save"])
                     </button>
 
                     <a asp-action="Index" class="btn btn-clear">
                         <i class="bi bi-arrow-clockwise me-1"></i>
-                        Clear
+                        @L["Clear"]
                     </a>
 
                 </div>
@@ -217,7 +218,7 @@
 
             <div class="form-tab mb-0">
                 <i class="bi bi-list-ul"></i>
-                <span>User List</span>
+                <span>@L["User List"]</span>
             </div>
 
             <form asp-action="Index" method="get" class="list-search" role="search" id="userSearchForm">
@@ -231,10 +232,10 @@
                            name="search"
                            value="@Model.Search"
                            class="form-control"
-                           placeholder="Search users..."
-                           aria-label="Search users" />
+                           placeholder="@L["Search users..."]"
+                           aria-label="@L["Search users"]" />
 
-                    <button type="submit" class="btn btn-search" aria-label="Search">
+                    <button type="submit" class="btn btn-search" aria-label="@L["Search"]">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
@@ -248,11 +249,11 @@
 
                 <thead>
                     <tr>
-                        <th>UserID</th>
-                        <th>User Name</th>
-                        <th class="text-center">Role</th>
-                        <th class="text-center">Created Date</th>
-                        <th class="text-center">Action</th>
+                        <th>@L["User ID"]</th>
+                        <th>@L["User Name"]</th>
+                        <th class="text-center">@L["Role"]</th>
+                        <th class="text-center">@L["Created Date"]</th>
+                        <th class="text-center">@L["Action"]</th>
                     </tr>
                 </thead>
 
@@ -262,7 +263,7 @@
                     {
                         <tr>
                             <td colspan="5" class="text-center text-muted py-4">
-                                No users found.
+                                @L["No users found."]
                             </td>
                         </tr>
                     }
@@ -277,7 +278,7 @@
                             <td>@user.UserName</td>
 
                             <td class="text-center">
-                                @UserRoles.GetName(user.Role)
+                                @L[UserRoles.GetName(user.Role)]
                             </td>
 
                             <td class="text-center">
@@ -292,8 +293,8 @@
                                             class="action-btn action-access"
                                             data-access-user-id="@user.UserId"
                                             data-access-user-name="@user.UserName"
-                                            data-access-user-role="@UserRoles.GetName(user.Role)"
-                                            title="Form Access">
+                                            data-access-user-role="@L[UserRoles.GetName(user.Role)]"
+                                            title="@L["Form Access"]">
                                         <i class="bi bi-file-lock"></i>
                                     </button>
 
@@ -302,7 +303,7 @@
                                        asp-route-search="@Model.Search"
                                        asp-route-page="@Model.Page"
                                        class="action-btn action-edit"
-                                       title="Edit">
+                                       title="@L["Edit"]">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
 
@@ -310,11 +311,11 @@
                                           asp-route-id="@user.UserId"
                                           method="post"
                                           class="d-inline"
-                                          onsubmit="return confirm('Delete user @user.UserId?');">
+                                          data-confirm="@L["Delete user {0}?", user.UserId]">
 
                                         <button type="submit"
                                                 class="action-btn action-delete"
-                                                title="Delete">
+                                                title="@L["Delete"]">
                                             <i class="bi bi-trash3-fill"></i>
                                         </button>
 
@@ -334,10 +335,10 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
 
             <div class="list-summary">
-                Showing @Model.FirstItem to @Model.LastItem of @Model.TotalCount entries
+                @L["Showing {0} to {1} of {2} entries", Model.FirstItem, Model.LastItem, Model.TotalCount]
             </div>
 
-            <nav aria-label="User list pages">
+            <nav aria-label="@L["User list pages"]">
                 <ul class="pagination user-pagination mb-0">
 
                     <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
@@ -345,7 +346,7 @@
                            asp-action="Index"
                            asp-route-page="@(Model.Page - 1)"
                            asp-route-search="@Model.Search"
-                           aria-label="Previous">
+                           aria-label="@L["Previous"]">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                     </li>
@@ -365,7 +366,7 @@
                            asp-action="Index"
                            asp-route-page="@(Model.Page + 1)"
                            asp-route-search="@Model.Search"
-                           aria-label="Next">
+                           aria-label="@L["Next"]">
                             <i class="bi bi-chevron-right"></i>
                         </a>
                     </li>
@@ -398,14 +399,14 @@
             <div class="modal-header">
                 <div class="fa-title-icon"><i class="bi bi-lock"></i></div>
                 <div class="fa-title-text">
-                    <h5 class="modal-title" id="formAccessTitle">Form Access</h5>
+                    <h5 class="modal-title" id="formAccessTitle">@L["Form Access"]</h5>
                     <div class="fa-user">
                         <span id="faUserId" class="fa-user-id"></span>
                         <span id="faUserName" class="fa-user-name"></span>
                         <span id="faUserRole" class="fa-user-role"></span>
                     </div>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
 
             <div class="modal-body">
@@ -416,37 +417,37 @@
                         <i class="bi bi-search" aria-hidden="true"></i>
                         <input type="search"
                                id="faFilter"
-                               placeholder="Search forms..."
-                               aria-label="Search forms" />
+                               placeholder="@L["Search forms..."]"
+                               aria-label="@L["Search forms"]" />
                     </div>
 
-                    <div class="fa-segment" role="group" aria-label="Show">
+                    <div class="fa-segment" role="group" aria-label="@L["Show"]">
                         <button type="button" class="active" data-fa-show="all" aria-pressed="true">
-                            All <span id="faCountAll">0</span>
+                            @L["All"] <span id="faCountAll">0</span>
                         </button>
                         <button type="button" data-fa-show="on" aria-pressed="false">
-                            Allowed <span id="faCountOn">0</span>
+                            @L["Allowed"] <span id="faCountOn">0</span>
                         </button>
                         <button type="button" data-fa-show="off" aria-pressed="false">
-                            Not allowed <span id="faCountOff">0</span>
+                            @L["Not allowed"] <span id="faCountOff">0</span>
                         </button>
                     </div>
 
                     <span id="faLoading" class="fa-loading" hidden>
                         <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                        Loading...
+                        @L["Loading..."]
                     </span>
 
                     <label class="fa-select-all">
                         <input type="checkbox" id="faSelectAll" class="form-check-input fa-check" />
-                        Select all
+                        @L["Select all"]
                     </label>
                 </div>
 
                 <!-- Forms: two columns of tiles [icon | Display Name + Form Name | checkbox] -->
-                <div id="faRows" class="fa-rows" role="group" aria-label="Forms"></div>
+                <div id="faRows" class="fa-rows" role="group" aria-label="@L["Forms"]"></div>
 
-                <div id="faNoMatch" class="fa-info" hidden>No forms match.</div>
+                <div id="faNoMatch" class="fa-info" hidden>@L["No forms match."]</div>
             </div>
 
             <!-- Unsaved changes / message | Cancel + Save -->
@@ -459,8 +460,8 @@
                     <span id="faMessage" class="fa-message" role="status"></span>
                 </div>
 
-                <button type="button" class="btn fa-btn fa-btn-cancel" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" id="faSave" class="btn fa-btn fa-btn-save">Save</button>
+                <button type="button" class="btn fa-btn fa-btn-cancel" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" id="faSave" class="btn fa-btn fa-btn-save">@L["Save"]</button>
             </div>
 
         </div>
@@ -470,6 +471,29 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
         <script>
+            // UI texts in the current language (Resources/SharedResource.*.resx)
+            const T = @Json.Serialize(new
+            {
+                searchFailed = L["Search failed. Please try again."].Value,
+                loadingForms = L["Loading forms..."].Value,
+                couldNotLoadForms = L["Could not load forms."].Value,
+                couldNotLoadAccess = L["Could not load form access."].Value,
+                couldNotSaveAccess = L["Could not save form access."].Value,
+                accessSaved = L["Form access saved."].Value,
+                saving = L["Saving..."].Value,
+                noFormsRegistered = L["No forms registered. Add forms in Form List first."].Value,
+                formFallback = L["Form {0}"].Value,
+                unsavedOne = L["{0} unsaved change"].Value,
+                unsavedMany = L["{0} unsaved changes"].Value,
+                close = L["Close"].Value
+            });
+
+            // Delete buttons: ask before submitting (text comes from data-confirm)
+            document.addEventListener("submit", e => {
+                const m = e.target.dataset && e.target.dataset.confirm;
+                if (m && !confirm(m)) e.preventDefault();
+            });
+
             (() => {
                 const form = document.getElementById("userSearchForm");
                 const input = document.getElementById("userSearch");
@@ -508,7 +532,7 @@
                         }
                     } catch (error) {
                         if (error.name !== "AbortError" && !current.signal.aborted) {
-                            errorBox.textContent = "Search failed. Please try again.";
+                            errorBox.textContent = T.searchFailed;
                         }
                     }
                 }
@@ -571,7 +595,7 @@
                     if (!formsPromise) {
                         formsPromise = fetch(formsUrl, { headers: { "Accept": "application/json" } })
                             .then(r => {
-                                if (!r.ok) throw new Error("Could not load forms.");
+                                if (!r.ok) throw new Error(T.couldNotLoadForms);
                                 return r.json();
                             })
                             .catch(error => {
@@ -638,7 +662,7 @@
                         ? 0
                         : all.filter(c => c.checked !== saved.has(Number(c.value))).length;
                     dirty.hidden = changes === 0;
-                    dirtyText.textContent = `${changes} unsaved change${changes === 1 ? "" : "s"}`;
+                    dirtyText.textContent = (changes === 1 ? T.unsavedOne : T.unsavedMany).replace("{0}", changes);
                     if (changes > 0) showMessage("");
                 }
 
@@ -674,7 +698,7 @@
                     rows.replaceChildren();
 
                     if (!forms.length) {
-                        infoRow("No forms registered. Add forms in Form List first.");
+                        infoRow(T.noFormsRegistered);
                         updateState();
                         return;
                     }
@@ -694,7 +718,7 @@
                         // Display Name is the name shown in the menu
                         const name = document.createElement("span");
                         name.className = "fa-name";
-                        name.textContent = form.displayName || form.formName || `Form ${form.formId}`;
+                        name.textContent = form.displayName || form.formName || T.formFallback.replace("{0}", form.formId);
                         name.title = name.textContent;
 
                         const sub = document.createElement("span");
@@ -757,7 +781,7 @@
                     modal.show();
 
                     try {
-                        if (!rows.querySelector(".fa-item")) infoRow("Loading forms...");
+                        if (!rows.querySelector(".fa-item")) infoRow(T.loadingForms);
                         renderForms(await loadForms());
                         if (current.signal.aborted) return;
 
@@ -768,7 +792,7 @@
 
                         const response = await accessPromise;
                         const data = await response.json().catch(() => ({}));
-                        if (!response.ok) throw new Error(data.message || "Could not load form access.");
+                        if (!response.ok) throw new Error(data.message || T.couldNotLoadAccess);
 
                         if (!current.signal.aborted) {
                             applyTicks(data.formIds || []);
@@ -776,7 +800,7 @@
                         }
                     } catch (error) {
                         if (error.name !== "AbortError" && !current.signal.aborted) {
-                            if (!rows.querySelector(".fa-item")) infoRow("Could not load forms.");
+                            if (!rows.querySelector(".fa-item")) infoRow(T.couldNotLoadForms);
                             loading.hidden = true;
                             saveBtn.disabled = true;
                             showMessage(error.message, true);
@@ -790,7 +814,7 @@
 
                     saveBtn.disabled = true;
                     dirty.hidden = true;
-                    showMessage("Saving...");
+                    showMessage(T.saving);
 
                     try {
                         const response = await fetch(userUrl + encodeURIComponent(currentUserId), {
@@ -804,11 +828,11 @@
                         });
                         const data = await response.json().catch(() => ({}));
 
-                        if (!response.ok) throw new Error(data.message || "Could not save form access.");
+                        if (!response.ok) throw new Error(data.message || T.couldNotSaveAccess);
 
                         saved = new Set(formIds);
                         modal.hide();
-                        showPageMessage(data.message || "Form access saved.");
+                        showPageMessage(data.message || T.accessSaved);
                     } catch (error) {
                         updateState();
                         showMessage(error.message, true);
@@ -834,7 +858,7 @@
                     close.type = "button";
                     close.className = "btn-close";
                     close.setAttribute("data-bs-dismiss", "alert");
-                    close.setAttribute("aria-label", "Close");
+                    close.setAttribute("aria-label", T.close);
                     alert.appendChild(close);
 
                     document.querySelector(".um-page > .user-form-card").before(alert);

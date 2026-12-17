@@ -91,7 +91,7 @@ public static class MasterDefinitions
     public static readonly MasterDefinition SupplierC = new()
     {
         Key = "SupplierC",
-        Title = "Capital Supplier",
+        Title = "Capital Supplier Master",
         ItemName = "Supplier",
         Icon = "bi-building",
         TableName = "M_Supplier_C",
@@ -110,7 +110,7 @@ public static class MasterDefinitions
     public static readonly MasterDefinition SupplierT = new()
     {
         Key = "SupplierT",
-        Title = "Tennic Supplier",
+        Title = "Tennic Supplier Master",
         ItemName = "Supplier",
         Icon = "bi-truck",
         TableName = "M_Supplier_T",

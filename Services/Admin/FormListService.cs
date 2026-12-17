@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.Admin;
@@ -22,10 +23,12 @@ namespace New_ShouhinKanri.Services.Admin
     public class FormListService : IFormListService
     {
         private readonly IFormListRepository _repo;
+        private readonly IStringLocalizer<SharedResource> _L;
 
-        public FormListService(IFormListRepository repo)
+        public FormListService(IFormListRepository repo, IStringLocalizer<SharedResource> localizer)
         {
             _repo = repo;
+            _L = localizer;
         }
 
         // ==================================
@@ -47,7 +50,7 @@ namespace New_ShouhinKanri.Services.Admin
             if (await _repo.GetForm(m.FormId!.Value) != null)
             {
                 throw new ArgumentException(
-                    $"Form ID {m.FormId} already exists. Please enter a different Form ID.");
+                    _L["Form ID {0} already exists. Please enter a different Form ID.", m.FormId].Value);
             }
 
             return await _repo.InsertForm(new MProgram
@@ -85,32 +88,32 @@ namespace New_ShouhinKanri.Services.Admin
             if (await _repo.IsFormInUse(formId))
             {
                 throw new ArgumentException(
-                    $"Form ID {formId} cannot be deleted because it is assigned to users in Form Access.");
+                    _L["Form ID {0} cannot be deleted because it is assigned to users in Form Access.", formId].Value);
             }
 
             return await _repo.DeleteForm(formId);
         }
 
-        private static void Validate(FormEntryViewModel m)
+        private void Validate(FormEntryViewModel m)
         {
             if (m.FormId is null or < 1)
             {
-                throw new ArgumentException("Form ID must be a number of 1 or more.");
+                throw new ArgumentException(_L["Form ID must be a number of 1 or more."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.FormName))
             {
-                throw new ArgumentException("Form Name is required.");
+                throw new ArgumentException(_L["Form Name is required."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.DisplayName))
             {
-                throw new ArgumentException("Display Name is required.");
+                throw new ArgumentException(_L["Display Name is required."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.Path) || !m.Path.Trim().StartsWith('/'))
             {
-                throw new ArgumentException("Path must start with \"/\".");
+                throw new ArgumentException(_L["Path must start with \"/\"."].Value);
             }
         }
     }

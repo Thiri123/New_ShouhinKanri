@@ -55,7 +55,7 @@
             }
         } catch (error) {
             if (error.name !== "AbortError" && !current.signal.aborted && errorBox) {
-                errorBox.textContent = "Search failed. Please try again.";
+                errorBox.textContent = errorBox.dataset.textFailed || "Search failed. Please try again.";
             }
         }
     }

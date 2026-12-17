@@ -52,7 +52,10 @@ namespace New_ShouhinKanri.DL
                 : _db.Set<T>();
 
         // ==================================
-        // SEARCH + ONE PAGE (2 queries: count, page)
+        // SEARCH + ONE PAGE
+        // One query: the page rows and the total count come back together
+        // (SELECT ..., (SELECT COUNT(*) ...) AS Total ... OFFSET/FETCH).
+        // The database is remote, so each extra query costs a round trip.
         // ==================================
         public async Task<MasterPageResult> Search(string? keyword, int page, int pageSize)
         {
@@ -78,23 +81,44 @@ namespace New_ShouhinKanri.DL
                 }
             }
 
-            int total = await query.CountAsync();
-            int totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
-            page = Math.Clamp(page, 1, totalPages);
+            page = Math.Max(1, page);
+            var rows = await LoadPage(query, page, pageSize);
+            int total = rows.Count > 0 ? rows[0].Total : 0;
 
-            var codeProperty = _def.CodeProperty;
-            var entities = await query
-                .OrderBy(e => EF.Property<string>(e, codeProperty))
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
+            // No rows on a later page: the page is past the end (e.g. after a delete
+            // or a narrower search). Rare: count, then load the last page.
+            if (rows.Count == 0 && page > 1)
+            {
+                total = await query.CountAsync();
+                page = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+                rows = total == 0 ? rows : await LoadPage(query, page, pageSize);
+            }
 
             return new MasterPageResult
             {
-                Rows = entities.Select(ToRow).ToList(),
+                Rows = rows.Select(r => ToRow(r.Entity)).ToList(),
                 TotalCount = total,
                 Page = page
             };
+        }
+
+        private sealed class PageRow
+        {
+            public T Entity { get; init; } = null!;
+            public int Total { get; init; }
+        }
+
+        // One page of rows, each carrying the total count of the whole search
+        private Task<List<PageRow>> LoadPage(IQueryable<T> query, int page, int pageSize)
+        {
+            var codeProperty = _def.CodeProperty;
+
+            return query
+                .OrderBy(e => EF.Property<string>(e, codeProperty))
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(e => new PageRow { Entity = e, Total = query.Count() })
+                .ToListAsync();
         }
 
         public async Task<MasterRow?> Get(string code)

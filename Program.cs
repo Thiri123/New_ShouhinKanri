@@ -18,7 +18,14 @@ builder.Services.AddControllersWithViews()
 
     // Admin feature folder: Admin/Views/{controller}/{action}.cshtml
     // ({1} = controller name, {0} = action name)
-    .AddRazorOptions(options => options.ViewLocationFormats.Add("/Admin/Views/{1}/{0}.cshtml"));
+    .AddRazorOptions(options => options.ViewLocationFormats.Add("/Admin/Views/{1}/{0}.cshtml"))
+
+    // Japanese / English: translations in Resources/SharedResource.*.resx
+    .AddViewLocalization()
+    // [Required(ErrorMessage = "...")], [Display(Name = "...")] are looked up in the same files
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(New_ShouhinKanri.SharedResource)));
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 // Database Connection
 builder.Services.AddDbContext<ShouhinKanriDbContext>(options =>
     options.UseSqlServer(
@@ -76,6 +83,18 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// Language: Japanese by default. The top-bar switch writes the ".AspNetCore.Culture"
+// cookie (see site.js); only that cookie changes the language, not the browser setting.
+var localization = new Microsoft.AspNetCore.Builder.RequestLocalizationOptions()
+    .SetDefaultCulture("ja")
+    .AddSupportedCultures("ja", "en")
+    .AddSupportedUICultures("ja", "en");
+localization.RequestCultureProviders = new List<Microsoft.AspNetCore.Localization.IRequestCultureProvider>
+{
+    new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider()
+};
+app.UseRequestLocalization(localization);
 
 app.UseRouting();
 app.UseAuthentication();

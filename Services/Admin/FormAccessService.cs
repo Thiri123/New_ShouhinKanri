@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models.Admin;
 using System.Text.RegularExpressions;
@@ -16,10 +17,12 @@ namespace New_ShouhinKanri.Services.Admin
     public class FormAccessService : IFormAccessService
     {
         private readonly IFormAccessRepository _repo;
+        private readonly IStringLocalizer<SharedResource> _L;
 
-        public FormAccessService(IFormAccessRepository repo)
+        public FormAccessService(IFormAccessRepository repo, IStringLocalizer<SharedResource> localizer)
         {
             _repo = repo;
+            _L = localizer;
         }
 
         // ==================================
@@ -50,20 +53,20 @@ namespace New_ShouhinKanri.Services.Admin
 
             if (ids.Count > 1000)
             {
-                throw new ArgumentException("Too many forms selected.");
+                throw new ArgumentException(_L["Too many forms selected."].Value);
             }
 
             return await _repo.SaveFormAccess(userId, ids)
-                ?? throw new KeyNotFoundException($"User {userId} was not found.");
+                ?? throw new KeyNotFoundException(_L["User {0} was not found.", userId].Value);
         }
 
-        private static void CheckUserId(string userId)
+        private void CheckUserId(string userId)
         {
             if (string.IsNullOrWhiteSpace(userId) ||
                 !Regex.IsMatch(userId, @"^[A-Za-z0-9]{4}$"))
             {
                 throw new ArgumentException(
-                    "User ID must contain exactly 4 letters or numbers.");
+                    _L["User ID must contain exactly 4 letters or numbers."].Value);
             }
         }
     }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.Models.Admin;
 using New_ShouhinKanri.Services.Admin;
 
@@ -10,10 +11,12 @@ namespace New_ShouhinKanri.Admin.Controllers
     public class FormAccessController : Controller
     {
         private readonly IFormAccessService _service;
+        private readonly IStringLocalizer<SharedResource> _L;
 
-        public FormAccessController(IFormAccessService service)
+        public FormAccessController(IFormAccessService service, IStringLocalizer<SharedResource> localizer)
         {
             _service = service;
+            _L = localizer;
         }
 
         // ==================================
@@ -63,7 +66,9 @@ namespace New_ShouhinKanri.Admin.Controllers
                 return Json(new
                 {
                     count,
-                    message = $"Form access for user {userId} saved ({count} form{(count == 1 ? "" : "s")})."
+                    message = (count == 1
+                        ? _L["Form access for user {0} saved ({1} form).", userId, count]
+                        : _L["Form access for user {0} saved ({1} forms).", userId, count]).Value
                 });
             }
             catch (ArgumentException ex)
@@ -78,7 +83,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 return StatusCode(500, new
                 {
-                    message = "An error occurred while saving form access."
+                    message = _L["An error occurred while saving form access."].Value
                 });
             }
         }
