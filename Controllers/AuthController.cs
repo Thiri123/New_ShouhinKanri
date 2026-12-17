@@ -112,11 +112,16 @@ namespace New_ShouhinKanri.Controllers
 
             var principal = new ClaimsPrincipal(identity);
 
-            // Sign in
             await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                principal
-            );
+                 CookieAuthenticationDefaults.AuthenticationScheme,
+                 principal,
+                 new AuthenticationProperties
+                 {
+                     IsPersistent = model.RememberMe,
+                     ExpiresUtc = model.RememberMe
+                         ? DateTimeOffset.UtcNow.AddDays(30)
+                         : null
+                 });
 
             return RedirectToAction("Index", "Dashboard");
         }
