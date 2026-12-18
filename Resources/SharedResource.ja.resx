@@ -1016,4 +1016,7 @@
   <data name="Tennic Supplier Master" xml:space="preserve">
     <value>テニック仕入先マスタ</value>
   </data>
+  <data name="Confirm Delete" xml:space="preserve">
+    <value>削除の確認</value>
+  </data>
 </root>

@@ -20,14 +20,7 @@ if (window.jQuery && jQuery.validator) {
     const entrySearch = document.getElementById("entrySearch");
     const entryPage = document.getElementById("entryPage");
 
-    // ---------- Delete confirm ----------
-    // Listening on the document also covers rows added by live search
-    document.addEventListener("submit", event => {
-        const message = event.target.dataset ? event.target.dataset.confirm : null;
-        if (message && !window.confirm(message)) {
-            event.preventDefault();
-        }
-    });
+    // Delete confirm: shared dialog, wwwroot/js/confirm-dialog.js
 
     if (!form || !input || !results) return;
 

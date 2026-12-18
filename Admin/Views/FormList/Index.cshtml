@@ -350,11 +350,7 @@
             searchFailed = L["Search failed. Please try again."].Value
         });
 
-        // Delete buttons: ask before submitting (text comes from data-confirm)
-        document.addEventListener("submit", e => {
-            const m = e.target.dataset && e.target.dataset.confirm;
-            if (m && !confirm(m)) e.preventDefault();
-        });
+        // Delete buttons: confirm dialog is shared (wwwroot/js/confirm-dialog.js, text from data-confirm)
 
         (() => {
             const form = document.getElementById("formSearchForm");
