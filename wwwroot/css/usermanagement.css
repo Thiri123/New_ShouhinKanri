@@ -816,3 +816,10 @@
     border: 1px solid #ced4da;
     opacity: 1;
 }
+
+.field-error {
+    display: block;
+    font-size: 11px;
+    color: #e53935;
+    margin-top: 3px;
+}

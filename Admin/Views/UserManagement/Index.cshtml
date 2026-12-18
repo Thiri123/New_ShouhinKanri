@@ -24,13 +24,13 @@
         </div>
     </div>
 
-    @if (!ViewData.ModelState.IsValid)
+    @* @if (!ViewData.ModelState.IsValid)
     {
         <div class="alert alert-danger alert-dismissible fade show"
              role="alert">
             <strong>@L["Validation Error!"]</strong>
 
-            <div asp-validation-summary="All"></div>
+            <div asp-validation-summary="ModelOnly"></div>
 
             <button type="button"
                     class="btn-close"
@@ -38,7 +38,7 @@
                     aria-label="@L["Close"]">
             </button>
         </div>
-    }
+    } *@
 
     @* Success message: shared popup (Views/Shared/_MessageModal.cshtml, TempData["Message"]) *@
     @if (TempData["ErrorMessage"] != null)
@@ -273,7 +273,7 @@
                             </td>
 
                             <td class="text-center">
-                                @user.CreatedDateTime?.ToString("yyyy-MM-dd HH:mm")
+                                @user.CreatedDateTime?.ToString("yyyy-MM-dd")
                             </td>
 
                             <td class="text-center">

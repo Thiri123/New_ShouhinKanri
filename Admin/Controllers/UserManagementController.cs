@@ -68,6 +68,7 @@ namespace New_ShouhinKanri.Admin.Controllers
         }
 
         // Save or Update
+
         [HttpPost("Save")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Save(UserManagementViewModel model)
@@ -93,10 +94,38 @@ namespace New_ShouhinKanri.Admin.Controllers
                     _L["Password is required."].Value);
             }
 
+            // Check existing User ID when inserting
+            if (!entry.IsEdit &&
+                !string.IsNullOrWhiteSpace(entry.UserId) &&
+                System.Text.RegularExpressions.Regex.IsMatch(
+                    entry.UserId, @"^[A-Za-z0-9]{4}$"))
+            {
+                var users = await _service.GetUserList();
+
+                bool isDuplicate = users.Any(u =>
+                    string.Equals(
+                        u.UserId,
+                        entry.UserId,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (isDuplicate)
+                {
+                    ModelState.AddModelError(
+                        "Entry.UserId",
+                        _L["This User ID already exists. Please enter a different User ID."].Value);
+                }
+            }
+
+            // If validation fails, return the same page
             if (!ModelState.IsValid)
             {
-                model.Users = await _service.GetUserList();
-                return View(nameof(Index), model);
+                // Rebuild the page with 8-row pagination
+                var pageModel = await BuildModel(model.Search, model.Page);
+
+                // Keep the values entered by the user
+                pageModel.Entry = model.Entry;
+
+                return View(nameof(Index), pageModel);
             }
 
             try
@@ -119,43 +148,19 @@ namespace New_ShouhinKanri.Admin.Controllers
                 }
                 else
                 {
-                    var users = await _service.GetUserList();
-
-                    bool isDuplicate = users.Any(u =>
-                        string.Equals(
-                            u.UserId,
-                            entry.UserId,
-                            StringComparison.OrdinalIgnoreCase));
-
-                    if (isDuplicate)
-                    {
-                        TempData["ErrorMessage"] =
-                            _L["This User ID already exists. Please enter a different User ID."].Value;
-
-                        return RedirectToAction(nameof(Index));
-                    }
                     // INSERT
                     bool result = await _service.M_User_Insert(entry);
+
                     if (result)
                     {
                         TempData["Message"] =
-                           _L["User inserted successfully!"].Value;
+                            _L["User inserted successfully!"].Value;
                     }
                     else
                     {
                         TempData["ErrorMessage"] =
-                           _L["User insertion failed."].Value;
+                            _L["User insertion failed."].Value;
                     }
-                    //if (result == 0)
-                    //{
-                    //    TempData["Message"] =
-                    //        "User inserted successfully!";
-                    //}
-                    //else
-                    //{
-                    //    TempData["ErrorMessage"] =
-                    //        "User insertion failed.";
-                    //}
                 }
             }
             catch (ArgumentException ex)
@@ -170,6 +175,99 @@ namespace New_ShouhinKanri.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        //[HttpPost("Save")]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Save(UserManagementViewModel model)
+        //{
+        //    var entry = model.Entry;
+
+        //    // UserID validation
+        //    if (string.IsNullOrWhiteSpace(entry.UserId) ||
+        //        !System.Text.RegularExpressions.Regex.IsMatch(
+        //            entry.UserId, @"^[A-Za-z0-9]{4}$"))
+        //    {
+        //        ModelState.AddModelError(
+        //            "Entry.UserId",
+        //            _L["User ID must contain exactly 4 letters or numbers."].Value);
+        //    }
+
+        //    // Password required only when inserting
+        //    if (!entry.IsEdit &&
+        //        string.IsNullOrWhiteSpace(entry.Password))
+        //    {
+        //        ModelState.AddModelError(
+        //            "Entry.Password",
+        //            _L["Password is required."].Value);
+        //    }
+
+        //    if (!ModelState.IsValid)
+        //    {
+        //        model.Users = await _service.GetUserList();
+        //        return View(nameof(Index), model);
+        //    }
+
+        //    try
+        //    {
+        //        if (entry.IsEdit)
+        //        {
+        //            // UPDATE
+        //            bool result = await _service.UpdateUser(entry);
+
+        //            if (result)
+        //            {
+        //                TempData["Message"] =
+        //                    _L["User updated successfully!"].Value;
+        //            }
+        //            else
+        //            {
+        //                TempData["ErrorMessage"] =
+        //                    _L["User update failed. User ID was not found."].Value;
+        //            }
+        //        }
+        //        else
+        //        {
+        //            var users = await _service.GetUserList();
+
+        //            bool isDuplicate = users.Any(u =>
+        //                string.Equals(
+        //                    u.UserId,
+        //                    entry.UserId,
+        //                    StringComparison.OrdinalIgnoreCase));
+
+        //            if (isDuplicate)
+        //            {
+        //                TempData["ErrorMessage"] =
+        //                    _L["This User ID already exists. Please enter a different User ID."].Value;
+
+        //                return RedirectToAction(nameof(Index));
+        //            }
+        //            // INSERT
+        //            bool result = await _service.M_User_Insert(entry);
+        //            if (result)
+        //            {
+        //                TempData["Message"] =
+        //                   _L["User inserted successfully!"].Value;
+        //            }
+        //            else
+        //            {
+        //                TempData["ErrorMessage"] =
+        //                   _L["User insertion failed."].Value;
+        //            }
+        //        }
+        //    }
+        //    catch (ArgumentException ex)
+        //    {
+        //        TempData["ErrorMessage"] = ex.Message;
+        //    }
+        //    catch (Exception)
+        //    {
+        //        TempData["ErrorMessage"] =
+        //            _L["An error occurred while saving user information."].Value;
+        //    }
+
+        //    return RedirectToAction(nameof(Index));
+        //}
         // ==================================
         // POST: DELETE USER
         // ==================================
