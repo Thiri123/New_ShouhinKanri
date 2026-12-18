@@ -1,13 +1,14 @@
 ﻿using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using New_ShouhinKanri.Models;
-
+using Microsoft.AspNetCore.Authorization;
 namespace New_ShouhinKanri.Controllers
 {
+    [Authorize]
     public class DashboardController : Controller
     {
         private readonly ILogger<DashboardController> _logger;
-
+        
         public DashboardController(ILogger<DashboardController> logger)
         {
             _logger = logger;

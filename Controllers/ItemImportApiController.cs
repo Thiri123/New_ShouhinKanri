@@ -5,9 +5,11 @@ using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Services.Admin;
 using System.Threading.Tasks;
 using New_ShouhinKanri.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace New_ShouhinKanri.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ItemImportApiController : ControllerBase

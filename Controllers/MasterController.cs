@@ -3,9 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.Models.Master;
 using New_ShouhinKanri.Services.Master;
-
+using Microsoft.AspNetCore.Authorization;
 namespace New_ShouhinKanri.Controllers
 {
+    [Authorize]
     // Master Data Management
     // URL: /Master/{Key}  ->  Views/Master/{Key}.cshtml
     //   Brand (M_CommonBrand), Season (M_Season), SupplierC (M_Supplier_C),

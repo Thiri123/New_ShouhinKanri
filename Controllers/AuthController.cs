@@ -1,15 +1,18 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Data;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Services.Auth;
 using New_ShouhinKanri.ViewModels.Auth;
 using System.Security.Claims;
-using Microsoft.EntityFrameworkCore;
 
 namespace New_ShouhinKanri.Controllers
 {
+
+    [Authorize]
     public class AuthController : Controller
     {
         private readonly ShouhinKanriDbContext _context;
@@ -23,17 +26,22 @@ namespace New_ShouhinKanri.Controllers
             _passwordService = passwordService;
         }
 
-
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult Login()
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
+
             return View();
         }
 
         // =========================
         // Login - POST
         // =========================
-
+        [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)

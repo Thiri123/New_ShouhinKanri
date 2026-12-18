@@ -3,9 +3,10 @@ using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.Admin;
 using New_ShouhinKanri.Services.Admin;
-
+using Microsoft.AspNetCore.Authorization;
 namespace New_ShouhinKanri.Admin.Controllers
 {
+    [Authorize]
     // URL: /Admin/FormList
     // Views: Admin/Views/FormList/ (table: M_Program)
     [Route("Admin/[controller]")]
