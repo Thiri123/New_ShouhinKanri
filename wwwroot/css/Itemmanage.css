@@ -1154,3 +1154,23 @@ body {
         border-color: var(--brand-green-dark);
         color: var(--brand-on-green);
     }
+
+/* ---------- Success popup (Views/Shared/_MessageModal.cshtml), same look as the delete confirm ---------- */
+.confirm-modal-icon.is-success {
+    background-color: var(--brand-green-light);
+    color: var(--brand-green);
+    font-size: 32px;
+}
+
+.message-modal-ok {
+    background-color: var(--brand-green);
+    border: 1px solid var(--brand-green);
+    color: var(--brand-on-green);
+}
+
+    .message-modal-ok:hover,
+    .message-modal-ok:focus {
+        background-color: var(--brand-green-dark);
+        border-color: var(--brand-green-dark);
+        color: var(--brand-on-green);
+    }

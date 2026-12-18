@@ -1,0 +1,28 @@
+@*
+    Shared success popup (same look as the delete confirm dialog, _ConfirmModal.cshtml).
+    - After a redirect: set TempData["Message"] in the controller; it opens when the page loads.
+    - From JavaScript: showSuccessMessage("text")   (wwwroot/js/message-dialog.js)
+*@
+@{
+    var successMessage = TempData["Message"] as string;
+}
+<div class="modal fade confirm-modal" id="messageModal" tabindex="-1"
+     aria-labelledby="messageModalTitle" aria-describedby="messageModalMessage" aria-hidden="true"
+     data-message="@successMessage">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="confirm-modal-icon is-success">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h5 class="confirm-modal-title" id="messageModalTitle">@L["Completed"]</h5>
+                <p class="confirm-modal-message" id="messageModalMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn message-modal-ok" id="messageModalOk" data-bs-dismiss="modal">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

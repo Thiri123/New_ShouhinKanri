@@ -33,14 +33,7 @@
         </div>
     }
 
-    @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill"></i>
-            @TempData["Message"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
-        </div>
-    }
+    @* Success message: shared popup (Views/Shared/_MessageModal.cshtml, TempData["Message"]) *@
 
     @if (TempData["ErrorMessage"] != null)
     {

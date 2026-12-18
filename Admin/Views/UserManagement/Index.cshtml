@@ -40,19 +40,7 @@
         </div>
     }
 
-    @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show"
-             role="alert">
-            @TempData["Message"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="@L["Close"]">
-            </button>
-        </div>
-    }
+    @* Success message: shared popup (Views/Shared/_MessageModal.cshtml, TempData["Message"]) *@
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show"
@@ -860,27 +848,9 @@
                     }
                 }
 
-                // Same green alert the page shows after saving a user
+                // Same success popup the page shows after saving a user (wwwroot/js/message-dialog.js)
                 function showPageMessage(text) {
-                    document.getElementById("faPageAlert")?.remove();
-
-                    const alert = document.createElement("div");
-                    alert.id = "faPageAlert";
-                    alert.className = "alert alert-success alert-dismissible fade show";
-                    alert.setAttribute("role", "alert");
-
-                    const icon = document.createElement("i");
-                    icon.className = "bi bi-check-circle-fill me-1";
-                    alert.append(icon, document.createTextNode(text));
-
-                    const close = document.createElement("button");
-                    close.type = "button";
-                    close.className = "btn-close";
-                    close.setAttribute("data-bs-dismiss", "alert");
-                    close.setAttribute("aria-label", T.close);
-                    alert.appendChild(close);
-
-                    document.querySelector(".um-page > .user-form-card").before(alert);
+                    if (window.showSuccessMessage) window.showSuccessMessage(text);
                 }
 
                 // ---------- Events ----------
