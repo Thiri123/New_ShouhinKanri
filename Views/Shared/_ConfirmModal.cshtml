@@ -1,0 +1,26 @@
+@*
+    Shared delete-confirm dialog (replaces the browser's confirm box).
+    Any <form data-confirm="message"> opens it on submit: wwwroot/js/confirm-dialog.js
+*@
+<div class="modal fade confirm-modal" id="confirmModal" tabindex="-1"
+     aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="confirm-modal-icon">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <h5 class="confirm-modal-title" id="confirmModalTitle">@L["Confirm Delete"]</h5>
+                <p class="confirm-modal-message" id="confirmModalMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn confirm-modal-cancel" data-bs-dismiss="modal">
+                    @L["Cancel"]
+                </button>
+                <button type="button" class="btn confirm-modal-ok" id="confirmModalOk">
+                    <i class="bi bi-trash3-fill"></i> @L["Delete"]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
