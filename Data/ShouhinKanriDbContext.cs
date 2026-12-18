@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Models;
-using New_ShouhinKanri.Models.Admin;
 
 namespace New_ShouhinKanri.Data;
 
@@ -19,7 +18,13 @@ public partial class ShouhinKanriDbContext : DbContext
 
     public virtual DbSet<MCommonSku> MCommonSkus { get; set; }
 
+    public virtual DbSet<MMaker> MMakers { get; set; }
+
     public virtual DbSet<MProgram> MPrograms { get; set; }
+
+    public virtual DbSet<MSupplierC> MSupplierCs { get; set; }
+
+    public virtual DbSet<MSupplierT> MSupplierTs { get; set; }
 
     public virtual DbSet<MUser> MUsers { get; set; }
 
@@ -27,7 +32,6 @@ public partial class ShouhinKanriDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<UserListModel>().HasNoKey();
         modelBuilder.Entity<MCommonBrand>(entity =>
         {
             entity.HasKey(e => e.BrandCd);
@@ -349,6 +353,24 @@ public partial class ShouhinKanriDbContext : DbContext
             entity.Property(e => e.VirtualFlg).HasDefaultValue((byte)0);
         });
 
+        modelBuilder.Entity<MMaker>(entity =>
+        {
+            entity.HasKey(e => e.MakerCd);
+
+            entity.ToTable("M_Maker");
+
+            entity.Property(e => e.MakerCd)
+                .HasMaxLength(13)
+                .IsUnicode(false)
+                .HasColumnName("MakerCD");
+            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.MakerName)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
+        });
+
         modelBuilder.Entity<MProgram>(entity =>
         {
             entity.HasKey(e => e.FormId);
@@ -368,6 +390,42 @@ public partial class ShouhinKanriDbContext : DbContext
             entity.Property(e => e.Path)
                 .HasMaxLength(500)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<MSupplierC>(entity =>
+        {
+            entity.HasKey(e => e.SupplierCd).HasName("PK_M_Supplier");
+
+            entity.ToTable("M_Supplier_C");
+
+            entity.Property(e => e.SupplierCd)
+                .HasMaxLength(6)
+                .IsUnicode(false)
+                .HasColumnName("SupplierCD");
+            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.SupplierName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<MSupplierT>(entity =>
+        {
+            entity.HasKey(e => e.SupplierCd);
+
+            entity.ToTable("M_Supplier_T");
+
+            entity.Property(e => e.SupplierCd)
+                .HasMaxLength(6)
+                .IsUnicode(false)
+                .HasColumnName("SupplierCD");
+            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.SupplierName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<MUser>(entity =>

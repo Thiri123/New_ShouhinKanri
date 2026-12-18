@@ -55,11 +55,12 @@
                 </tr>
                 <tr>
                     <td>
-                        <input type="text" asp-for="@Model.BrandCD" class="cic-info-input"
+                        <input type="text" id="BrandCD" asp-for="@Model.BrandCD" class="cic-info-input"
                                value="@brandCode" maxlength="6" />
                     </td>
                     <td class="cic-info-ref">
-                        <input type="text" asp-for="@Model.BrandName" class="cic-info-input" id="brandName" value="@brandName" readonly tabindex="-1" />
+                        <input type="text" id="BrandName" asp-for="@Model.BrandName" class="cic-info-input" id="brandName" value="@brandName" readonly tabindex="-1" />
+                        <label id="BrandPrefix" class="d-none"></label>
                     </td>
                 </tr>
             </table>
@@ -67,16 +68,16 @@
             <!-- Maker item numbers: label + text box -->
             <table class="cic-info-table cic-info-items">
                 <tr>
-                    <th scope="row"><label for="makerItems">メーカー品番 <span class="cic-required">*</span></label></th>
+                    <th scope="row"><label asp-for="@Model.MakerItems">メーカー品番 <span class="cic-required">*</span></label></th>
                     <td>
-                        <textarea class="cic-info-input cic-info-textarea" id="makerItems" name="makerItems" rows="3"
+                        <textarea class="cic-info-input cic-info-textarea" asp-for="@Model.MakerItems" rows="3"
                                   title="カンマ区切り、または改行で複数入力できます"
                                   placeholder="例）ABC-001,ABC-009,ABC-012">@makerItems</textarea>
                     </td>
                 </tr>
             </table>
 
-            <button type="submit" class="cic-btn cic-btn-primary cic-search-btn">
+            <button type="button" id="btnSearch" class="cic-btn cic-btn-primary cic-search-btn">
                 <i class="bi bi-search"></i> 検索
             </button>
         </form>
@@ -89,9 +90,9 @@
                 <div class="cic-toolbar-left">
                     <table class="cic-info-table cic-info-inline">
                         <tr>
-                            <th scope="row"><label for="catalogNo">カタログ番号</label></th>
+                            <th scope="row"><label asp-for="@Model.CatalogNo">カタログ番号</label></th>
                             <td>
-                                <input type="text" class="cic-info-input" id="catalogNo" name="catalogNo" value="@catalogNo" maxlength="50" />
+                                <input type="text" asp-for="@Model.CatalogNo" class="cic-info-input" value="@catalogNo" maxlength="50" />
                             </td>
                         </tr>
                     </table>
@@ -110,7 +111,7 @@
                     <button type="button" class="cic-btn cic-btn-outline">
                         <i class="bi bi-arrow-repeat"></i> 再検索
                     </button>
-                    <button type="button" class="cic-btn cic-btn-primary">
+                    <button type="submit" class="cic-btn cic-btn-primary" disabled>
                         <i class="bi bi-diagram-3"></i> SKU展開
                     </button>
                 </div>
@@ -182,3 +183,65 @@
         </div>
     </div>
 </div>
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+           
+             $("#BrandCD").on("keydown", function (e) {
+                if (e.key === "Enter" || e.which === 13 || e.keyCode === 13) {
+                    e.preventDefault();
+                var brandCd = $(this).val();
+
+                if (!brandCd) {
+                    $("#BrandName").val("");
+                    return;
+                }
+                $.ajax({
+                    url: '@Url.Action("GetBrandNameByBrandCD", "ItemImportApi")?id='+brandCd,
+                    type: 'GET',
+                    success: function (response) {
+                        $("#BrandName").val(response.brandName);
+                        $("#BrandPrefix").val(response.brandPrefix);
+                    },
+                    error: function (xhr) {
+                        $("#BrandName").val("");
+                        if (xhr.status === 404) {
+                            alert("Brand not found.");
+                        } else {
+                            console.error("Error:", xhr.responseText);
+                        }
+                    }
+                });
+                }
+            });
+
+
+             $("#btnSearch").on("click",function(e){
+                var makeritem = $("#MakerItems").val();
+                var 
+                if (!makeritem) {                   
+                    return;
+                }
+
+                 $.ajax({
+                    url: '@Url.Action("GetItemListByMakerItem", "ItemImportApi")?makerItems='+makeritem+'&brandPrefix='+,
+                    type: 'GET',
+                    success: function (response) {
+                        console.log(response);
+                    },
+                    error: function (xhr) {
+                       
+                        // if (xhr.status === 404) {
+                        //     alert("Brand not found.");
+                        // } else {
+                        //     console.error("Error:", xhr.responseText);
+                        // }
+                    }
+                });
+             })
+
+        });
+    </script>
+}

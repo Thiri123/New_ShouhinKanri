@@ -24,5 +24,16 @@ namespace New_ShouhinKanri.Controllers
             MCommonBrand brand = await _service.GetBrandNameByBrandCD(id);
             return Ok(brand);
         }
+
+        //[HttpGet("GetItemListByMakerItem")]
+        //public async Task<IActionResult> GetItemListByMakerItem(string makerItems)
+        //{
+        //    //foreach(string each in makerItems.Split(','))
+        //    //{
+
+        //    //}
+        //    //MCommonBrand brand = await _service.GetBrandNameByBrandCD(makerItems);
+        //    //return Ok(brand);
+        //}
     }
 }
