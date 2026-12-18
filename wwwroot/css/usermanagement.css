@@ -1,6 +1,7 @@
 ﻿/* =================================
    USER MANAGEMENT  (Admin/Views/UserManagement/Index.cshtml)
-   Loaded only by the User Management page, after Itemmanage.css,
+   FORM LIST        (Admin/Views/FormList/Index.cshtml)  + "fl-" classes
+   Loaded only by these admin pages, after Itemmanage.css,
    so it can use the variables (--brand-main etc.) defined there.
 ================================= */
 
@@ -224,3 +225,31 @@
         }
 }
 
+
+/* =================================
+   FORM LIST  ("fl-" classes)
+================================= */
+
+/* Path: monospace so URLs are easy to read */
+.fl-path {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    background-color: #f2f4f6;
+    color: #3a4349;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.5px;
+}
+
+.form-control.fl-path-input {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+/* "Editing Form ID n" note next to the buttons */
+.fl-entry-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #2d8357;
+}

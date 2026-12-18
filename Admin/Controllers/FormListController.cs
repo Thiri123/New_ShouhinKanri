@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using New_ShouhinKanri.Models;
+using New_ShouhinKanri.Models.Admin;
+using New_ShouhinKanri.Services.Admin;
 
 namespace New_ShouhinKanri.Admin.Controllers
 {
@@ -7,10 +10,185 @@ namespace New_ShouhinKanri.Admin.Controllers
     [Route("Admin/[controller]")]
     public class FormListController : Controller
     {
-        [HttpGet("")]
-        public IActionResult Index()
+        private const int PageSize = 8;
+        private const string ViewPath = "~/Admin/Views/FormList/Index.cshtml";
+
+        private readonly IFormListService _service;
+
+        public FormListController(IFormListService service)
         {
-            return View();
+            _service = service;
+        }
+
+        // ==================================
+        // GET: /Admin/FormList
+        // ==================================
+        [HttpGet("")]
+        public async Task<IActionResult> Index(string? search, int page = 1, int? editId = null)
+        {
+            var model = await BuildModel(search, page);
+
+            // Load the selected form into the Entry form
+            if (editId.HasValue)
+            {
+                var form = await _service.GetForm(editId.Value);
+
+                if (form != null)
+                {
+                    model.Entry = new FormEntryViewModel
+                    {
+                        FormId = form.FormId,
+                        FormName = form.FormName,
+                        DisplayName = form.DisplayName,
+                        Path = form.Path,
+                        IsEdit = true,
+                    };
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = $"Form ID {editId} was not found.";
+                }
+            }
+
+            if (!model.Entry.IsEdit)
+            {
+                // New entry: suggest the next Form ID
+                model.Entry.FormId = await _service.GetNextFormId();
+            }
+
+            return View(ViewPath, model);
+        }
+
+        // ==================================
+        // POST: SAVE (insert or update)
+        // ==================================
+        [HttpPost("Save")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Save(FormListViewModel model, string? search, int page = 1)
+        {
+            var entry = model.Entry;
+
+            if (!ModelState.IsValid)
+            {
+                // Show the form again with the user's input and the errors
+                var redisplay = await BuildModel(search, page);
+                redisplay.Entry = entry;
+                return View(ViewPath, redisplay);
+            }
+
+            try
+            {
+                if (entry.IsEdit)
+                {
+                    // UPDATE
+                    if (await _service.UpdateForm(entry))
+                    {
+                        TempData["Message"] = $"Form {entry.FormId} updated successfully!";
+                    }
+                    else
+                    {
+                        TempData["ErrorMessage"] = $"Form update failed. Form ID {entry.FormId} was not found.";
+                    }
+                }
+                else
+                {
+                    // INSERT
+                    if (await _service.InsertForm(entry))
+                    {
+                        TempData["Message"] = $"Form {entry.FormId} inserted successfully!";
+                    }
+                    else
+                    {
+                        TempData["ErrorMessage"] = "Form insertion failed.";
+                    }
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                // Keep the user's input on screen
+                ModelState.AddModelError(string.Empty, ex.Message);
+                var redisplay = await BuildModel(search, page);
+                redisplay.Entry = entry;
+                return View(ViewPath, redisplay);
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = "An error occurred while saving form information.";
+            }
+
+            return RedirectToAction(nameof(Index), new { search, page });
+        }
+
+        // ==================================
+        // POST: DELETE FORM
+        // ==================================
+        [HttpPost("Delete/{id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id, string? search, int page = 1)
+        {
+            try
+            {
+                if (await _service.DeleteForm(id))
+                {
+                    TempData["Message"] = $"Form {id} deleted successfully.";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = $"Form ID {id} was not found.";
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = "An error occurred while deleting the form.";
+            }
+
+            return RedirectToAction(nameof(Index), new { search, page });
+        }
+
+        // ==================================
+        // BUILD FORM LIST PAGE
+        // ==================================
+        private async Task<FormListViewModel> BuildModel(string? search, int page)
+        {
+            IEnumerable<MProgram> query = await _service.GetFormList();
+
+            // Search: Form ID, Form Name, Display Name, Path
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var keyword = search.Trim();
+
+                query = query.Where(f =>
+                    f.FormId.ToString().Contains(keyword) ||
+                    (f.FormName ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                    (f.DisplayName ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                    (f.Path ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase));
+            }
+
+            var list = query.ToList();
+            var totalCount = list.Count;
+            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
+
+            page = Math.Clamp(page, 1, totalPages);
+
+            return new FormListViewModel
+            {
+                Forms = list
+                    .OrderBy(f => f.FormId)
+                    .Skip((page - 1) * PageSize)
+                    .Take(PageSize)
+                    .ToList(),
+
+                Search = search,
+                Page = page,
+                PageSize = PageSize,
+                TotalCount = totalCount,
+                FirstItem = totalCount == 0 ? 0 : (page - 1) * PageSize + 1,
+                LastItem = Math.Min(page * PageSize, totalCount),
+            };
         }
     }
 }

@@ -22,11 +22,15 @@ public partial class ShouhinKanriDbContext : DbContext
 
     public virtual DbSet<MProgram> MPrograms { get; set; }
 
+    public virtual DbSet<MSeason> MSeasons { get; set; }
+
     public virtual DbSet<MSupplierC> MSupplierCs { get; set; }
 
     public virtual DbSet<MSupplierT> MSupplierTs { get; set; }
 
     public virtual DbSet<MUser> MUsers { get; set; }
+
+    public virtual DbSet<MYear> MYears { get; set; }
 
     public virtual DbSet<UserAccessProgram> UserAccessPrograms { get; set; }
 
@@ -392,6 +396,24 @@ public partial class ShouhinKanriDbContext : DbContext
                 .IsUnicode(false);
         });
 
+        modelBuilder.Entity<MSeason>(entity =>
+        {
+            entity.HasKey(e => e.SeasonId);
+
+            entity.ToTable("M_Season");
+
+            entity.Property(e => e.SeasonId)
+                .HasMaxLength(6)
+                .IsUnicode(false)
+                .HasColumnName("SeasonID");
+            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.SeasonName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
+        });
+
         modelBuilder.Entity<MSupplierC>(entity =>
         {
             entity.HasKey(e => e.SupplierCd).HasName("PK_M_Supplier");
@@ -450,6 +472,22 @@ public partial class ShouhinKanriDbContext : DbContext
             entity.Property(e => e.Role).HasDefaultValue(0);
             entity.Property(e => e.UserName)
                 .HasMaxLength(200)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<MYear>(entity =>
+        {
+            entity.ToTable("M_Year");
+
+            entity.Property(e => e.Id)
+                .HasMaxLength(2)
+                .IsUnicode(false)
+                .HasColumnName("ID");
+            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.Year)
+                .HasMaxLength(5)
                 .IsUnicode(false);
         });
 

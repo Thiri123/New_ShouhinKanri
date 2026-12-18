@@ -30,22 +30,58 @@ namespace New_ShouhinKanri.DL
             _context = context;
         }
 
-        //private string ConnectionString =>
-        //    _configuration.GetConnectionString(
-        //        "DefaultConnection")
-        //    ?? throw new InvalidOperationException(
-        //        "Database connection string is missing.");
+        private string ConnectionString =>
+            _configuration.GetConnectionString(
+                "DefaultConnection")
+            ?? throw new InvalidOperationException(
+                "Database connection string is missing.");
 
         // ==================================
         // GET USER LIST
         // ==================================
+        //public async Task<List<UserListModel>> GetUserList()
+        //{
+        //    var result = await _context.Set<UserListModel>()
+        //       .FromSqlRaw(
+        //           "EXEC M_User_Select")
+        //       .AsNoTracking()
+        //       .ToListAsync();
+
+        //    return result;
+        //}
         public async Task<List<UserListModel>> GetUserList()
         {
-            var result = await _context.Set<UserListModel>()
-               .FromSqlRaw(
-                   "EXEC M_User_Select")
-               .AsNoTracking()
-               .ToListAsync();
+            var result = new List<UserListModel>();
+
+            using (SqlConnection con = new SqlConnection(ConnectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand("M_User_Select", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    await con.OpenAsync();
+
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            result.Add(new UserListModel
+                            {
+                                UserId = reader["UserID"]?.ToString(),
+
+                                UserName = reader["UserName"]?.ToString(),
+
+                                Role = Convert.ToInt32(reader["Role"]),
+
+                                CreatedDateTime =
+                                    reader["CreatedDateTime"] == DBNull.Value
+                                    ? null
+                                    : Convert.ToDateTime(reader["CreatedDateTime"])
+                            });
+                        }
+                    }
+                }
+            }
 
             return result;
         }

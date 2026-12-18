@@ -34,6 +34,10 @@ builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 builder.Services.AddScoped<ICatalogCheckService, CatalogCheckService>();
 
 
+// Form List (M_Program) DL + Service
+builder.Services.AddScoped<IFormListRepository, FormList_DL>();
+builder.Services.AddScoped<IFormListService, FormListService>();
+
 // Password Hasher
 builder.Services.AddScoped<IPasswordHasher<UserEntryViewModel>, PasswordHasher<UserEntryViewModel>>();
 // Password Service
