@@ -220,6 +220,13 @@ text.form-control{
     align-items: flex-start;
 }
 
+/* Clear + Search buttons, bottom-aligned with the inputs */
+.cic-search-actions {
+    display: flex;
+    gap: 8px;
+    align-self: flex-end;
+}
+
 .cic-search-btn {
     align-self: flex-end;
 }
@@ -471,6 +478,14 @@ text.form-control{
 /* ---------- Responsive ---------- */
 
 @media (max-width: 768px) {
+    .cic-search-actions {
+        width: 100%;
+    }
+
+        .cic-search-actions .cic-btn {
+            flex: 1 1 0;
+        }
+
     .cic-search-btn {
         width: 100%;
     }

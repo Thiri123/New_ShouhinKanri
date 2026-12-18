@@ -25,6 +25,22 @@ namespace New_ShouhinKanri.Controllers
             return Ok(brand);
         }
 
+        // Brand search popup (Views/Shared/_BrandSearchModal.cshtml)
+        [HttpGet("SearchBrands")]
+        public async Task<IActionResult> SearchBrands(string? keyword)
+        {
+            var brands = await _service.SearchBrands(keyword);
+            return Ok(brands.Select(b => new { b.BrandCd, b.BrandName, b.BrandPrefix }));
+        }
+
+        // Maker search popup (Views/Shared/_MakerSearchModal.cshtml)
+        [HttpGet("SearchMakers")]
+        public async Task<IActionResult> SearchMakers(string? keyword)
+        {
+            var makers = await _service.SearchMakers(keyword);
+            return Ok(makers.Select(m => new { m.MakerCd, m.MakerName }));
+        }
+
         [HttpGet("GetItemListByMakerItem")]
         public async Task<IActionResult> GetItemListByMakerItem(string brandPrefix,string makerItems)
         {
