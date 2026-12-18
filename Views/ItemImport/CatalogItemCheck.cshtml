@@ -131,6 +131,10 @@
                     <button type="button" class="cic-btn cic-btn-outline">
                         <i class="bi bi-arrow-repeat"></i> @L["Search Again"]
                     </button>
+                    @* Downloads the result table as an Excel (.xlsx) file *@
+                    <button type="button" id="btnExport" class="cic-btn cic-btn-outline">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> @L["Export"]
+                    </button>
                     <button type="submit" class="cic-btn cic-btn-primary" disabled>
                         <i class="bi bi-diagram-3"></i> @L["Expand SKUs"]
                     </button>
@@ -226,6 +230,77 @@
             }
 
             document.getElementById("BrandCD").focus();
+        });
+    </script>
+    <script>
+        // Export button: sends the result table as it is on screen (including values
+        // typed into the cells) to the server, which returns it as an .xlsx file
+        // (ItemImportApiController.ExportExcel). Own script block, so it runs on its own.
+        document.getElementById("btnExport").addEventListener("click", async () => {
+            const button = document.getElementById("btnExport");
+            const table = document.querySelector(".cic-table");
+            const bodyRows = table.querySelectorAll("tbody tr");
+            if (bodyRows.length === 0) {
+                alert(@Json.Serialize(L["There is no data to export."].Value));
+                return;
+            }
+
+            // Header: text of each column ("Catalog<br>Page" -> "Catalog Page")
+            const headerCells = Array.from(table.querySelectorAll("thead th"));
+            const headers = headerCells.map(th => th.innerText.replace(/\s+/g, " ").trim()
+                || th.querySelector(".visually-hidden")?.textContent.trim() || "");
+
+            // No and right-aligned columns (price) are written as numbers; the rest as text
+            const numericColumns = headerCells
+                .map((th, i) => th.matches(".text-end, .cic-col-no") ? i : -1)
+                .filter(i => i >= 0);
+
+            // Body: an input's current value, "×" for the not-registered flag, otherwise the text
+            const rows = Array.from(bodyRows, tr => ({
+                highlight: tr.classList.contains("cic-row-notfound"),
+                cells: Array.from(tr.cells, td => {
+                    const input = td.querySelector("input, textarea, select");
+                    if (input) return input.value;
+                    if (td.classList.contains("cic-col-flag")) return td.querySelector(".cic-flag") ? "×" : "";
+                    return td.innerText.trim();
+                })
+            }));
+
+            // File name: CatalogItemCheck_{catalog no}_{yyyyMMdd}
+            const d = new Date();
+            const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+            const catalogNo = (document.getElementById("CatalogNo")?.value || "").trim().replace(/[\\/:*?"<>|\s]/g, "_");
+            const fileName = "CatalogItemCheck_" + (catalogNo ? catalogNo + "_" : "") + ymd;
+
+            button.disabled = true;
+            try {
+                const response = await fetch('@Url.Action("ExportExcel", "ItemImportApi")', {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        fileName,
+                        sheetName: @Json.Serialize(L["Catalog Item Number Check"].Value),
+                        headers,
+                        numericColumns,
+                        rows
+                    })
+                });
+                if (!response.ok) throw new Error("HTTP " + response.status);
+
+                const blob = await response.blob();
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName + ".xlsx";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(link.href);
+            } catch (err) {
+                console.error("Export failed:", err);
+                alert(@Json.Serialize(L["The export failed. Please try again."].Value));
+            } finally {
+                button.disabled = false;
+            }
         });
     </script>
     <script>

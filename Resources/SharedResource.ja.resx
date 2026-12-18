@@ -1071,4 +1071,10 @@
     <data name="Back to Dashboard" xml:space="preserve">
     <value>ダッシュボードへ戻る</value>
   </data>
+    <data name="There is no data to export." xml:space="preserve">
+    <value>出力するデータがありません。</value>
+  </data>
+    <data name="The export failed. Please try again." xml:space="preserve">
+    <value>出力に失敗しました。もう一度お試しください。</value>
+  </data>
 </root>
