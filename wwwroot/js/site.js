@@ -18,8 +18,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 encodeURIComponent("c=" + culture + "|uic=" + culture) +
                 "; path=/; max-age=31536000; samesite=lax";
 
-            // Load the page again with GET (reload() would re-send a form, e.g. after a login error)
-            window.location.assign(window.location.href);
+            // Load the page again with GET (reload() would re-send a form, e.g. after a login error).
+            // After a form post (e.g. /Admin/FormList/Save) the server gives the page to go back to.
+            const group = this.closest("[data-reload-url]");
+            const reloadUrl = group && group.dataset.reloadUrl;
+            window.location.assign(reloadUrl || window.location.href);
         });
 
     });

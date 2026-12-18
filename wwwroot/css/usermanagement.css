@@ -391,6 +391,20 @@
     font-family: Consolas, "Courier New", monospace;
 }
 
+/* Form ID error on one line (the Form ID column is narrow): no extra height under the inputs */
+.field-error.fl-error-oneline {
+    white-space: nowrap;
+    position: relative;
+    z-index: 1;
+}
+
+/* Phone: the field is full width, so let the message wrap */
+@media (max-width: 767.98px) {
+    .field-error.fl-error-oneline {
+        white-space: normal;
+    }
+}
+
 /* Form List table: full width; narrow ID on the left, Path narrower, Action on the right.
    Action has no width, so it takes what is left. */
 .fl-table {
@@ -841,7 +855,9 @@
     width: 110px;
 }
 
-#UserID[readonly] {
+/* Code that cannot change in edit mode: User ID (User Management), Form ID (Form List) */
+#UserID[readonly],
+#Entry_FormId[readonly] {
     background-color: #e9ecef !important;
     color: #6c757d;
     cursor: not-allowed !important;
@@ -892,3 +908,36 @@
         opacity: 1;
         color: var(--brand-green);
     }
+
+/* =================================
+   COMPACT ERROR BOX  (Form List: server errors such as "Form ID already exists")
+================================= */
+.alert.fl-alert-compact {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 44px 8px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+    .alert.fl-alert-compact > i {
+        margin-top: 1px;
+    }
+
+    .alert.fl-alert-compact strong {
+        white-space: nowrap;
+    }
+
+    .alert.fl-alert-compact .btn-close {
+        padding: 11px 14px;
+        font-size: 11px;
+    }
+
+/* Messages next to the title, no bullets */
+.fl-alert-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}

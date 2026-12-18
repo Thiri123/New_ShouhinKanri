@@ -114,8 +114,9 @@ namespace New_ShouhinKanri.Admin.Controllers
             }
             catch (ArgumentException ex)
             {
-                // Keep the user's input on screen
-                ModelState.AddModelError(string.Empty, ex.Message);
+                // Keep the user's input on screen; a field error goes under its text box (like User Management)
+                var key = ex is Services.FieldValidationException fieldError ? "Entry." + fieldError.Field : string.Empty;
+                ModelState.AddModelError(key, ex.Message);
                 var redisplay = BuildModel(await _service.GetFormList(), search, page);
                 redisplay.Entry = entry;
                 return View(ViewPath, redisplay);
