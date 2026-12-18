@@ -24,6 +24,10 @@ public partial class ShouhinKanriDbContext : DbContext
 
     public virtual DbSet<MSeason> MSeasons { get; set; }
 
+    public virtual DbSet<MSegment> MSegments { get; set; }
+
+    public virtual DbSet<MSport> MSports { get; set; }
+
     public virtual DbSet<MSupplierC> MSupplierCs { get; set; }
 
     public virtual DbSet<MSupplierT> MSupplierTs { get; set; }
@@ -414,6 +418,42 @@ public partial class ShouhinKanriDbContext : DbContext
             entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
         });
 
+        modelBuilder.Entity<MSegment>(entity =>
+        {
+            entity.HasKey(e => e.SegmentCd);
+
+            entity.ToTable("M_Segment");
+
+            entity.Property(e => e.SegmentCd)
+                .HasMaxLength(6)
+                .IsUnicode(false)
+                .HasColumnName("SegmentCD");
+            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.SegmentName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<MSport>(entity =>
+        {
+            entity.HasKey(e => e.SportCd);
+
+            entity.ToTable("M_Sport");
+
+            entity.Property(e => e.SportCd)
+                .HasMaxLength(6)
+                .IsUnicode(false)
+                .HasColumnName("SportCD");
+            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.SportName)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
+        });
+
         modelBuilder.Entity<MSupplierC>(entity =>
         {
             entity.HasKey(e => e.SupplierCd).HasName("PK_M_Supplier");
@@ -477,18 +517,20 @@ public partial class ShouhinKanriDbContext : DbContext
 
         modelBuilder.Entity<MYear>(entity =>
         {
+            entity.HasKey(e => new { e.Id, e.Year });
+
             entity.ToTable("M_Year");
 
             entity.Property(e => e.Id)
                 .HasMaxLength(2)
                 .IsUnicode(false)
                 .HasColumnName("ID");
-            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
-            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
-            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
             entity.Property(e => e.Year)
                 .HasMaxLength(5)
                 .IsUnicode(false);
+            entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.DeletedDateTime).HasColumnType("datetime");
+            entity.Property(e => e.UpdatedDateTime).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<UserAccessProgram>(entity =>
