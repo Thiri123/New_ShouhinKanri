@@ -113,11 +113,6 @@
 
                 <div class="nav-section-label">@L["Management"]</div>
                 <ul class="nav flex-column gap-1">
-                @if (userRole == 1)
-                {
-                    <div class="nav-section-label">管理</div>
-
-                    <ul class="nav flex-column gap-1">
 
                     <!-- Master Data Management -->
                     <li class="nav-item position-relative">
@@ -164,32 +159,37 @@
                         </div>
                     </li>
 
+
                     <!-- Admin -->
-                    <li class="nav-item position-relative">
-                        <button class="nav-btn" type="button" data-bs-toggle="collapse" data-bs-target="#adminCollapse"
-                                aria-expanded="@(adminOpen ? "true" : "false")" aria-controls="adminCollapse"
-                                data-label="@L["Admin Menu"]">
-                            <span class="nav-icon"><i class="bi bi-gear"></i></span>
-                            <span class="nav-text">@L["Admin Menu"]</span>
-                            <i class="bi bi-chevron-down chevron-icon"></i>
-                        </button>
-                        <div class="collapse sub-nav @(adminOpen ? "show" : "")" id="adminCollapse">
-                            <ul class="nav flex-column">
-                                <li class="nav-item">
-                                    <a asp-controller="FormList" asp-action="Index"
-                                       class="nav-btn @ActiveClass("FormList")">
-                                        <span class="nav-text">@L["Form List"]</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="UserManagement" asp-action="Index"
-                                       class="nav-btn @ActiveClass("UserManagement")">
-                                        <span class="nav-text">@L["User Management"]</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
+                    @if (userRole == 1)
+                    {
+                        <li class="nav-item position-relative">
+                            <button class="nav-btn" type="button" data-bs-toggle="collapse" data-bs-target="#adminCollapse"
+                                    aria-expanded="@(adminOpen ? "true" : "false")" aria-controls="adminCollapse"
+                                    data-label="@L["Admin Menu"]">
+                                <span class="nav-icon"><i class="bi bi-gear"></i></span>
+                                <span class="nav-text">@L["Admin Menu"]</span>
+                                <i class="bi bi-chevron-down chevron-icon"></i>
+                            </button>
+                            <div class="collapse sub-nav @(adminOpen ? "show" : "")" id="adminCollapse">
+                                <ul class="nav flex-column">
+                                    <li class="nav-item">
+                                        <a asp-controller="FormList" asp-action="Index"
+                                           class="nav-btn @ActiveClass("FormList")">
+                                            <span class="nav-text">@L["Form List"]</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a asp-controller="UserManagement" asp-action="Index"
+                                           class="nav-btn @ActiveClass("UserManagement")">
+                                            <span class="nav-text">@L["User Management"]</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    }
+
                 </ul>
             </nav>
 
