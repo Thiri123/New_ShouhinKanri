@@ -2,7 +2,7 @@
 @model New_ShouhinKanri.ViewModels.Auth.LoginViewModel
 
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = L["Login"];
     Layout = "_AuthLayout";
 }
 
@@ -17,7 +17,7 @@
         <div class="login-brand-content">
             <img src="~/images/logo.png" class="login-logo" alt="ACT GROUP" asp-append-version="true" />
 
-            <h1 class="login-brand-title">商品管理システム</h1>
+            <h1 class="login-brand-title">@L["Product Management System"]</h1>
 
             <div class="login-brand-line"></div>
 
@@ -35,23 +35,23 @@
     <div class="login-form-panel">
 
         <div class="login-heading">
-            <h2 class="login-title">サインイン</h2>
+            <h2 class="login-title">@L["Sign In"]</h2>
             <span class="login-title-bar" aria-hidden="true"></span>
-            <p class="login-subtitle">ユーザー名とパスワードを入力してください</p>
+            <p class="login-subtitle">@L["Enter your user ID and password."]</p>
         </div>
         <form asp-controller="Auth" asp-action="Login" method="post" class="login-form">
 
             <div class="login-input">
                 <i class="bi bi-person-fill login-input-icon"></i>
-                <input type="text" id="UserID" name="UserID" placeholder="UserID"
-                       autocomplete="UserID" aria-label="User Name" required />
+                <input type="text" id="UserID" name="UserID" placeholder="@L["User ID"]"
+                       autocomplete="UserID" aria-label="@L["User ID"]" required />
             </div>
 
             <div class="login-input">
                 <i class="bi bi-lock-fill login-input-icon"></i>
-                <input type="password" id="password" name="password" placeholder="Password"
-                       autocomplete="current-password" aria-label="Password" required />
-                <button type="button" class="password-toggle login-eye" aria-label="Show / hide password">
+                <input type="password" id="password" name="password" placeholder="@L["Password"]"
+                       autocomplete="current-password" aria-label="@L["Password"]" required />
+                <button type="button" class="password-toggle login-eye" aria-label="@L["Show / hide password"]">
                     <i class="bi bi-eye-slash"></i>
 
                 </button>
@@ -61,17 +61,24 @@
             <div class="login-options">
                 <div class="form-check login-remember">
                     <input class="form-check-input" type="checkbox" id="RememberMe" name="RememberMe" value="true" />
-                    <label class="form-check-label" for="RememberMe">ログイン状態を保持する</label>
+                    <label class="form-check-label" for="RememberMe">@L["Keep me signed in"]</label>
                 </div>
             </div>
             <button type="submit" class="login-btn login-btn-primary">
-                <i class="bi bi-box-arrow-in-right"></i> サインイン
+                <i class="bi bi-box-arrow-in-right"></i> @L["Sign In"]
             </button>
 
-            <!-- Login Error Message -->
-            <div asp-validation-summary="ModelOnly"
-                 class="login-error"
-                 role="alert">
+            <!-- Login Error Message
+                 AuthController writes it in Japanese; L[...] shows the English version
+                 from Resources/SharedResource.en.resx when English is selected. -->
+            <div class="login-error" role="alert">
+                @if (ViewData.ModelState.TryGetValue(string.Empty, out var loginErrors))
+                {
+                    foreach (var error in loginErrors.Errors)
+                    {
+                        <div>@L[error.ErrorMessage]</div>
+                    }
+                }
             </div>
 
         </form>

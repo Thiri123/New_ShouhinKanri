@@ -1,7 +1,7 @@
 ﻿@model FormListViewModel
 
 @{
-    ViewData["Title"] = "Form List";
+    ViewData["Title"] = L["Form List"];
 }
 
 @section Styles {
@@ -14,12 +14,12 @@
     <div class="page-header">
         <div class="page-icon"><i class="bi bi-window-stack"></i></div>
         <div>
-            <h2>Form List</h2>
+            <h2>@L["Form List"]</h2>
             <div class="breadcrumb-area">
                 <i class="bi bi-house-door-fill"></i>
-                <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                <a asp-controller="Dashboard" asp-action="Index">@L["Home"]</a>
                 <i class="bi bi-chevron-right"></i>
-                <span>Form List</span>
+                <span>@L["Form List"]</span>
             </div>
         </div>
     </div>
@@ -27,9 +27,9 @@
     @if (!ViewData.ModelState.IsValid)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <strong>Validation Error!</strong>
+            <strong>@L["Validation Error!"]</strong>
             <div asp-validation-summary="All"></div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
         </div>
     }
 
@@ -38,7 +38,7 @@
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="bi bi-check-circle-fill"></i>
             @TempData["Message"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
         </div>
     }
 
@@ -47,7 +47,7 @@
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <i class="bi bi-exclamation-triangle-fill"></i>
             @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
         </div>
     }
 
@@ -57,7 +57,7 @@
         <div class="section-title">
             <div class="form-tab">
                 <i class="bi @(Model.Entry.IsEdit ? "bi-pencil-square" : "bi-window-plus")"></i>
-                <span>@(Model.Entry.IsEdit ? "Form Edit" : "Form Entry")</span>
+                <span>@(Model.Entry.IsEdit ? L["Form Edit"] : L["Form Entry"])</span>
             </div>
         </div>
 
@@ -65,15 +65,15 @@
 
             <input type="hidden" asp-for="Entry.IsEdit" />
             <!-- Keep the list position after saving -->
-            <input type="hidden" name="search" value="@Model.Search" />
-            <input type="hidden" name="page" value="@Model.Page" />
+            <input type="hidden" name="search" value="@Model.Search" id="entrySearch" />
+            <input type="hidden" name="page" value="@Model.Page" id="entryPage" />
 
             <div class="row g-3">
 
                 <!-- Form ID -->
                 <div class="col-12 col-md-2">
                     <label asp-for="Entry.FormId" class="form-label">
-                        Form ID <span class="required">*</span>
+                        @L["Form ID"] <span class="required">*</span>
                     </label>
 
                     <div class="custom-input">
@@ -81,7 +81,7 @@
                                type="number"
                                min="1"
                                class="form-control"
-                               placeholder="e.g. 1"
+                               placeholder="@L["e.g. {0}", 1]"
                                readonly="@Model.Entry.IsEdit" />
                     </div>
 
@@ -91,7 +91,7 @@
                 <!-- Form Name -->
                 <div class="col-12 col-md-3">
                     <label asp-for="Entry.FormName" class="form-label">
-                        Form Name <span class="required">*</span>
+                        @L["Form Name"] <span class="required">*</span>
                     </label>
 
                     <div class="input-group custom-input">
@@ -101,7 +101,7 @@
                         <input asp-for="Entry.FormName"
                                class="form-control"
                                maxlength="100"
-                               placeholder="e.g. FormList" />
+                               placeholder="@L["e.g. {0}", "FormList"]" />
                     </div>
 
                     <span asp-validation-for="Entry.FormName" class="field-error"></span>
@@ -110,7 +110,7 @@
                 <!-- Display Name -->
                 <div class="col-12 col-md-3">
                     <label asp-for="Entry.DisplayName" class="form-label">
-                        Display Name <span class="required">*</span>
+                        @L["Display Name"] <span class="required">*</span>
                     </label>
 
                     <div class="input-group custom-input">
@@ -120,7 +120,7 @@
                         <input asp-for="Entry.DisplayName"
                                class="form-control"
                                maxlength="500"
-                               placeholder="Name shown in the menu" />
+                               placeholder="@L["Name shown in the menu"]" />
                     </div>
 
                     <span asp-validation-for="Entry.DisplayName" class="field-error"></span>
@@ -129,7 +129,7 @@
                 <!-- Path -->
                 <div class="col-12 col-md-4">
                     <label asp-for="Entry.Path" class="form-label">
-                        Path <span class="required">*</span>
+                        @L["Path"] <span class="required">*</span>
                     </label>
 
                     <div class="input-group custom-input">
@@ -139,7 +139,7 @@
                         <input asp-for="Entry.Path"
                                class="form-control fl-path-input"
                                maxlength="500"
-                               placeholder="e.g. /Admin/FormList" />
+                               placeholder="@L["e.g. {0}", "/Admin/FormList"]" />
                     </div>
 
                     <span asp-validation-for="Entry.Path" class="field-error"></span>
@@ -154,22 +154,21 @@
                     @if (Model.Entry.IsEdit)
                     {
                         <i class="bi bi-info-circle"></i>
-                        <span>Editing Form ID <b>@Model.Entry.FormId</b>. Form ID cannot be changed.</span>
+                        <span>@Html.Raw(string.Format(System.Net.WebUtility.HtmlEncode(L["Editing Form ID {0}."].Value), "<b>" + Model.Entry.FormId + "</b>")) @L["Form ID cannot be changed."]</span>
                     }
                 </div>
 
                 <div class="form-footer mt-0">
                     <button type="submit" class="btn btn-save">
                         <i class="bi bi-floppy-fill me-1"></i>
-                        @(Model.Entry.IsEdit ? "Update" : "Save")
+                        @(Model.Entry.IsEdit ? L["Update"] : L["Save"])
                     </button>
 
+                    <!-- Clears the entry form and the search box -->
                     <a asp-action="Index"
-                       asp-route-search="@Model.Search"
-                       asp-route-page="@Model.Page"
                        class="btn btn-clear">
                         <i class="bi bi-arrow-clockwise me-1"></i>
-                        Clear
+                        @L["Clear"]
                     </a>
                 </div>
             </div>
@@ -183,23 +182,24 @@
 
             <div class="form-tab mb-0">
                 <i class="bi bi-list-ul"></i>
-                <span>Form List</span>
+                <span>@L["Form List"]</span>
             </div>
 
-            <form asp-action="Index" method="get" class="list-search" role="search">
+            <form asp-action="Index" method="get" class="list-search" role="search" id="formSearchForm">
                 <div class="input-group custom-input">
                     <span class="input-group-text">
                         <i class="bi bi-search"></i>
                     </span>
 
                     <input type="search"
+                           id="formSearch"
                            name="search"
                            value="@Model.Search"
                            class="form-control"
-                           placeholder="Search forms..."
-                           aria-label="Search forms" />
+                           placeholder="@L["Search forms..."]"
+                           aria-label="@L["Search forms"]" />
 
-                    <button type="submit" class="btn btn-search" aria-label="Search">
+                    <button type="submit" class="btn btn-search" aria-label="@L["Search"]">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
@@ -207,17 +207,19 @@
 
         </div>
 
+        <!-- Live search replaces the contents of this block -->
+        <div id="formListResults" class="um-list-results">
         <div class="table-responsive user-table-wrap">
             <table class="table user-table align-middle mb-0">
 
                 <thead>
                     <tr>
-                        <th class="text-center">Form ID</th>
-                        <th>Form Name</th>
-                        <th>Display Name</th>
-                        <th>Path</th>
-                        <th class="text-center">Created Date</th>
-                        <th class="text-center">Action</th>
+                        <th class="text-center">@L["Form ID"]</th>
+                        <th>@L["Form Name"]</th>
+                        <th>@L["Display Name"]</th>
+                        <th>@L["Path"]</th>
+                        <th class="text-center">@L["Created Date"]</th>
+                        <th class="text-center">@L["Action"]</th>
                     </tr>
                 </thead>
 
@@ -227,7 +229,7 @@
                     {
                         <tr>
                             <td colspan="6" class="text-center text-muted py-4">
-                                @(string.IsNullOrWhiteSpace(Model.Search) ? "No forms found." : $"No forms match \"{Model.Search}\".")
+                                @(string.IsNullOrWhiteSpace(Model.Search) ? L["No forms found."] : L["No forms match \"{0}\".", Model.Search])
                             </td>
                         </tr>
                     }
@@ -256,7 +258,7 @@
                                        asp-route-search="@Model.Search"
                                        asp-route-page="@Model.Page"
                                        class="action-btn action-edit"
-                                       title="Edit">
+                                       title="@L["Edit"]">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
 
@@ -266,11 +268,11 @@
                                           asp-route-page="@Model.Page"
                                           method="post"
                                           class="d-inline"
-                                          onsubmit="return confirm('Delete form @form.FormId (@form.FormName)?');">
+                                          data-confirm="@L["Delete form {0} ({1})?", form.FormId, form.FormName ?? ""]">
 
                                         <button type="submit"
                                                 class="action-btn action-delete"
-                                                title="Delete">
+                                                title="@L["Delete"]">
                                             <i class="bi bi-trash3-fill"></i>
                                         </button>
 
@@ -290,10 +292,10 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
 
             <div class="list-summary">
-                Showing @Model.FirstItem to @Model.LastItem of @Model.TotalCount entries
+                @L["Showing {0} to {1} of {2} entries", Model.FirstItem, Model.LastItem, Model.TotalCount]
             </div>
 
-            <nav aria-label="Form list pages">
+            <nav aria-label="@L["Form list pages"]">
                 <ul class="pagination user-pagination mb-0">
 
                     <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
@@ -301,7 +303,7 @@
                            asp-action="Index"
                            asp-route-page="@(Model.Page - 1)"
                            asp-route-search="@Model.Search"
-                           aria-label="Previous">
+                           aria-label="@L["Previous"]">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                     </li>
@@ -321,7 +323,7 @@
                            asp-action="Index"
                            asp-route-page="@(Model.Page + 1)"
                            asp-route-search="@Model.Search"
-                           aria-label="Next">
+                           aria-label="@L["Next"]">
                             <i class="bi bi-chevron-right"></i>
                         </a>
                     </li>
@@ -330,10 +332,91 @@
             </nav>
 
         </div>
+        </div>
+
+        <div id="formSearchError"
+             class="text-danger"
+             role="status"></div>
 
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // UI texts in the current language (Resources/SharedResource.*.resx)
+        const T = @Json.Serialize(new
+        {
+            searchFailed = L["Search failed. Please try again."].Value
+        });
+
+        // Delete buttons: ask before submitting (text comes from data-confirm)
+        document.addEventListener("submit", e => {
+            const m = e.target.dataset && e.target.dataset.confirm;
+            if (m && !confirm(m)) e.preventDefault();
+        });
+
+        (() => {
+            const form = document.getElementById("formSearchForm");
+            const input = document.getElementById("formSearch");
+            const results = document.getElementById("formListResults");
+            const errorBox = document.getElementById("formSearchError");
+            const entrySearch = document.getElementById("entrySearch");
+            const entryPage = document.getElementById("entryPage");
+
+            let timer;
+            let request;
+
+            async function searchForms() {
+                if (request) request.abort();
+
+                const current = new AbortController();
+                request = current;
+
+                const search = input.value.trim();
+                const url = new URL(form.action, window.location.origin);
+                url.searchParams.set("search", search);
+                url.searchParams.set("page", "1");
+
+                try {
+                    const response = await fetch(url, { signal: current.signal });
+
+                    if (!response.ok) throw new Error("Search failed");
+
+                    const html = await response.text();
+                    const doc = new DOMParser().parseFromString(html, "text/html");
+                    const newResults = doc.getElementById("formListResults");
+
+                    if (!newResults) throw new Error("Form list not found");
+
+                    if (!current.signal.aborted) {
+                        results.innerHTML = newResults.innerHTML;
+                        errorBox.textContent = "";
+
+                        // Saving returns to the list the user is looking at
+                        entrySearch.value = search;
+                        entryPage.value = "1";
+                    }
+                } catch (error) {
+                    if (error.name !== "AbortError" && !current.signal.aborted) {
+                        errorBox.textContent = T.searchFailed;
+                    }
+                }
+            }
+
+            // Search as the user types or clears the search box.
+            input.addEventListener("input", () => {
+                clearTimeout(timer);
+                if (request) request.abort();
+                timer = setTimeout(searchForms, 300);
+            });
+
+            // Search immediately if Enter or the search button is pressed.
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+                clearTimeout(timer);
+                searchForms();
+            });
+        })();
+    </script>
 }

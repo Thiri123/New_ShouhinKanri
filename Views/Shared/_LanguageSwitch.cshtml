@@ -1,0 +1,20 @@
+@*
+    日本語 | EN switch (top bar of _Layout, top-right of the login page).
+    A click writes the ".AspNetCore.Culture" cookie and reloads the page (site.js).
+*@
+@{
+    var isEnglish = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+}
+<div class="lang-switch" role="group" aria-label="@L["Language"]">
+    <button type="button"
+            class="lang-option @(isEnglish ? "" : "active")"
+            data-set-culture="ja"
+            lang="ja"
+            aria-pressed="@(isEnglish ? "false" : "true")">日本語</button>
+    <button type="button"
+            class="lang-option @(isEnglish ? "active" : "")"
+            data-set-culture="en"
+            lang="en"
+            aria-label="English"
+            aria-pressed="@(isEnglish ? "true" : "false")">EN</button>
+</div>

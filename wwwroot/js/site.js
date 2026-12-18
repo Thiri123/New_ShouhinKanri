@@ -4,6 +4,26 @@
 // Write your JavaScript code.
 document.addEventListener("DOMContentLoaded", function () {
 
+    // Language switch (日本語 | EN, Views/Shared/_LanguageSwitch.cshtml)
+    // ASP.NET Core reads the ".AspNetCore.Culture" cookie (Program.cs, UseRequestLocalization).
+    document.querySelectorAll("[data-set-culture]").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const culture = this.dataset.setCulture;
+
+            if (this.classList.contains("active")) return;
+
+            document.cookie = ".AspNetCore.Culture=" +
+                encodeURIComponent("c=" + culture + "|uic=" + culture) +
+                "; path=/; max-age=31536000; samesite=lax";
+
+            // Load the page again with GET (reload() would re-send a form, e.g. after a login error)
+            window.location.assign(window.location.href);
+        });
+
+    });
+
     // Password Show / Hide
     document.querySelectorAll(".password-toggle").forEach(button => {
 
