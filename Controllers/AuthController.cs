@@ -123,7 +123,10 @@ namespace New_ShouhinKanri.Controllers
                          ? DateTimeOffset.UtcNow.AddDays(30)
                          : null
                  });
+           
 
+            HttpContext.Session.SetInt32("Role", user.Role ?? 0);
+            
             return RedirectToAction("Index", "Dashboard");
         }
 
