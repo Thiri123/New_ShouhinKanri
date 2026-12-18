@@ -1,7 +1,7 @@
 ﻿@using New_ShouhinKanri.Models.ItemImport
 @model SkuPricingDetailsViewModel
 @{
-    ViewData["Title"] = "SKU詳細設定（金額）";
+    ViewData["Title"] = L["SKU Details (Price)"];
 
     var vm = Model ?? new SkuPricingDetailsViewModel();
     var unpricedCount = vm.Rows.Count(r => !r.NewSalesPrice.HasValue);
@@ -11,7 +11,7 @@
     string Rate(decimal? v) => v?.ToString("0.00") ?? "";
     string Pct(decimal? v) => v?.ToString("0.#") ?? "";
     string FlagName(int? flag) =>
-        ProductSkuDetailsViewModel.Flags.FirstOrDefault(f => f.Key == flag).Value is { } name ? $"{flag}:{name}" : "";
+        ProductSkuDetailsViewModel.Flags.FirstOrDefault(f => f.Key == flag).Value is { } name ? $"{flag}:{L[name].Value}" : "";
 }
 
 @section Styles {
@@ -31,7 +31,7 @@
         <div class="cic-section-title">
             <div class="cic-tab">
                 <i class="bi bi-info-circle"></i>
-                <span>基本情報</span>
+                <span>@L["Basic Information"]</span>
             </div>
         </div>
 
@@ -39,10 +39,10 @@
             <div class="cic-info-wrap">
                 <table class="cic-info-table">
                     <tr>
-                        <th scope="col"><label for="catalogNo">カタログ番号</label></th>
-                        <th scope="col"><label for="brandCode">ブランドコード <span class="cic-required">*</span></label></th>
-                        <th scope="col"><label for="brandName">ブランド名</label></th>
-                        <th scope="row"><label for="capitalName">キャピタル</label></th>
+                        <th scope="col"><label for="catalogNo">@L["Catalog No."]</label></th>
+                        <th scope="col"><label for="brandCode">@L["Brand Code"] <span class="cic-required">*</span></label></th>
+                        <th scope="col"><label for="brandName">@L["Brand Name"]</label></th>
+                        <th scope="row"><label for="capitalName">@L["Capital"]</label></th>
                         <td class="cic-info-wide">
                             <input type="text" class="cic-info-input" id="capitalName" name="capitalName" value="@vm.CapitalLongName" />
                         </td>
@@ -71,17 +71,17 @@
 
             <div class="cic-toolbar">
                 <div class="cic-summary">
-                    <span class="cic-chip"><i class="bi bi-collection"></i> SKU件数 <b>@vm.Rows.Count</b> 件</span>
-                    <span class="cic-chip cic-chip-warning"><i class="bi bi-tag"></i> 販売価格未設定 <b>@unpricedCount</b> 件</span>
-                    <span class="cic-chip cic-chip-warning"><i class="bi bi-box-seam"></i> 原価未設定 <b>@noCostCount</b> 件</span>
+                    <span class="cic-chip"><i class="bi bi-collection"></i> @L["SKU Count"] <b>@vm.Rows.Count</b> @L["items"]</span>
+                    <span class="cic-chip cic-chip-warning"><i class="bi bi-tag"></i> @L["Sales price not set"] <b>@unpricedCount</b> @L["items"]</span>
+                    <span class="cic-chip cic-chip-warning"><i class="bi bi-box-seam"></i> @L["Cost not set"] <b>@noCostCount</b> @L["items"]</span>
                 </div>
                 <div class="cic-actions">
                     @* TODO: connect to ItemImportController actions *@
                     <button type="button" class="cic-btn cic-btn-outline">
-                        <i class="bi bi-file-earmark-arrow-down"></i> 出力
+                        <i class="bi bi-file-earmark-arrow-down"></i> @L["Export"]
                     </button>
                     <button type="button" class="cic-btn cic-btn-primary">
-                        <i class="bi bi-file-earmark-arrow-up"></i> 取込
+                        <i class="bi bi-file-earmark-arrow-up"></i> @L["Import"]
                     </button>
                 </div>
             </div>
@@ -91,57 +91,57 @@
                     <thead>
                         <!-- Column groups -->
                         <tr class="psd-group-row">
-                            <th colspan="10" class="psd-group">SKU情報</th>
-                            <th colspan="2" class="psd-group spd-group-list">定価</th>
-                            <th colspan="6" class="psd-group spd-group-sales">販売価格</th>
-                            <th colspan="7" class="psd-group spd-group-cost">原価</th>
-                            <th colspan="4" class="psd-group">その他</th>
+                            <th colspan="10" class="psd-group">@L["SKU Information"]</th>
+                            <th colspan="2" class="psd-group spd-group-list">@L["List Price"]</th>
+                            <th colspan="6" class="psd-group spd-group-sales">@L["Sales Price"]</th>
+                            <th colspan="7" class="psd-group spd-group-cost">@L["Cost"]</th>
+                            <th colspan="4" class="psd-group">@L["Other"]</th>
                         </tr>
                         <tr class="psd-head-row">
                             <th class="cic-col-no">No</th>
-                            <th>フラグ</th>
-                            <th>基本管理<br />コード</th>
-                            <th>販売管理<br />コード</th>
-                            <th>カタログ<br />ページ</th>
-                            <th>メーカー品番</th>
-                            <th>社内品番</th>
-                            <th>商品名</th>
-                            <th>サイズ名<br /><small>≦32byte</small></th>
-                            <th>カラー名<br /><small>≦32byte</small></th>
+                            <th>@L["Flag"]</th>
+                            <th>@L["Base Admin"]<br />@L["Code"]</th>
+                            <th>@L["Sales Admin"]<br />@L["Code"]</th>
+                            <th>@L["Catalog"]<br />@L["Page"]</th>
+                            <th>@L["Maker Item No."]</th>
+                            <th>@L["Internal Item No."]</th>
+                            <th>@L["Product Name"]</th>
+                            <th>@L["Size Name"]<br /><small>≦32byte</small></th>
+                            <th>@L["Color Name"]<br /><small>≦32byte</small></th>
 
                             <!-- 定価 -->
-                            <th class="cic-col-edit spd-col-list">税込定価</th>
-                            <th class="cic-col-edit spd-col-list">税抜定価</th>
+                            <th class="cic-col-edit spd-col-list">@L["List Price (incl. tax)"]</th>
+                            <th class="cic-col-edit spd-col-list">@L["List Price (excl. tax)"]</th>
 
                             <!-- 販売価格 -->
-                            <th>元販売価格<br /><small>税込 ※3</small></th>
-                            <th class="cic-col-edit">販売価格<br /><small>税込 ※1</small></th>
-                            <th class="cic-col-edit">割引率<br /><small>% ※2</small></th>
-                            <th class="cic-col-edit">端数<br />処理</th>
-                            <th class="cic-col-edit spd-col-result">変更後<br />販売価格</th>
-                            <th>掛率</th>
+                            <th>@L["Original Sales Price"]<br /><small>@L["Incl. tax"] ※3</small></th>
+                            <th class="cic-col-edit">@L["Sales Price"]<br /><small>@L["Incl. tax"] ※1</small></th>
+                            <th class="cic-col-edit">@L["Discount Rate"]<br /><small>% ※2</small></th>
+                            <th class="cic-col-edit">@L["Rounding"]<br />@L["Method"]</th>
+                            <th class="cic-col-edit spd-col-result">@L["After Change"]<br />@L["Sales Price"]</th>
+                            <th>@L["Price Ratio"]</th>
 
                             <!-- 原価 -->
-                            <th>元原価<br /><small>税抜 ※3</small></th>
-                            <th class="cic-col-edit">原価<br /><small>税抜 ※1</small></th>
-                            <th class="cic-col-edit">原価率<br /><small>% ※2</small></th>
-                            <th class="cic-col-edit spd-col-result">変更後<br />原価</th>
-                            <th>原価率</th>
-                            <th>粗利額<br /><small>税抜</small></th>
-                            <th>粗利率</th>
+                            <th>@L["Original Cost"]<br /><small>@L["Excl. tax"] ※3</small></th>
+                            <th class="cic-col-edit">@L["Cost"]<br /><small>@L["Excl. tax"] ※1</small></th>
+                            <th class="cic-col-edit">@L["Cost Rate"]<br /><small>% ※2</small></th>
+                            <th class="cic-col-edit spd-col-result">@L["After Change"]<br />@L["Cost"]</th>
+                            <th>@L["Cost Rate"]</th>
+                            <th>@L["Gross Profit"]<br /><small>@L["Excl. tax"]</small></th>
+                            <th>@L["Gross Profit Rate"]</th>
 
                             <!-- その他 -->
-                            <th>競技名</th>
-                            <th>分類名</th>
-                            <th class="cic-col-edit">備考</th>
-                            <th class="cic-col-edit">担当者番号</th>
+                            <th>@L["Sport Name"]</th>
+                            <th>@L["Category Name"]</th>
+                            <th class="cic-col-edit">@L["Remarks"]</th>
+                            <th class="cic-col-edit">@L["Staff No."]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (vm.Rows.Count == 0)
                         {
                             <tr>
-                                <td colspan="29" class="text-center text-muted py-4">データがありません</td>
+                                <td colspan="29" class="text-center text-muted py-4">@L["No data"]</td>
                             </tr>
                         }
                         @foreach (var row in vm.Rows)
@@ -160,29 +160,29 @@
                                 <td class="psd-col-ref">@row.ColorName</td>
 
                                 <!-- 定価 -->
-                                <td class="spd-col-list"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.ListPriceWithTax)" inputmode="numeric" aria-label="税込定価" /></td>
-                                <td class="spd-col-list"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.ListPrice)" inputmode="numeric" aria-label="税抜定価" /></td>
+                                <td class="spd-col-list"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.ListPriceWithTax)" inputmode="numeric" aria-label="@L["List Price (incl. tax)"]" /></td>
+                                <td class="spd-col-list"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.ListPrice)" inputmode="numeric" aria-label="@L["List Price (excl. tax)"]" /></td>
 
                                 <!-- 販売価格 -->
                                 <td class="psd-col-ref spd-num">@Yen(row.OriginalSalesPrice)</td>
-                                <td><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.SalesPrice)" inputmode="numeric" aria-label="販売価格（税込）" /></td>
-                                <td><input type="text" class="cic-cell-input spd-cell-rate" value="@Pct(row.DiscountRate)" inputmode="decimal" aria-label="割引率（%）" /></td>
+                                <td><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.SalesPrice)" inputmode="numeric" aria-label="@L["Sales Price (incl. tax)"]" /></td>
+                                <td><input type="text" class="cic-cell-input spd-cell-rate" value="@Pct(row.DiscountRate)" inputmode="decimal" aria-label="@L["Discount Rate (%)"]" /></td>
                                 <td>
-                                    <select class="cic-cell-input spd-cell-round" aria-label="端数処理">
+                                    <select class="cic-cell-input spd-cell-round" aria-label="@L["Rounding Method"]">
                                         @foreach (var unit in SkuPricingDetailsViewModel.TruncateUnits)
                                         {
                                             <option value="@(unit.Key?.ToString() ?? "")" selected="@(row.SalesRounding == unit.Key)">@(unit.Key.HasValue ? unit.Key.ToString() : "")</option>
                                         }
                                     </select>
                                 </td>
-                                <td class="spd-col-result"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.NewSalesPrice)" inputmode="numeric" aria-label="変更後販売価格" /></td>
+                                <td class="spd-col-result"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.NewSalesPrice)" inputmode="numeric" aria-label="@L["Sales Price After Change"]" /></td>
                                 <td class="spd-calc">@Rate(row.SalesRate)</td>
 
                                 <!-- 原価 -->
                                 <td class="psd-col-ref spd-num">@Yen(row.OriginalCost)</td>
-                                <td><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.Cost)" inputmode="numeric" aria-label="原価（税抜）" /></td>
-                                <td><input type="text" class="cic-cell-input spd-cell-rate" value="@Pct(row.CostRateInput)" inputmode="decimal" aria-label="原価率（%）" /></td>
-                                <td class="spd-col-result"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.NewCost)" inputmode="numeric" aria-label="変更後原価" /></td>
+                                <td><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.Cost)" inputmode="numeric" aria-label="@L["Cost (excl. tax)"]" /></td>
+                                <td><input type="text" class="cic-cell-input spd-cell-rate" value="@Pct(row.CostRateInput)" inputmode="decimal" aria-label="@L["Cost Rate (%)"]" /></td>
+                                <td class="spd-col-result"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.NewCost)" inputmode="numeric" aria-label="@L["Cost After Change"]" /></td>
                                 <td class="spd-calc">@Rate(row.CostRate)</td>
                                 <td class="spd-calc @(row.GrossProfit < 0 ? "spd-minus" : "")">@Yen(row.GrossProfit)</td>
                                 <td class="spd-calc @(row.GrossProfitRate < 0 ? "spd-minus" : "")">@Rate(row.GrossProfitRate)</td>
@@ -190,8 +190,8 @@
                                 <!-- その他 -->
                                 <td class="psd-col-ref">@row.SportsName</td>
                                 <td class="psd-col-ref">@row.SegmentName</td>
-                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.Note" aria-label="備考" /></td>
-                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.StaffCd" aria-label="担当者番号" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.Note" aria-label="@L["Remarks"]" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.StaffCd" aria-label="@L["Staff No."]" /></td>
                             </tr>
                         }
                     </tbody>
@@ -201,10 +201,10 @@
             <!-- Legend -->
             <div class="psd-legend">
                 <div class="psd-legend-items">
-                    <span><span class="psd-legend-edit"></span> 赤字の項目は入力・修正できます</span>
-                    <span><span class="psd-legend-ref"></span> グレーの項目は表示のみ（入力不可）</span>
-                    <span><span class="spd-legend-calc"></span> 自動計算</span>
-                    <span><span class="spd-legend-unpriced"></span> 販売価格未設定</span>
+                    <span><span class="psd-legend-edit"></span> @L["Items in red can be entered or edited"]</span>
+                    <span><span class="psd-legend-ref"></span> @L["Gray items are display only (not editable)"]</span>
+                    <span><span class="spd-legend-calc"></span> @L["Auto calculated"]</span>
+                    <span><span class="spd-legend-unpriced"></span> @L["Sales price not set"]</span>
                 </div>
             </div>
         </div>

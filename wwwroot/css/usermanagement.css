@@ -1,6 +1,7 @@
 ﻿/* =================================
    USER MANAGEMENT  (Admin/Views/UserManagement/Index.cshtml)
    FORM LIST        (Admin/Views/FormList/Index.cshtml)  + "fl-" classes
+   MASTER DATA      (Views/Master/_MasterPage.cshtml)    + "ms-" classes
    Loaded only by these admin pages, after Itemmanage.css,
    so it can use the variables (--brand-main etc.) defined there.
 ================================= */
@@ -103,8 +104,17 @@
         white-space: nowrap;
     }
 
+    .user-table th,
+    .user-table td {
+        padding: 6px 12px;
+    }
+
     .user-table td {
         border-bottom: 1px solid #edf1f6;
+    }
+
+    .user-table tbody tr:last-child td {
+        border-bottom: 0;
     }
 
     .user-table tbody tr:hover td {
@@ -152,6 +162,13 @@
 
 .action-btn:hover {
     background-color: #e6edf6;
+}
+
+/* Live search error: takes no space until there is a message */
+#userSearchError:not(:empty),
+#formSearchError:not(:empty),
+#masterSearchError:not(:empty) {
+    margin-top: 8px;
 }
 
 /* Paging */
@@ -206,7 +223,20 @@
                 flex-shrink: 0;
             }
 
-            .um-page > .user-form-card > .user-table-wrap {
+            /* The list can sit straight in the card (Form List) or inside
+               a results wrapper that live search replaces (User Management) */
+            .um-page > .user-form-card > .um-list-results {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+            }
+
+                .um-page > .user-form-card > .um-list-results > * {
+                    flex-shrink: 0;
+                }
+
+            .um-page .user-form-card .user-table-wrap {
                 flex: 1 1 auto;
                 min-height: 140px;
                 overflow: auto;
@@ -245,6 +275,387 @@
     font-family: Consolas, "Courier New", monospace;
 }
 
+/* =================================
+   FORM ACCESS POPUP  ("fa-" classes, User Management)
+================================= */
+
+.fa-dialog {
+    max-width: 760px;
+}
+
+.fa-modal {
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 48px #1f242738;
+}
+
+    /* Header: icon | title + user | close */
+    .fa-modal .modal-header {
+        align-items: center;
+        gap: 14px;
+        padding: 18px 24px;
+        border-bottom: 1px solid #e5eaf1;
+    }
+
+        .fa-modal .modal-header .btn-close {
+            margin: 0 0 0 auto;
+        }
+
+.fa-title-icon {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background-color: #2d8357;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.fa-title-text {
+    min-width: 0;
+}
+
+.fa-modal .modal-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2427;
+}
+
+.fa-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #4f5a61;
+}
+
+.fa-user-id {
+    padding: 1px 9px;
+    border-radius: 10px;
+    background-color: #e3f3ea;
+    color: #1f6a44;
+    font-weight: 700;
+}
+
+.fa-user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fa-user-role {
+    padding: 0 8px;
+    border: 1px solid #cfd6de;
+    border-radius: 4px;
+    font-size: 11px;
+    color: #4f5a61;
+}
+
+/* Body */
+.fa-modal .modal-body {
+    padding: 16px 24px 20px;
+}
+
+/* Toolbar: search | All / Allowed / Not allowed | ... | Select all */
+.fa-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.fa-filter {
+    flex: 0 1 240px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid #cfd6de;
+    border-radius: 18px;
+    color: #6b767d;
+    font-size: 13px;
+}
+
+    .fa-filter:focus-within {
+        border-color: #3a9e6b;
+        box-shadow: 0 0 0 3px #3a9e6b26;
+    }
+
+    .fa-filter input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font: inherit;
+        color: #1f2427;
+    }
+
+.fa-segment {
+    display: inline-flex;
+    border: 1px solid #cfd6de;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+    .fa-segment button {
+        height: 34px;
+        padding: 0 14px;
+        border: 0;
+        background-color: #ffffff;
+        color: #1f2427;
+        font-size: 12px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+        .fa-segment button + button {
+            border-left: 1px solid #cfd6de;
+        }
+
+        .fa-segment button:hover {
+            background-color: #f3f5f8;
+        }
+
+        .fa-segment button.active {
+            background-color: #cdd2d8;
+            color: #2f3439;
+            font-weight: 600;
+        }
+
+.fa-loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #2d8357;
+}
+
+.fa-select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 0 auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f2427;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* The global .form-check-input size is for switches */
+.form-check-input.fa-check {
+    flex: 0 0 auto;
+    float: none;
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #8a959c;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+    .form-check-input.fa-check:checked,
+    .form-check-input.fa-check:indeterminate {
+        background-color: #2d8357;
+        border-color: #2d8357;
+    }
+
+    .form-check-input.fa-check:focus {
+        box-shadow: 0 0 0 3px #3a9e6b26;
+    }
+
+    .form-check-input.fa-check:disabled {
+        opacity: 0.4;
+    }
+
+/* Forms: two columns of tiles */
+.fa-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+}
+
+.fa-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid #e1e7ee;
+    border-radius: 10px;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+    .fa-item:hover {
+        border-color: #9fd3b7;
+    }
+
+    .fa-item.fa-granted {
+        border-color: #7cc49e;
+        background-color: #eef8f2;
+    }
+
+.fa-item-icon {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: #eef2f6;
+    color: #6b767d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.fa-item-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.fa-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2427;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fa-item.fa-granted .fa-name {
+    font-weight: 700;
+}
+
+.fa-sub {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    color: #6b767d;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+    .fa-sub:empty {
+        display: none;
+    }
+
+.fa-info {
+    grid-column: 1 / -1;
+    padding: 28px 0;
+    text-align: center;
+    font-size: 13px;
+    color: #6c757d;
+}
+
+/* Footer: unsaved changes / message | Cancel + Save */
+.fa-modal .modal-footer {
+    gap: 10px;
+    padding: 14px 24px;
+    background-color: #f6f8fa;
+    border-top: 1px solid #e5eaf1;
+}
+
+    .fa-modal .modal-footer > * {
+        margin: 0;
+    }
+
+.fa-footer-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.fa-dirty {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #8a4b00;
+}
+
+.fa-dirty-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #d97706;
+}
+
+.fa-message {
+    color: #4f5a61;
+}
+
+    .fa-message.is-error {
+        color: #e53935;
+    }
+
+.btn.fa-btn {
+    min-width: 96px;
+    height: 40px;
+    padding: 0 22px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.btn.fa-btn-cancel {
+    border: 1px solid #8a959c;
+    background-color: #ffffff;
+    color: #1f2427;
+}
+
+    .btn.fa-btn-cancel:hover {
+        background-color: #f3f5f8;
+        color: #1f2427;
+    }
+
+.btn.fa-btn-save {
+    border: 0;
+    background-color: #2d8357;
+    color: #ffffff;
+}
+
+    .btn.fa-btn-save:hover {
+        background-color: #246d48;
+        color: #ffffff;
+    }
+
+    .btn.fa-btn-save:disabled {
+        background-color: #2d8357;
+        color: #ffffff;
+        opacity: 0.55;
+    }
+
+/* Narrow screens: one column, toolbar stacked */
+@media (max-width: 575.98px) {
+    .fa-rows {
+        grid-template-columns: 1fr;
+    }
+
+    .fa-filter {
+        flex-basis: 100%;
+    }
+
+    .fa-select-all {
+        margin-left: 0;
+    }
+}
+
 /* "Editing Form ID n" note next to the buttons */
 .fl-entry-note {
     display: inline-flex;
@@ -252,4 +663,32 @@
     gap: 6px;
     font-size: 12px;
     color: #2d8357;
+}
+
+/* =================================
+   MASTER DATA  ("ms-" classes, Views/Master/_MasterPage.cshtml)
+================================= */
+
+/* Codes: monospace so similar codes are easy to tell apart */
+.ms-code {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    background-color: #f2f4f6;
+    color: #1f2427;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+}
+
+.form-control.ms-code-input {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+    .form-control.ms-code-input[readonly] {
+        background-color: #f2f4f6;
+        color: #4f5a61;
+    }
+
+.user-table .ms-col-action {
+    width: 110px;
 }

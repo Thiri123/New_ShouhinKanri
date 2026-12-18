@@ -1,7 +1,7 @@
 ﻿@using New_ShouhinKanri.Models.ItemImport
 @model ConfirmationViewModel
 @{
-    ViewData["Title"] = "確認 & 登録";
+    ViewData["Title"] = L["Confirm & Register"];
 
     var vm = Model ?? new ConfirmationViewModel();
     var skuCount = vm.Items.Sum(i => i.SkuCount);
@@ -25,16 +25,16 @@
         <div class="cic-section-title">
             <div class="cic-tab">
                 <i class="bi bi-info-circle"></i>
-                <span>基本情報</span>
+                <span>@L["Basic Information"]</span>
             </div>
         </div>
 
         <div class="cic-info-wrap">
             <table class="cic-info-table">
                 <tr>
-                    <th scope="col">カタログ番号</th>
-                    <th scope="col">ブランドコード</th>
-                    <th scope="col">ブランド名</th>
+                    <th scope="col">@L["Catalog No."]</th>
+                    <th scope="col">@L["Brand Code"]</th>
+                    <th scope="col">@L["Brand Name"]</th>
                 </tr>
                 <tr>
                     <td class="cic-info-ref"><span class="cnf-val">@vm.CatalogNo</span></td>
@@ -49,21 +49,21 @@
 
             <div class="cic-toolbar">
                 <div class="cic-summary">
-                    <span class="cic-chip"><i class="bi bi-tags"></i> 品番数 <b>@vm.Items.Count</b> 件</span>
-                    <span class="cic-chip"><i class="bi bi-collection"></i> SKU件数 <b>@skuCount</b> 件</span>
-                    <span class="cic-chip cic-chip-warning"><i class="bi bi-upc"></i> 仮JAN <b>@tempJanCount</b> 件</span>
-                    <span class="cnf-hint"><i class="bi bi-arrows-move"></i> サイズ（行）・カラー（列）はドラッグで並び替えできます</span>
+                    <span class="cic-chip"><i class="bi bi-tags"></i> @L["Item Count"] <b>@vm.Items.Count</b> @L["items"]</span>
+                    <span class="cic-chip"><i class="bi bi-collection"></i> @L["SKU Count"] <b>@skuCount</b> @L["items"]</span>
+                    <span class="cic-chip cic-chip-warning"><i class="bi bi-upc"></i> @L["Temporary JAN"] <b>@tempJanCount</b> @L["items"]</span>
+                    <span class="cnf-hint"><i class="bi bi-arrows-move"></i> @L["Drag sizes (rows) and colors (columns) to reorder them"]</span>
                 </div>
                 <div class="cic-actions">
                     <button type="button" class="cic-btn cic-btn-primary" id="registerBtn">
-                        <i class="bi bi-check2-circle"></i> 登録
+                        <i class="bi bi-check2-circle"></i> @L["Register"]
                     </button>
                 </div>
             </div>
 
             @if (vm.Items.Count == 0)
             {
-                <p class="text-center text-muted py-4">データがありません</p>
+                <p class="text-center text-muted py-4">@L["No data"]</p>
             }
 
             <div class="cnf-items">
@@ -73,10 +73,10 @@
                     <section class="cnf-item" aria-label="@item.ItemCd">
 
                         <div class="cnf-item-head">
-                            <span class="cnf-page"><i class="bi bi-book"></i> カタログページ <b>@item.CatalogPage</b></span>
-                            <span class="cnf-changed-badge"><i class="bi bi-pencil"></i> 並び順変更あり</span>
+                            <span class="cnf-page"><i class="bi bi-book"></i> @L["Catalog Page"] <b>@item.CatalogPage</b></span>
+                            <span class="cnf-changed-badge"><i class="bi bi-pencil"></i> @L["Order changed"]</span>
                             <button type="button" class="cnf-reset" disabled>
-                                <i class="bi bi-arrow-counterclockwise"></i> 元の並び順に戻す
+                                <i class="bi bi-arrow-counterclockwise"></i> @L["Restore original order"]
                             </button>
                         </div>
 
@@ -84,24 +84,24 @@
                         <div class="cic-info-wrap">
                             <table class="cic-info-table cnf-item-info">
                                 <tr>
-                                    <th scope="col">品番</th>
-                                    <th scope="col">商品名</th>
-                                    <th scope="col">ブランド</th>
-                                    <th scope="col">年度</th>
-                                    <th scope="col">シーズン</th>
-                                    <th scope="col">競技</th>
-                                    <th scope="col">分類</th>
-                                    <th scope="col">税込定価</th>
+                                    <th scope="col">@L["Item No."]</th>
+                                    <th scope="col">@L["Product Name"]</th>
+                                    <th scope="col">@L["Brand"]</th>
+                                    <th scope="col">@L["Year"]</th>
+                                    <th scope="col">@L["Season"]</th>
+                                    <th scope="col">@L["Sport"]</th>
+                                    <th scope="col">@L["Category"]</th>
+                                    <th scope="col">@L["List Price (incl. tax)"]</th>
                                 </tr>
                                 <tr>
-                                    <td><input type="text" class="cic-info-input cnf-val-strong" name="Items[@i].ItemCd" value="@item.ItemCd" aria-label="品番" /></td>
-                                    <td class="cnf-info-name"><input type="text" class="cic-info-input" name="Items[@i].ItemName" value="@item.ItemName" aria-label="商品名" /></td>
-                                    <td><input type="text" class="cic-info-input" name="Items[@i].BrandName" value="@item.BrandName" aria-label="ブランド" /></td>
-                                    <td><input type="text" class="cic-info-input" name="Items[@i].YearName" value="@item.YearName" aria-label="年度" /></td>
-                                    <td><input type="text" class="cic-info-input" name="Items[@i].SeasonName" value="@item.SeasonName" aria-label="シーズン" /></td>
-                                    <td><input type="text" class="cic-info-input" name="Items[@i].SportsName" value="@item.SportsName" aria-label="競技" /></td>
-                                    <td><input type="text" class="cic-info-input" name="Items[@i].SegmentName" value="@item.SegmentName" aria-label="分類" /></td>
-                                    <td><input type="text" class="cic-info-input cnf-val-price" name="Items[@i].PriceWithTax" value="@item.PriceWithTax?.ToString("#,0")" inputmode="numeric" aria-label="税込定価" /></td>
+                                    <td><input type="text" class="cic-info-input cnf-val-strong" name="Items[@i].ItemCd" value="@item.ItemCd" aria-label="@L["Item No."]" /></td>
+                                    <td class="cnf-info-name"><input type="text" class="cic-info-input" name="Items[@i].ItemName" value="@item.ItemName" aria-label="@L["Product Name"]" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].BrandName" value="@item.BrandName" aria-label="@L["Brand"]" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].YearName" value="@item.YearName" aria-label="@L["Year"]" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].SeasonName" value="@item.SeasonName" aria-label="@L["Season"]" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].SportsName" value="@item.SportsName" aria-label="@L["Sport"]" /></td>
+                                    <td><input type="text" class="cic-info-input" name="Items[@i].SegmentName" value="@item.SegmentName" aria-label="@L["Category"]" /></td>
+                                    <td><input type="text" class="cic-info-input cnf-val-price" name="Items[@i].PriceWithTax" value="@item.PriceWithTax?.ToString("#,0")" inputmode="numeric" aria-label="@L["List Price (incl. tax)"]" /></td>
                                 </tr>
                             </table>
                         </div>
@@ -112,11 +112,11 @@
                             <table class="cnf-matrix">
                                 <thead>
                                     <tr>
-                                        <th class="cnf-corner" scope="col">サイズ ＼ カラー</th>
+                                        <th class="cnf-corner" scope="col">@L["Size \\ Color"]</th>
                                         @foreach (var color in item.Colors)
                                         {
                                             <th class="cnf-color" scope="col" draggable="true" tabindex="0" data-key="@color"
-                                                title="ドラッグで並び替え（Alt + ←→ でも移動できます）">
+                                                title="@L["Drag to reorder (you can also use Alt + ←→)"]">
                                                 <i class="bi bi-grip-horizontal cnf-grip"></i>
                                                 <span>@color</span>
                                                 <input type="hidden" name="Items[@i].Colors" value="@color" />
@@ -129,7 +129,7 @@
                                     {
                                         <tr data-key="@size">
                                             <th class="cnf-size" scope="row" draggable="true" tabindex="0"
-                                                title="ドラッグで並び替え（Alt + ↑↓ でも移動できます）">
+                                                title="@L["Drag to reorder (you can also use Alt + ↑↓)"]">
                                                 <i class="bi bi-grip-vertical cnf-grip"></i>
                                                 <span>@size</span>
                                                 <input type="hidden" name="Items[@i].Sizes" value="@size" />
@@ -149,7 +149,7 @@
                                                         <input type="text" class="cic-cell-input cnf-jan-input @(temp ? "cnf-jan-temp" : "")"
                                                                value="@jan" maxlength="13" inputmode="numeric"
                                                                data-size="@size" data-color="@color"
-                                                               aria-label="JANCD @size @color" title="@(temp ? "仮JAN" : "")" />
+                                                               aria-label="JANCD @size @color" title="@(temp ? L["Temporary JAN"].Value : "")" />
                                                     </td>
                                                 }
                                             }
@@ -165,8 +165,8 @@
             <!-- Legend -->
             <div class="psd-legend">
                 <div class="psd-legend-items">
-                    <span><span class="psd-legend-temp">25…</span> 仮JAN</span>
-                    <span><i class="bi bi-grip-vertical"></i> サイズ・カラーをドラッグして、移動したい位置で離してください</span>
+                    <span><span class="psd-legend-temp">25…</span> @L["Temporary JAN"]</span>
+                    <span><i class="bi bi-grip-vertical"></i> @L["Drag a size or color and drop it where you want it"]</span>
                 </div>
             </div>
         </div>
@@ -180,6 +180,8 @@
         // Step 4: reorder sizes (rows) and colors (columns) of each matrix by drag and drop.
         // Keyboard: focus a size/color heading and press Alt + arrow key.
         (function () {
+            const tempJanText = @Json.Serialize(L["Temporary JAN"].Value);
+
             document.querySelectorAll('.cnf-item').forEach(initItem);
 
             function initItem(section) {
@@ -322,7 +324,7 @@
                     if (!input) return;
                     const temp = input.value.trim().startsWith('2');
                     input.classList.toggle('cnf-jan-temp', temp);
-                    input.title = temp ? '仮JAN' : '';
+                    input.title = temp ? tempJanText : '';
                 });
 
                 // ---------- Keyboard (Alt + arrow) ----------

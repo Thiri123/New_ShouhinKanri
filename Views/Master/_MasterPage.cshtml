@@ -1,0 +1,352 @@
+@using New_ShouhinKanri.Models.Master
+@model MasterPageViewModel
+@*
+    Shared body of every Master Data page (Brand, Season, SupplierC, SupplierT, Year, Maker).
+    Labels, lengths and columns come from Model.Definition (Models/Master/MasterDefinition.cs).
+    Live search, delete confirm: wwwroot/js/master.js
+*@
+@{
+    var def = Model.Definition;
+    var entry = Model.Entry;
+    var columnCount = 3 + (def.HasExtra ? 1 : 0) + (def.HasTimestamps ? 1 : 0);
+}
+
+<div class="page-background um-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-icon"><i class="bi @def.Icon"></i></div>
+        <div>
+            <h2>@L[def.Title]</h2>
+            <div class="breadcrumb-area">
+                <i class="bi bi-house-door-fill"></i>
+                <a asp-controller="Dashboard" asp-action="Index">@L["Home"]</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>@L["Master Data"]</span>
+                <i class="bi bi-chevron-right"></i>
+                <span>@L[def.Title]</span>
+            </div>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <span>@error.ErrorMessage</span>
+            }
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
+        </div>
+    }
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
+        </div>
+    }
+
+    <div class="user-form-card">
+
+        <!-- ENTRY / EDIT -->
+        <div class="section-title">
+            <div class="form-tab">
+                <i class="bi @(entry.IsEdit ? "bi-pencil-square" : "bi-plus-square")"></i>
+                <span>@(entry.IsEdit ? L["{0} Edit", L[def.ItemName]] : L["{0} Entry", L[def.ItemName]])</span>
+            </div>
+        </div>
+
+        <form asp-action="Save" asp-route-key="@def.Key" method="post" autocomplete="off">
+
+            <input type="hidden" name="Entry.IsEdit" value="@(entry.IsEdit ? "true" : "false")" />
+            <!-- Keep the list position after saving -->
+            <input type="hidden" name="search" value="@Model.Search" id="entrySearch" />
+            <input type="hidden" name="page" value="@Model.Page" id="entryPage" />
+
+            <div class="row g-3 align-items-start">
+
+                <!-- Code -->
+                <div class="col-12 col-md-3 col-xl-2">
+                    <label for="entryCode" class="form-label">
+                        @L[def.CodeLabel] <span class="required">*</span>
+                    </label>
+                    <div class="custom-input">
+                        <input id="entryCode"
+                               name="Entry.Code"
+                               value="@entry.Code"
+                               class="form-control ms-code-input"
+                               maxlength="@def.CodeMaxLength"
+                               placeholder="@(def.CodePlaceholder == null ? null : L[def.CodePlaceholder])"
+                               data-val="true"
+                               data-val-required="@L["{0} is required.", L[def.CodeLabel]]"
+                               readonly="@entry.IsEdit" />
+                    </div>
+                    <span class="field-error" data-valmsg-for="Entry.Code" data-valmsg-replace="true"></span>
+                </div>
+
+                <!-- Name -->
+                <div class="col-12 col-md">
+                    <label for="entryName" class="form-label">
+                        @L[def.NameLabel] <span class="required">*</span>
+                    </label>
+                    <div class="input-group custom-input">
+                        <span class="input-group-text">
+                            <i class="bi @def.Icon"></i>
+                        </span>
+                        <input id="entryName"
+                               name="Entry.Name"
+                               value="@entry.Name"
+                               class="form-control"
+                               maxlength="@def.NameMaxLength"
+                               placeholder="@(def.NamePlaceholder != null ? L[def.NamePlaceholder] : L["Up to {0} characters", def.NameMaxLength])"
+                               data-val="true"
+                               data-val-required="@L["{0} is required.", L[def.NameLabel]]" />
+                    </div>
+                    <span class="field-error" data-valmsg-for="Entry.Name" data-valmsg-replace="true"></span>
+                </div>
+
+                @if (def.HasExtra)
+                {
+                    <!-- Extra column (Brand: Prefix) -->
+                    <div class="col-12 col-md-2">
+                        <label for="entryExtra" class="form-label">@L[def.ExtraLabel!]</label>
+                        <div class="custom-input">
+                            <input id="entryExtra"
+                                   name="Entry.Extra"
+                                   value="@entry.Extra"
+                                   class="form-control ms-code-input"
+                                   maxlength="@def.ExtraMaxLength"
+                                   placeholder="@(def.ExtraPlaceholder == null ? null : L[def.ExtraPlaceholder])" />
+                        </div>
+                    </div>
+                }
+
+                <!-- Buttons -->
+                <div class="col-12 col-md-auto">
+                    <!-- Empty label: keeps the buttons in line with the inputs -->
+                    <span class="form-label d-none d-md-block" aria-hidden="true">&nbsp;</span>
+                    <div class="form-footer mt-0">
+                        <button type="submit" class="btn btn-save">
+                            <i class="bi bi-floppy-fill me-1"></i>
+                            @(entry.IsEdit ? L["Update"] : L["Save"])
+                        </button>
+
+                        <!-- Clears the entry form and the search box -->
+                        <a asp-action="@def.Key" class="btn btn-clear">
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            @L["Clear"]
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            @if (entry.IsEdit)
+            {
+                <div class="fl-entry-note mt-2">
+                    <i class="bi bi-info-circle"></i>
+                    <span>@L["Editing {0} {1}. {0} cannot be changed.", L[def.CodeLabel], entry.Code ?? ""]</span>
+                </div>
+            }
+
+        </form>
+
+        <hr class="section-divider" />
+
+        <!-- LIST + SEARCH -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+
+            <div class="form-tab mb-0">
+                <i class="bi bi-list-ul"></i>
+                <span>@L["{0} List", L[def.ItemName]]</span>
+            </div>
+
+            <form asp-action="@def.Key" method="get" class="list-search" role="search" id="masterSearchForm">
+                <div class="input-group custom-input">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <input type="search"
+                           id="masterSearch"
+                           name="search"
+                           value="@Model.Search"
+                           class="form-control"
+                           placeholder="@L["Search {0}...", L[def.ItemName]]"
+                           aria-label="@L["Search {0}", L[def.ItemName]]" />
+
+                    <button type="submit" class="btn btn-search" aria-label="@L["Search"]">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+        <!-- Live search replaces the contents of this block -->
+        <div id="masterListResults" class="um-list-results">
+
+            <div class="table-responsive user-table-wrap">
+                <table class="table user-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>@L[def.CodeLabel]</th>
+                            <th>@L[def.NameLabel]</th>
+                            @if (def.HasExtra)
+                            {
+                                <th class="text-center">@L[def.ExtraLabel!]</th>
+                            }
+                            @if (def.HasTimestamps)
+                            {
+                                <th class="text-center">@L["Last Updated"]</th>
+                            }
+                            <th class="text-center ms-col-action">@L["Action"]</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Rows.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="@columnCount" class="text-center text-muted py-4">
+                                    @(string.IsNullOrWhiteSpace(Model.Search)
+                                        ? L["No {0} data yet.", L[def.ItemName]]
+                                        : L["No {0} matches \"{1}\".", L[def.ItemName], Model.Search])
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr class="@(entry.IsEdit && entry.Code == row.Code ? "editing" : "")">
+
+                                <td class="fw-bold"><span class="ms-code">@row.Code</span></td>
+
+                                <td>@row.Name</td>
+
+                                @if (def.HasExtra)
+                                {
+                                    <td class="text-center">@row.Extra</td>
+                                }
+
+                                @if (def.HasTimestamps)
+                                {
+                                    <td class="text-center">@row.LastChanged?.ToString("yyyy-MM-dd HH:mm")</td>
+                                }
+
+                                <td class="text-center">
+                                    <div class="table-actions">
+
+                                        <a asp-action="@def.Key"
+                                           asp-route-editId="@row.Code"
+                                           asp-route-search="@Model.Search"
+                                           asp-route-page="@Model.Page"
+                                           class="action-btn action-edit"
+                                           title="@L["Edit"]"
+                                           aria-label="@L["Edit {0}", row.Code ?? ""]">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <form asp-action="Delete"
+                                              asp-route-key="@def.Key"
+                                              method="post"
+                                              class="d-inline"
+                                              data-confirm="@L["Delete {0} {1} ({2})?", L[def.ItemName], row.Code ?? "", row.Name ?? ""]">
+
+                                            <input type="hidden" name="code" value="@row.Code" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <input type="hidden" name="page" value="@Model.Page" />
+
+                                            <button type="submit"
+                                                    class="action-btn action-delete"
+                                                    title="@L["Delete"]"
+                                                    aria-label="@L["Delete {0}", row.Code ?? ""]">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+
+                <div class="list-summary">
+                    @L["Showing {0} to {1} of {2} entries", Model.FirstItem, Model.LastItem, Model.TotalCount]
+                </div>
+
+                <nav aria-label="@L["{0} pages", L[def.Title]]">
+                    <ul class="pagination user-pagination mb-0">
+
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="@def.Key"
+                               asp-route-page="@(Model.Page - 1)"
+                               asp-route-search="@Model.Search"
+                               aria-label="@L["Previous"]">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+
+                        @foreach (var p in Model.PageLinks())
+                        {
+                            if (p == 0)
+                            {
+                                <li class="page-item disabled"><span class="page-link">…</span></li>
+                            }
+                            else
+                            {
+                                <li class="page-item @(p == Model.Page ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="@def.Key"
+                                       asp-route-page="@p"
+                                       asp-route-search="@Model.Search">@p</a>
+                                </li>
+                            }
+                        }
+
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="@def.Key"
+                               asp-route-page="@(Model.Page + 1)"
+                               asp-route-search="@Model.Search"
+                               aria-label="@L["Next"]">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+
+            </div>
+        </div>
+
+        <div id="masterSearchError"
+             class="text-danger"
+             role="status"
+             data-text-failed="@L["Search failed. Please try again."]"></div>
+
+    </div>
+</div>

@@ -7,7 +7,7 @@ public partial class MYear
 {
     public string Id { get; set; } = null!;
 
-    public string? Year { get; set; }
+    public string Year { get; set; } = null!;
 
     public DateTime? CreatedDateTime { get; set; }
 

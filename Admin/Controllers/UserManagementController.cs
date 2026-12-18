@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.Models.Admin;
 using New_ShouhinKanri.Services.Admin;
 
@@ -12,11 +13,14 @@ namespace New_ShouhinKanri.Admin.Controllers
         private const int PageSize = 8;
 
         private readonly IUserManagementService _service;
+        private readonly IStringLocalizer<SharedResource> _L;
 
         public UserManagementController(
-            IUserManagementService service)
+            IUserManagementService service,
+            IStringLocalizer<SharedResource> localizer)
         {
             _service = service;
+            _L = localizer;
         }
 
         // ==================================
@@ -74,7 +78,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 ModelState.AddModelError(
                     "Entry.UserId",
-                    "User ID must contain exactly 4 letters or numbers.");
+                    _L["User ID must contain exactly 4 letters or numbers."].Value);
             }
 
             // Password required only when inserting
@@ -83,7 +87,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 ModelState.AddModelError(
                     "Entry.Password",
-                    "Password is required.");
+                    _L["Password is required."].Value);
             }
 
             if (!ModelState.IsValid)
@@ -102,12 +106,12 @@ namespace New_ShouhinKanri.Admin.Controllers
                     if (result)
                     {
                         TempData["Message"] =
-                            "User updated successfully!";
+                            _L["User updated successfully!"].Value;
                     }
                     else
                     {
                         TempData["ErrorMessage"] =
-                            "User update failed. User ID was not found.";
+                            _L["User update failed. User ID was not found."].Value;
                     }
                 }
                 else
@@ -123,7 +127,7 @@ namespace New_ShouhinKanri.Admin.Controllers
                     if (isDuplicate)
                     {
                         TempData["ErrorMessage"] =
-                            "This UserID already exists. Please enter a different UserID.";
+                            _L["This User ID already exists. Please enter a different User ID."].Value;
 
                         return RedirectToAction(nameof(Index));
                     }
@@ -132,12 +136,12 @@ namespace New_ShouhinKanri.Admin.Controllers
                     if (result)
                     {
                         TempData["Message"] =
-                           "User inserted successfully!";
+                           _L["User inserted successfully!"].Value;
                     }
                     else
                     {
                         TempData["ErrorMessage"] =
-                           "User insertion failed.";
+                           _L["User insertion failed."].Value;
                     }
                     //if (result == 0)
                     //{
@@ -158,7 +162,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             catch (Exception)
             {
                 TempData["ErrorMessage"] =
-                    "An error occurred while saving user information.";
+                    _L["An error occurred while saving user information."].Value;
             }
 
             return RedirectToAction(nameof(Index));
@@ -173,7 +177,7 @@ namespace New_ShouhinKanri.Admin.Controllers
         {
             await _service.DeleteUser(id);
 
-            TempData["Message"] = $"User {id} deleted successfully.";
+            TempData["Message"] = _L["User {0} deleted successfully.", id].Value;
 
             return RedirectToAction(nameof(Index));
         }
