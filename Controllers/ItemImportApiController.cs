@@ -25,15 +25,16 @@ namespace New_ShouhinKanri.Controllers
             return Ok(brand);
         }
 
-        //[HttpGet("GetItemListByMakerItem")]
-        //public async Task<IActionResult> GetItemListByMakerItem(string makerItems)
-        //{
-        //    //foreach(string each in makerItems.Split(','))
-        //    //{
+        [HttpGet("GetItemListByMakerItem")]
+        public async Task<IActionResult> GetItemListByMakerItem(string brandPrefix,string makerItems)
+        {
+            return Ok();
+            //foreach(string each in makerItems.Split(','))
+            //{
 
-        //    //}
-        //    //MCommonBrand brand = await _service.GetBrandNameByBrandCD(makerItems);
-        //    //return Ok(brand);
-        //}
+            //}
+            //MCommonBrand brand = await _service.GetBrandNameByBrandCD(makerItems);
+            //return Ok(brand);
+        }
     }
 }
