@@ -87,13 +87,14 @@
             <div class="row g-3">
 
                 <!-- UserID -->
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-2">
                     <label asp-for="Entry.UserId" class="form-label">
                         @L["User ID"] <span class="required">*</span>
                     </label>
 
                     <div class="custom-input">
                         <input asp-for="Entry.UserId"
+                               id="UserID"
                                type="text"
                                class="form-control"
                                maxlength="4"
@@ -106,7 +107,7 @@
                 </div>
 
                 <!-- User Name -->
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-5">
                     <label asp-for="Entry.UserName" class="form-label">
                         @L["User Name"] <span class="required">*</span>
                     </label>
@@ -127,7 +128,7 @@
                 </div>
 
                 <!-- Password -->
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-5">
                     <label asp-for="Entry.Password" class="form-label">
                         @L["Password"]
                         @if (!Model.Entry.IsEdit)
@@ -244,7 +245,9 @@
         </div>
 
         <div id="userListResults" class="um-list-results">
-        <div class="table-responsive user-table-wrap">
+            <div class="user-table-wrap">
+
+        @* <div class="table-responsive user-table-wrap"> *@
             <table class="table user-table align-middle mb-0">
 
                 <thead>
@@ -326,7 +329,12 @@
 
                         </tr>
                     }
-
+                        @for (int i = Model.Users.Count; i < 8; i++)
+                        {
+                            <tr class="empty-row">
+                                <td colspan="5">&nbsp;</td>
+                            </tr>
+                        }
                 </tbody>
             </table>
         </div>
