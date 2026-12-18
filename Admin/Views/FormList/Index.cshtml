@@ -203,11 +203,21 @@
         <!-- Live search replaces the contents of this block -->
         <div id="formListResults" class="um-list-results">
         <div class="table-responsive user-table-wrap">
-            <table class="table user-table align-middle mb-0">
+            <table class="table user-table fl-table align-middle mb-0">
+
+                @* Column widths (fl-table in usermanagement.css): narrow ID on the left, Path narrower, Action on the right *@
+                <colgroup>
+                    <col class="fl-col-id" />
+                    <col class="fl-col-name" />
+                    <col class="fl-col-name" />
+                    <col class="fl-col-path" />
+                    <col class="fl-col-date" />
+                    <col class="fl-col-action" />
+                </colgroup>
 
                 <thead>
                     <tr>
-                        <th class="text-center">@L["Form ID"]</th>
+                        <th>@L["Form ID"]</th>
                         <th>@L["Form Name"]</th>
                         <th>@L["Display Name"]</th>
                         <th>@L["Path"]</th>
@@ -231,7 +241,7 @@
                     {
                         <tr class="@(Model.Entry.IsEdit && Model.Entry.FormId == form.FormId ? "editing" : "")">
 
-                            <td class="text-center fw-bold">@form.FormId</td>
+                            <td class="fw-bold">@form.FormId</td>
 
                             <td>@form.FormName</td>
 
@@ -240,7 +250,7 @@
                             <td><span class="fl-path">@form.Path</span></td>
 
                             <td class="text-center">
-                                @form.CreatedDateTime?.ToString("yyyy-MM-dd HH:mm")
+                                @form.CreatedDateTime?.ToString("yyyy-MM-dd")
                             </td>
 
                             <td class="text-center">
