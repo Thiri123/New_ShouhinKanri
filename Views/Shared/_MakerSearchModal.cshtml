@@ -1,0 +1,59 @@
+@*
+    Maker search popup (M_Maker), multiple choice.
+    Open with a button that has data-maker-search, and tell the popup which textbox to fill:
+        <button type="button" data-maker-search data-target="#MakerItems">
+    Checked MakerName values replace the textbox content, comma separated.
+    Script: wwwroot/js/maker-search.js   Data: GET api/ItemImportApi/SearchMakers?keyword=
+    Look: same as the brand popup (brand-search-* classes in Itemmanage.css)
+*@
+<div class="modal fade brand-search-modal" id="makerSearchModal" tabindex="-1"
+     aria-labelledby="makerSearchTitle" aria-hidden="true"
+     data-url="@Url.Action("SearchMakers", "ItemImportApi")"
+     data-text-empty="@L["No matching makers."]"
+     data-text-error="@L["Search failed. Please try again."]"
+     data-text-loading="@L["Loading..."]"
+     data-text-selected="@L["{0} selected"]">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="makerSearchTitle">
+                    <i class="bi bi-search"></i> @L["Maker Search"]
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+
+            <div class="brand-search-bar">
+                <div class="brand-search-input">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="makerSearchKeyword" autocomplete="off"
+                           placeholder="@L["Search by maker code or name"]"
+                           aria-label="@L["Search by maker code or name"]" />
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <table class="brand-search-table">
+                    <thead>
+                        <tr>
+                            <th class="brand-col-radio">
+                                <input type="checkbox" class="form-check-input lookup-check" id="makerCheckAll"
+                                       title="@L["Select all"]" aria-label="@L["Select all"]" />
+                            </th>
+                            <th class="brand-col-code">ID</th>
+                            <th>@L["Maker Item No."]</th>
+                        </tr>
+                    </thead>
+                    <tbody id="makerSearchResults"></tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <span class="brand-search-count" id="makerSearchCount"></span>
+                <button type="button" class="btn brand-search-cancel" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" class="btn brand-search-ok" id="makerSearchOk" disabled>
+                    <i class="bi bi-check-lg"></i> @L["Apply"]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

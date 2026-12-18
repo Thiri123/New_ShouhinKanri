@@ -1019,4 +1019,31 @@
   <data name="Confirm Delete" xml:space="preserve">
     <value>削除の確認</value>
   </data>
+  <data name="Brand Search" xml:space="preserve">
+    <value>ブランド検索</value>
+  </data>
+  <data name="Search by brand code or name" xml:space="preserve">
+    <value>ブランドコード・ブランド名で検索</value>
+  </data>
+  <data name="No matching brands." xml:space="preserve">
+    <value>該当するブランドがありません。</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>確定</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="Maker Search" xml:space="preserve">
+    <value>メーカー検索</value>
+  </data>
+  <data name="Search by maker code or name" xml:space="preserve">
+    <value>メーカーコード・メーカー名で検索</value>
+  </data>
+  <data name="No matching makers." xml:space="preserve">
+    <value>該当するメーカーがありません。</value>
+  </data>
+  <data name="{0} selected" xml:space="preserve">
+    <value>{0} 件選択</value>
+  </data>
 </root>
