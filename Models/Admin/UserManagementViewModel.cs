@@ -9,6 +9,9 @@ public static class UserRoles
     public const int User = 0;
     public const int Admin = 1;
 
+    // Role claim value of an admin, for [Authorize(Roles = UserRoles.AdminRole)] and User.IsInRole(...)
+    public const string AdminRole = "1";
+
     public static string GetName(int? role) =>
         role == Admin ? "Admin" : "User";
 }

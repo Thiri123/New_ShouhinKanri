@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace New_ShouhinKanri.Admin.Controllers
 {
-    [Authorize]
+    // Admin only (normal users get the Access Denied page)
+    [Authorize(Roles = UserRoles.AdminRole)]
     [Route("Admin/[controller]")]
     public class UserManagementController : Controller
     {

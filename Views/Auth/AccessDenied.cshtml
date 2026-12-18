@@ -1,0 +1,18 @@
+@*
+    Shown when a logged-in user opens a page their role cannot use (e.g. admin pages).
+    Path set in Program.cs: options.AccessDeniedPath = "/Auth/AccessDenied"
+*@
+@{
+    ViewData["Title"] = L["Access Denied"];
+}
+
+<div class="access-denied">
+    <div class="access-denied-icon">
+        <i class="bi bi-shield-lock-fill"></i>
+    </div>
+    <h2 class="access-denied-title">@L["Access Denied"]</h2>
+    <p class="access-denied-message">@L["You do not have permission to view this page."]</p>
+    <a asp-controller="Dashboard" asp-action="Index" class="btn access-denied-btn">
+        <i class="bi bi-house-door-fill me-1"></i> @L["Back to Dashboard"]
+    </a>
+</div>

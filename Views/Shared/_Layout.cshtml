@@ -1,5 +1,6 @@
 ﻿@{
-    var userRole = Context.Session.GetInt32("Role") ?? 0;
+    // Admin menu: role from the login cookie (same check as [Authorize(Roles = UserRoles.AdminRole)])
+    var isAdmin = User.IsInRole(New_ShouhinKanri.Models.Admin.UserRoles.AdminRole);
     // Current route, used to highlight the active sidebar link and open its group
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
 
@@ -161,7 +162,7 @@
 
 
                     <!-- Admin -->
-                    @if (userRole == 1)
+                    @if (isAdmin)
                     {
                         <li class="nav-item position-relative">
                             <button class="nav-btn" type="button" data-bs-toggle="collapse" data-bs-target="#adminCollapse"

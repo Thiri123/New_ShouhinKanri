@@ -6,7 +6,8 @@ using New_ShouhinKanri.Services.Admin;
 using Microsoft.AspNetCore.Authorization;
 namespace New_ShouhinKanri.Admin.Controllers
 {
-    [Authorize]
+    // Admin only (normal users get the Access Denied page)
+    [Authorize(Roles = UserRoles.AdminRole)]
     // URL: /Admin/FormList
     // Views: Admin/Views/FormList/ (table: M_Program)
     [Route("Admin/[controller]")]

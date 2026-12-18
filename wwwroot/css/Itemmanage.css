@@ -1102,3 +1102,55 @@ body {
         border-color: #b9c3ca;
         color: #fff;
     }
+
+/* ---------- Access Denied page (Views/Auth/AccessDenied.cshtml) ---------- */
+.access-denied {
+    max-width: 480px;
+    margin: 80px auto;
+    padding: 40px 32px;
+    background-color: #fff;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(31, 36, 39, 0.08);
+    text-align: center;
+}
+
+.access-denied-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background-color: #fdecea;
+    color: #e53935;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+}
+
+.access-denied-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--brand-dark);
+    margin-bottom: 10px;
+}
+
+.access-denied-message {
+    color: #4f5a61;
+    margin-bottom: 24px;
+}
+
+.access-denied-btn {
+    background-color: var(--brand-green);
+    border: 1px solid var(--brand-green);
+    color: var(--brand-on-green);
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 8px 20px;
+}
+
+    .access-denied-btn:hover,
+    .access-denied-btn:focus {
+        background-color: var(--brand-green-dark);
+        border-color: var(--brand-green-dark);
+        color: var(--brand-on-green);
+    }

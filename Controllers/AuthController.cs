@@ -140,10 +140,19 @@ namespace New_ShouhinKanri.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
-            // TODO: sign out once authentication is implemented.
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            HttpContext.Session.Clear();
             return RedirectToAction(nameof(Login));
+        }
+
+        // Logged in, but the page needs a role the user does not have (e.g. admin pages)
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
 
        

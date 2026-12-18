@@ -1046,4 +1046,13 @@
   <data name="{0} selected" xml:space="preserve">
     <value>{0} 件選択</value>
   </data>
+  <data name="Access Denied" xml:space="preserve">
+    <value>アクセス権限がありません</value>
+  </data>
+  <data name="You do not have permission to view this page." xml:space="preserve">
+    <value>このページを表示する権限がありません。</value>
+  </data>
+  <data name="Back to Dashboard" xml:space="preserve">
+    <value>ダッシュボードへ戻る</value>
+  </data>
 </root>

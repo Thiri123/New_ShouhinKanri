@@ -66,6 +66,8 @@ namespace New_ShouhinKanri.Controllers
             };
         }
 
+        // Open without login, so errors before login can still be shown
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
