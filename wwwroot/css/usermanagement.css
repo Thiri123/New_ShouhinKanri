@@ -391,6 +391,38 @@
     font-family: Consolas, "Courier New", monospace;
 }
 
+/* Form List table: full width; narrow ID on the left, Path narrower, Action on the right.
+   Action has no width, so it takes what is left. */
+.fl-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+    .fl-table .fl-col-id {
+        width: 9%;
+    }
+
+    .fl-table .fl-col-name {
+        width: 17%;
+    }
+
+    .fl-table .fl-col-path {
+        width: 24%;
+    }
+
+    .fl-table .fl-col-date {
+        width: 13%;
+    }
+
+    /* Long names / paths wrap instead of pushing the table wider */
+    .fl-table td {
+        overflow-wrap: anywhere;
+    }
+
+    .fl-table .fl-path {
+        max-width: 100%;
+    }
+
 /* =================================
    FORM ACCESS POPUP  ("fa-" classes, User Management)
 ================================= */
