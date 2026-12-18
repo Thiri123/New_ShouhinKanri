@@ -53,6 +53,10 @@ public class UserManagementViewModel
 
     public string? Search { get; set; }
 
+    // List order: Sort = userId | userName | role | created, Dir = asc | desc
+    public string Sort { get; set; } = "userId";
+    public string Dir { get; set; } = "asc";
+
     public int Page { get; set; } = 1;
 
     public int PageSize { get; set; } = 8;

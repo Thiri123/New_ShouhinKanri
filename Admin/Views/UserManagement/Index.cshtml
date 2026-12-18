@@ -2,6 +2,25 @@
 
 @{
     ViewData["Title"] = L["User Management"];
+
+    // Column header sort links: click = ascending, click again = descending (back to page 1)
+    string? editingId = Model.Entry.IsEdit ? Model.Entry.UserId : null;
+
+    string SortUrl(string column) =>
+        Url.Action("Index", new
+        {
+            search = Model.Search,
+            sort = column,
+            dir = Model.Sort == column && Model.Dir == "asc" ? "desc" : "asc",
+            editId = editingId
+        }) ?? "#";
+
+    string SortIcon(string column) =>
+        Model.Sort != column ? "bi-arrow-down-up"
+        : Model.Dir == "asc" ? "bi-caret-up-fill" : "bi-caret-down-fill";
+
+    string AriaSort(string column) =>
+        Model.Sort != column ? "none" : Model.Dir == "asc" ? "ascending" : "descending";
 }
 
 @section Styles {
@@ -225,6 +244,10 @@
                            placeholder="@L["Search users..."]"
                            aria-label="@L["Search users"]" />
 
+                    @* Keep the list order while searching *@
+                    <input type="hidden" name="sort" value="@Model.Sort" />
+                    <input type="hidden" name="dir" value="@Model.Dir" />
+
                     <button type="submit" class="btn btn-search" aria-label="@L["Search"]">
                         <i class="bi bi-search"></i>
                     </button>
@@ -241,10 +264,26 @@
 
                 <thead>
                     <tr>
-                        <th>@L["User ID"]</th>
-                        <th>@L["User Name"]</th>
-                        <th class="text-center">@L["Role"]</th>
-                        <th class="text-center">@L["Created Date"]</th>
+                        <th aria-sort="@AriaSort("userId")">
+                            <a class="sort-link @(Model.Sort == "userId" ? "is-active" : "")" href="@SortUrl("userId")">
+                                @L["User ID"] <i class="bi @SortIcon("userId") sort-icon"></i>
+                            </a>
+                        </th>
+                        <th aria-sort="@AriaSort("userName")">
+                            <a class="sort-link @(Model.Sort == "userName" ? "is-active" : "")" href="@SortUrl("userName")">
+                                @L["User Name"] <i class="bi @SortIcon("userName") sort-icon"></i>
+                            </a>
+                        </th>
+                        <th class="text-center" aria-sort="@AriaSort("role")">
+                            <a class="sort-link @(Model.Sort == "role" ? "is-active" : "")" href="@SortUrl("role")">
+                                @L["Role"] <i class="bi @SortIcon("role") sort-icon"></i>
+                            </a>
+                        </th>
+                        <th class="text-center" aria-sort="@AriaSort("created")">
+                            <a class="sort-link @(Model.Sort == "created" ? "is-active" : "")" href="@SortUrl("created")">
+                                @L["Created Date"] <i class="bi @SortIcon("created") sort-icon"></i>
+                            </a>
+                        </th>
                         <th class="text-center">@L["Action"]</th>
                     </tr>
                 </thead>
@@ -294,6 +333,8 @@
                                        asp-route-editId="@user.UserId"
                                        asp-route-search="@Model.Search"
                                        asp-route-page="@Model.Page"
+                                       asp-route-sort="@Model.Sort"
+                                       asp-route-dir="@Model.Dir"
                                        class="action-btn action-edit"
                                        title="@L["Edit"]">
                                         <i class="bi bi-pencil-square"></i>
@@ -343,6 +384,8 @@
                            asp-action="Index"
                            asp-route-page="@(Model.Page - 1)"
                            asp-route-search="@Model.Search"
+                           asp-route-sort="@Model.Sort"
+                           asp-route-dir="@Model.Dir"
                            aria-label="@L["Previous"]">
                             <i class="bi bi-chevron-left"></i>
                         </a>
@@ -354,7 +397,9 @@
                             <a class="page-link"
                                asp-action="Index"
                                asp-route-page="@p"
-                               asp-route-search="@Model.Search">@p</a>
+                               asp-route-search="@Model.Search"
+                               asp-route-sort="@Model.Sort"
+                               asp-route-dir="@Model.Dir">@p</a>
                         </li>
                     }
 
@@ -363,6 +408,8 @@
                            asp-action="Index"
                            asp-route-page="@(Model.Page + 1)"
                            asp-route-search="@Model.Search"
+                           asp-route-sort="@Model.Sort"
+                           asp-route-dir="@Model.Dir"
                            aria-label="@L["Next"]">
                             <i class="bi bi-chevron-right"></i>
                         </a>
@@ -520,6 +567,9 @@
                     const url = new URL(form.action, window.location.origin);
                     url.searchParams.set("search", input.value.trim());
                     url.searchParams.set("page", "1");
+                    // Keep the column order chosen in the header
+                    url.searchParams.set("sort", form.elements["sort"].value);
+                    url.searchParams.set("dir", form.elements["dir"].value);
 
                     try {
                         const response = await fetch(url, {

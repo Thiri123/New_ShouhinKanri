@@ -31,9 +31,10 @@ namespace New_ShouhinKanri.Admin.Controllers
         // ==================================
 
         [HttpGet("")]
-        public async Task<IActionResult> Index(string? search,int page = 1,string? editId = null)
+        public async Task<IActionResult> Index(string? search,int page = 1,string? editId = null,
+                                               string? sort = null, string? dir = null)
         {
-            var model = await BuildModel(search, page);
+            var model = await BuildModel(search, page, sort, dir);
 
             // Load selected user into Entry form
             if (!string.IsNullOrWhiteSpace(editId))
@@ -120,7 +121,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             if (!ModelState.IsValid)
             {
                 // Rebuild the page with 8-row pagination
-                var pageModel = await BuildModel(model.Search, model.Page);
+                var pageModel = await BuildModel(model.Search, model.Page, model.Sort, model.Dir);
 
                 // Keep the values entered by the user
                 pageModel.Entry = model.Entry;
@@ -285,8 +286,17 @@ namespace New_ShouhinKanri.Admin.Controllers
         // ==================================
         // BUILD USER MANAGEMENT PAGE
         // ==================================
-        private async Task<UserManagementViewModel> BuildModel(string? search,int page)
+        private async Task<UserManagementViewModel> BuildModel(string? search,int page,
+                                                               string? sort = null, string? dir = null)
         {
+            // Sort column / direction from the header links (unknown values -> User ID ascending)
+            sort = sort switch
+            {
+                "userName" or "role" or "created" => sort,
+                _ => "userId"
+            };
+            bool desc = string.Equals(dir, "desc", StringComparison.OrdinalIgnoreCase);
+
             var allUsers = await _service.GetUserList();
 
             IEnumerable<UserListModel> query = allUsers;
@@ -328,19 +338,45 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 NextUserId = string.Empty,
 
-                Users = query
-                    .OrderBy(u => u.UserId)
+                Users = ApplySort(query, sort, desc)
                     .Skip((page - 1) * PageSize)
                     .Take(PageSize)
                     .ToList(),
 
                 Search = search,
+                Sort = sort,
+                Dir = desc ? "desc" : "asc",
                 Page = page,
                 PageSize = PageSize,
                 TotalCount = totalCount,
                 FirstItem = firstItem,
                 LastItem = lastItem
             };
+        }
+
+        // List order for the column headers; User ID is the tie-breaker so paging is stable
+        private static IEnumerable<UserListModel> ApplySort(
+            IEnumerable<UserListModel> query, string sort, bool desc)
+        {
+            IOrderedEnumerable<UserListModel> ordered = sort switch
+            {
+                "userName" => desc
+                    ? query.OrderByDescending(u => u.UserName ?? "", StringComparer.OrdinalIgnoreCase)
+                    : query.OrderBy(u => u.UserName ?? "", StringComparer.OrdinalIgnoreCase),
+                "role" => desc
+                    ? query.OrderByDescending(u => u.Role)
+                    : query.OrderBy(u => u.Role),
+                "created" => desc
+                    ? query.OrderByDescending(u => u.CreatedDateTime)
+                    : query.OrderBy(u => u.CreatedDateTime),
+                _ => desc
+                    ? query.OrderByDescending(u => u.UserId ?? "", StringComparer.OrdinalIgnoreCase)
+                    : query.OrderBy(u => u.UserId ?? "", StringComparer.OrdinalIgnoreCase)
+            };
+
+            return sort == "userId"
+                ? ordered
+                : ordered.ThenBy(u => u.UserId ?? "", StringComparer.OrdinalIgnoreCase);
         }
     }
 }
