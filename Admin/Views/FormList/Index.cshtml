@@ -54,7 +54,7 @@
             </div>
         </div>
 
-        <form asp-action="Save" method="post" autocomplete="off">
+        <form asp-action="Save" method="post" autocomplete="off" data-no-enter-submit>
 
             <input type="hidden" asp-for="Entry.IsEdit" />
             <!-- Keep the list position after saving -->

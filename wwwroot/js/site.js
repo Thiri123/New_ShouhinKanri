@@ -142,3 +142,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 });
+
+// Entry forms (<form data-no-enter-submit>): Enter in a text box does not save.
+// The user has to click the Save button. Textareas still get new lines; buttons still work with Enter.
+document.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing) return;
+
+    const field = event.target;
+    if (!field.closest || !field.closest("form[data-no-enter-submit]")) return;
+    if (field.tagName === "TEXTAREA" || field.tagName === "BUTTON") return;
+    if (field.type === "submit" || field.type === "button") return;
+
+    event.preventDefault();
+});
