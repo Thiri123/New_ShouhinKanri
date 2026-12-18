@@ -49,7 +49,7 @@ namespace New_ShouhinKanri.Services.Admin
 
             if (await _repo.GetForm(m.FormId!.Value) != null)
             {
-                throw new ArgumentException(
+                throw new FieldValidationException(nameof(m.FormId),
                     _L["Form ID {0} already exists. Please enter a different Form ID.", m.FormId].Value);
             }
 
@@ -98,22 +98,22 @@ namespace New_ShouhinKanri.Services.Admin
         {
             if (m.FormId is null or < 1)
             {
-                throw new ArgumentException(_L["Form ID must be a number of 1 or more."].Value);
+                throw new FieldValidationException(nameof(m.FormId), _L["Form ID must be a number of 1 or more."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.FormName))
             {
-                throw new ArgumentException(_L["Form Name is required."].Value);
+                throw new FieldValidationException(nameof(m.FormName), _L["Form Name is required."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.DisplayName))
             {
-                throw new ArgumentException(_L["Display Name is required."].Value);
+                throw new FieldValidationException(nameof(m.DisplayName), _L["Display Name is required."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.Path) || !m.Path.Trim().StartsWith('/'))
             {
-                throw new ArgumentException(_L["Path must start with \"/\"."].Value);
+                throw new FieldValidationException(nameof(m.Path), _L["Path must start with \"/\"."].Value);
             }
         }
     }

@@ -24,14 +24,7 @@
         </div>
     </div>
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <strong>@L["Validation Error!"]</strong>
-            <div asp-validation-summary="All"></div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
-        </div>
-    }
+    @* Input errors show under each text box (asp-validation-for), like User Management *@
 
     @* Success message: shared popup (Views/Shared/_MessageModal.cshtml, TempData["Message"]) *@
 
@@ -54,7 +47,7 @@
             </div>
         </div>
 
-        <form asp-action="Save" method="post" autocomplete="off">
+        <form asp-action="Save" method="post" autocomplete="off" data-no-enter-submit>
 
             <input type="hidden" asp-for="Entry.IsEdit" />
             <!-- Keep the list position after saving -->
@@ -78,7 +71,8 @@
                                readonly="@Model.Entry.IsEdit" />
                     </div>
 
-                    <span asp-validation-for="Entry.FormId" class="field-error"></span>
+                    @* One line: a long message (e.g. "already exists") runs on under Form Name instead of wrapping *@
+                    <span asp-validation-for="Entry.FormId" class="field-error fl-error-oneline"></span>
                 </div>
 
                 <!-- Form Name -->
@@ -141,7 +135,19 @@
             </div>
 
             <!-- Buttons -->
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-2">
+
+                @* Fallback only: an error that belongs to no text box (compact red box next to the buttons).
+                   Field errors, e.g. "Form ID 4 already exists", show under their text box. *@
+                @if (ViewData.ModelState.TryGetValue(string.Empty, out var formError) && formError.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show fl-alert-compact mb-0" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <strong>@L["Validation Error!"]</strong>
+                        <div asp-validation-summary="ModelOnly" class="fl-alert-list"></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
+                    </div>
+                }
 
                 <div class="fl-entry-note">
                     @if (Model.Entry.IsEdit)

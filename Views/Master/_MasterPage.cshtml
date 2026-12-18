@@ -62,7 +62,7 @@
             </div>
         </div>
 
-        <form asp-action="Save" asp-route-key="@def.Key" method="post" autocomplete="off">
+        <form asp-action="Save" asp-route-key="@def.Key" method="post" autocomplete="off" data-no-enter-submit>
 
             <input type="hidden" name="Entry.IsEdit" value="@(entry.IsEdit ? "true" : "false")" />
             <!-- Keep the list position after saving -->

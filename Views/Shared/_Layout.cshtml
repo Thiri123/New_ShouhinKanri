@@ -1,6 +1,12 @@
 ﻿@{
     // Admin menu: role from the login cookie (same check as [Authorize(Roles = UserRoles.AdminRole)])
     var isAdmin = User.IsInRole(New_ShouhinKanri.Models.Admin.UserRoles.AdminRole);
+    // Logged-in user shown at the bottom of the sidebar (claims set in AuthController.Login)
+    var loginUserName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
+    if (string.IsNullOrWhiteSpace(loginUserName))
+    {
+        loginUserName = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
+    }
     // Current route, used to highlight the active sidebar link and open its group
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
 
@@ -199,8 +205,8 @@
                 <div class="user-card">
                     <span class="user-avatar"><i class="bi bi-person"></i></span>
                     <span class="user-meta nav-text">
-                        <span class="user-name">@User.Identity?.Name</span>
-                        <span class="user-role">@L["Administrator"]</span>
+                        <span class="user-name" title="@loginUserName">@loginUserName</span>
+                        <span class="user-role">@(isAdmin ? L["Administrator"] : L["User"])</span>
                     </span>
                     <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0 ms-auto">
                         <button type="submit" class="logout-link" aria-label="@L["Logout"]" title="@L["Logout"]">
