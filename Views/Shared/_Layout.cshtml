@@ -199,7 +199,7 @@
                 <div class="user-card">
                     <span class="user-avatar"><i class="bi bi-person"></i></span>
                     <span class="user-meta nav-text">
-                        <span class="user-name">Administrator</span>
+                        <span class="user-name">@User.Identity?.Name</span>
                         <span class="user-role">@L["Administrator"]</span>
                     </span>
                     <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0 ms-auto">
