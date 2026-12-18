@@ -5,8 +5,6 @@ using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models.Admin;
 using New_ShouhinKanri.Services.Admin;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.EntityFrameworkCore;
-using New_ShouhinKanri.Data;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Services;
 using New_ShouhinKanri.Services.Auth;
@@ -18,7 +16,14 @@ builder.Services.AddControllersWithViews()
 
     // Admin feature folder: Admin/Views/{controller}/{action}.cshtml
     // ({1} = controller name, {0} = action name)
-    .AddRazorOptions(options => options.ViewLocationFormats.Add("/Admin/Views/{1}/{0}.cshtml"));
+    .AddRazorOptions(options => options.ViewLocationFormats.Add("/Admin/Views/{1}/{0}.cshtml"))
+
+    // Japanese / English: translations in Resources/SharedResource.*.resx
+    .AddViewLocalization()
+    // [Required(ErrorMessage = "...")], [Display(Name = "...")] are looked up in the same files
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (type, factory) => factory.Create(typeof(New_ShouhinKanri.SharedResource)));
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 // Database Connection
 builder.Services.AddDbContext<ShouhinKanriDbContext>(options =>
     options.UseSqlServer(
@@ -37,6 +42,14 @@ builder.Services.AddScoped<ICatalogCheckService, CatalogCheckService>();
 // Form List (M_Program) DL + Service
 builder.Services.AddScoped<IFormListRepository, FormList_DL>();
 builder.Services.AddScoped<IFormListService, FormListService>();
+
+// Form Access (UserAccessProgram) DL + Service
+builder.Services.AddScoped<IFormAccessRepository, FormAccess_DL>();
+builder.Services.AddScoped<IFormAccessService, FormAccessService>();
+
+// Master Data Management (M_CommonBrand, M_Season, M_Supplier_C/T, M_Year, M_Maker)
+builder.Services.AddScoped<IMasterRepository, Master_DL>();
+builder.Services.AddScoped<New_ShouhinKanri.Services.Master.IMasterService, New_ShouhinKanri.Services.Master.MasterService>();
 
 // Password Hasher
 builder.Services.AddScoped<IPasswordHasher<UserEntryViewModel>, PasswordHasher<UserEntryViewModel>>();
@@ -75,6 +88,18 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// Language: Japanese by default. The top-bar switch writes the ".AspNetCore.Culture"
+// cookie (see site.js); only that cookie changes the language, not the browser setting.
+var localization = new Microsoft.AspNetCore.Builder.RequestLocalizationOptions()
+    .SetDefaultCulture("ja")
+    .AddSupportedCultures("ja", "en")
+    .AddSupportedUICultures("ja", "en");
+localization.RequestCultureProviders = new List<Microsoft.AspNetCore.Localization.IRequestCultureProvider>
+{
+    new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider()
+};
+app.UseRequestLocalization(localization);
 
 app.UseRouting();
 app.UseSession();

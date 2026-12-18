@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.Admin;
 using New_ShouhinKanri.Services.Admin;
@@ -14,10 +15,12 @@ namespace New_ShouhinKanri.Admin.Controllers
         private const string ViewPath = "~/Admin/Views/FormList/Index.cshtml";
 
         private readonly IFormListService _service;
+        private readonly IStringLocalizer<SharedResource> _L;
 
-        public FormListController(IFormListService service)
+        public FormListController(IFormListService service, IStringLocalizer<SharedResource> localizer)
         {
             _service = service;
+            _L = localizer;
         }
 
         // ==================================
@@ -26,12 +29,16 @@ namespace New_ShouhinKanri.Admin.Controllers
         [HttpGet("")]
         public async Task<IActionResult> Index(string? search, int page = 1, int? editId = null)
         {
-            var model = await BuildModel(search, page);
+            // One database call: the database is on a remote server, so every
+            // extra query adds a network round trip (~150-300 ms).
+            // The edit form and the next Form ID come from this same list.
+            var allForms = await _service.GetFormList();
+            var model = BuildModel(allForms, search, page);
 
             // Load the selected form into the Entry form
             if (editId.HasValue)
             {
-                var form = await _service.GetForm(editId.Value);
+                var form = allForms.FirstOrDefault(f => f.FormId == editId.Value);
 
                 if (form != null)
                 {
@@ -46,14 +53,14 @@ namespace New_ShouhinKanri.Admin.Controllers
                 }
                 else
                 {
-                    TempData["ErrorMessage"] = $"Form ID {editId} was not found.";
+                    TempData["ErrorMessage"] = _L["Form ID {0} was not found.", editId].Value;
                 }
             }
 
             if (!model.Entry.IsEdit)
             {
-                // New entry: suggest the next Form ID
-                model.Entry.FormId = await _service.GetNextFormId();
+                // New entry: suggest the next Form ID (the list has every form)
+                model.Entry.FormId = allForms.Count == 0 ? 1 : allForms.Max(f => f.FormId) + 1;
             }
 
             return View(ViewPath, model);
@@ -71,7 +78,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             if (!ModelState.IsValid)
             {
                 // Show the form again with the user's input and the errors
-                var redisplay = await BuildModel(search, page);
+                var redisplay = BuildModel(await _service.GetFormList(), search, page);
                 redisplay.Entry = entry;
                 return View(ViewPath, redisplay);
             }
@@ -83,11 +90,11 @@ namespace New_ShouhinKanri.Admin.Controllers
                     // UPDATE
                     if (await _service.UpdateForm(entry))
                     {
-                        TempData["Message"] = $"Form {entry.FormId} updated successfully!";
+                        TempData["Message"] = _L["Form {0} updated successfully!", entry.FormId?.ToString() ?? ""].Value;
                     }
                     else
                     {
-                        TempData["ErrorMessage"] = $"Form update failed. Form ID {entry.FormId} was not found.";
+                        TempData["ErrorMessage"] = _L["Form update failed. Form ID {0} was not found.", entry.FormId?.ToString() ?? ""].Value;
                     }
                 }
                 else
@@ -95,11 +102,11 @@ namespace New_ShouhinKanri.Admin.Controllers
                     // INSERT
                     if (await _service.InsertForm(entry))
                     {
-                        TempData["Message"] = $"Form {entry.FormId} inserted successfully!";
+                        TempData["Message"] = _L["Form {0} inserted successfully!", entry.FormId?.ToString() ?? ""].Value;
                     }
                     else
                     {
-                        TempData["ErrorMessage"] = "Form insertion failed.";
+                        TempData["ErrorMessage"] = _L["Form insertion failed."].Value;
                     }
                 }
             }
@@ -107,13 +114,13 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 // Keep the user's input on screen
                 ModelState.AddModelError(string.Empty, ex.Message);
-                var redisplay = await BuildModel(search, page);
+                var redisplay = BuildModel(await _service.GetFormList(), search, page);
                 redisplay.Entry = entry;
                 return View(ViewPath, redisplay);
             }
             catch (Exception)
             {
-                TempData["ErrorMessage"] = "An error occurred while saving form information.";
+                TempData["ErrorMessage"] = _L["An error occurred while saving form information."].Value;
             }
 
             return RedirectToAction(nameof(Index), new { search, page });
@@ -130,11 +137,11 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 if (await _service.DeleteForm(id))
                 {
-                    TempData["Message"] = $"Form {id} deleted successfully.";
+                    TempData["Message"] = _L["Form {0} deleted successfully.", id].Value;
                 }
                 else
                 {
-                    TempData["ErrorMessage"] = $"Form ID {id} was not found.";
+                    TempData["ErrorMessage"] = _L["Form ID {0} was not found.", id].Value;
                 }
             }
             catch (ArgumentException ex)
@@ -143,7 +150,7 @@ namespace New_ShouhinKanri.Admin.Controllers
             }
             catch (Exception)
             {
-                TempData["ErrorMessage"] = "An error occurred while deleting the form.";
+                TempData["ErrorMessage"] = _L["An error occurred while deleting the form."].Value;
             }
 
             return RedirectToAction(nameof(Index), new { search, page });
@@ -152,9 +159,9 @@ namespace New_ShouhinKanri.Admin.Controllers
         // ==================================
         // BUILD FORM LIST PAGE
         // ==================================
-        private async Task<FormListViewModel> BuildModel(string? search, int page)
+        private static FormListViewModel BuildModel(List<MProgram> allForms, string? search, int page)
         {
-            IEnumerable<MProgram> query = await _service.GetFormList();
+            IEnumerable<MProgram> query = allForms;
 
             // Search: Form ID, Form Name, Display Name, Path
             if (!string.IsNullOrWhiteSpace(search))

@@ -9,6 +9,7 @@ namespace New_ShouhinKanri.Services.Admin
     public interface ICatalogCheckService
     {
         Task<MCommonBrand> GetBrandNameByBrandCD(string BrandCD);
+        //GetItemListByMakerItem
 
     }
 
