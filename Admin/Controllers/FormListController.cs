@@ -138,13 +138,22 @@ namespace New_ShouhinKanri.Admin.Controllers
         {
             try
             {
-                if (await _service.DeleteForm(id))
+                // Users who had the form in Form Access lose it too
+                int? users = await _service.DeleteForm(id);
+
+                if (users == null)
+                {
+                    TempData["ErrorMessage"] = _L["Form ID {0} was not found.", id].Value;
+                }
+                else if (users == 0)
                 {
                     TempData["Message"] = _L["Form {0} deleted successfully.", id].Value;
                 }
                 else
                 {
-                    TempData["ErrorMessage"] = _L["Form ID {0} was not found.", id].Value;
+                    TempData["Message"] = (users == 1
+                        ? _L["Form {0} deleted. Access was removed from {1} user.", id, users]
+                        : _L["Form {0} deleted. Access was removed from {1} users.", id, users]).Value;
                 }
             }
             catch (ArgumentException ex)

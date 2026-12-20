@@ -1,6 +1,26 @@
-﻿@{
+﻿@inject New_ShouhinKanri.Services.Auth.IFormAccessChecker FormAccess
+@{
     // Admin menu: role from the login cookie (same check as [Authorize(Roles = UserRoles.AdminRole)])
     var isAdmin = User.IsInRole(New_ShouhinKanri.Models.Admin.UserRoles.AdminRole);
+
+    // Form Access: the menu shows only the forms the user can open (admins: all).
+    // Same check as the server (Filters/FormAccessFilter.cs), so every link shown opens.
+    // If the database cannot be reached, the menu shows no forms instead of failing,
+    // so the Error and Access Denied pages (same layout) can still be shown.
+    var access = New_ShouhinKanri.Services.Auth.UserFormAccess.Nothing;
+    try
+    {
+        access = await FormAccess.GetAccess(User);
+    }
+    catch (Exception)
+    {
+    }
+    var canItemImport = access.CanOpen("/ItemImport");
+    // Master menu: one link per MasterDefinition (menu order = MasterDefinitions.All),
+    // so a new master appears here without editing this file
+    var masterForms = New_ShouhinKanri.Models.Master.MasterDefinitions.All
+        .Where(d => access.CanOpen("/Master/" + d.Key))
+        .ToList();
     // Logged-in user shown at the bottom of the sidebar (claims set in AuthController.Login)
     var loginUserName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
     if (string.IsNullOrWhiteSpace(loginUserName))
@@ -108,107 +128,83 @@
                         </a>
                     </li>
 
-                    <!-- Product Management -->
-                    <li class="nav-item position-relative">
-                        <a asp-controller="ItemImport" asp-action="CatalogItemCheck" class="nav-btn @productActive"
-                           data-label="@L["Product Management"]">
-                            <span class="nav-icon"><i class="bi bi-box-seam"></i></span>
-                            <span class="nav-text">@L["Product Management"]</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="nav-section-label">@L["Management"]</div>
-                <ul class="nav flex-column gap-1">
-
-                    <!-- Master Data Management -->
-                    <li class="nav-item position-relative">
-                        <button class="nav-btn" type="button" data-bs-toggle="collapse" data-bs-target="#masterCollapse"
-                                aria-expanded="@(masterOpen ? "true" : "false")" aria-controls="masterCollapse"
-                                data-label="@L["Master Data Management"]">
-                            <span class="nav-icon"><i class="bi bi-database"></i></span>
-                            <span class="nav-text">@L["Master Data Management"]</span>
-                            <i class="bi bi-chevron-down chevron-icon"></i>
-                        </button>
-                        <div class="collapse sub-nav @(masterOpen ? "show" : "")" id="masterCollapse">
-                            <ul class="nav flex-column">
-                                <li class="nav-item">
-                                    <a asp-controller="Master" asp-action="Brand" class="nav-btn @MasterActive("Brand")">
-                                        <span class="nav-text">@L["Brand Master"]</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="Master" asp-action="Season" class="nav-btn @MasterActive("Season")">
-                                        <span class="nav-text">@L["Season Master"]</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="Master" asp-action="SupplierC" class="nav-btn @MasterActive("SupplierC")">
-                                        <span class="nav-text">@L["Capital Supplier Master"]</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="Master" asp-action="SupplierT" class="nav-btn @MasterActive("SupplierT")">
-                                        <span class="nav-text">@L["Tennic Supplier Master"]</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="Master" asp-action="Year" class="nav-btn @MasterActive("Year")">
-                                        <span class="nav-text">@L["Year Master"]</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="Master" asp-action="Maker" class="nav-btn @MasterActive("Maker")">
-                                        <span class="nav-text">@L["Maker Master"]</span>
-                                    </a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a asp-controller="Master" asp-action="Sport" class="nav-btn @MasterActive("Sport")">
-                                        <span class="nav-text">@L["Sport Master"]</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="Master" asp-action="Segment" class="nav-btn @MasterActive("Segment")">
-                                        <span class="nav-text">@L["Segment Master"]</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-
-                    <!-- Admin -->
-                    @if (isAdmin)
+                    <!-- Product Management (Form Access: /ItemImport) -->
+                    @if (canItemImport)
                     {
                         <li class="nav-item position-relative">
-                            <button class="nav-btn" type="button" data-bs-toggle="collapse" data-bs-target="#adminCollapse"
-                                    aria-expanded="@(adminOpen ? "true" : "false")" aria-controls="adminCollapse"
-                                    data-label="@L["Admin Menu"]">
-                                <span class="nav-icon"><i class="bi bi-gear"></i></span>
-                                <span class="nav-text">@L["Admin Menu"]</span>
-                                <i class="bi bi-chevron-down chevron-icon"></i>
-                            </button>
-                            <div class="collapse sub-nav @(adminOpen ? "show" : "")" id="adminCollapse">
-                                <ul class="nav flex-column">
-                                    <li class="nav-item">
-                                        <a asp-controller="FormList" asp-action="Index"
-                                           class="nav-btn @ActiveClass("FormList")">
-                                            <span class="nav-text">@L["Form List"]</span>
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a asp-controller="UserManagement" asp-action="Index"
-                                           class="nav-btn @ActiveClass("UserManagement")">
-                                            <span class="nav-text">@L["User Management"]</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
+                            <a asp-controller="ItemImport" asp-action="CatalogItemCheck" class="nav-btn @productActive"
+                               data-label="@L["Product Management"]">
+                                <span class="nav-icon"><i class="bi bi-box-seam"></i></span>
+                                <span class="nav-text">@L["Product Management"]</span>
+                            </a>
                         </li>
                     }
-
                 </ul>
+
+                @* Shown when the user has at least one master form, or is an admin *@
+                @if (masterForms.Count > 0 || isAdmin)
+                {
+                    <div class="nav-section-label">@L["Management"]</div>
+                    <ul class="nav flex-column gap-1">
+
+                        <!-- Master Data Management (Form Access: /Master/{Key}) -->
+                        @if (masterForms.Count > 0)
+                        {
+                            <li class="nav-item position-relative">
+                                <button class="nav-btn" type="button" data-bs-toggle="collapse" data-bs-target="#masterCollapse"
+                                        aria-expanded="@(masterOpen ? "true" : "false")" aria-controls="masterCollapse"
+                                        data-label="@L["Master Data Management"]">
+                                    <span class="nav-icon"><i class="bi bi-database"></i></span>
+                                    <span class="nav-text">@L["Master Data Management"]</span>
+                                    <i class="bi bi-chevron-down chevron-icon"></i>
+                                </button>
+                                <div class="collapse sub-nav @(masterOpen ? "show" : "")" id="masterCollapse">
+                                    <ul class="nav flex-column">
+                                        @foreach (var master in masterForms)
+                                        {
+                                            <li class="nav-item">
+                                                <a asp-controller="Master" asp-action="@master.Key" class="nav-btn @MasterActive(master.Key)">
+                                                    <span class="nav-text">@L[master.Title]</span>
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </li>
+                        }
+
+                        <!-- Admin -->
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item position-relative">
+                                <button class="nav-btn" type="button" data-bs-toggle="collapse" data-bs-target="#adminCollapse"
+                                        aria-expanded="@(adminOpen ? "true" : "false")" aria-controls="adminCollapse"
+                                        data-label="@L["Admin Menu"]">
+                                    <span class="nav-icon"><i class="bi bi-gear"></i></span>
+                                    <span class="nav-text">@L["Admin Menu"]</span>
+                                    <i class="bi bi-chevron-down chevron-icon"></i>
+                                </button>
+                                <div class="collapse sub-nav @(adminOpen ? "show" : "")" id="adminCollapse">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item">
+                                            <a asp-controller="FormList" asp-action="Index"
+                                               class="nav-btn @ActiveClass("FormList")">
+                                                <span class="nav-text">@L["Form List"]</span>
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a asp-controller="UserManagement" asp-action="Index"
+                                               class="nav-btn @ActiveClass("UserManagement")">
+                                                <span class="nav-text">@L["User Management"]</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+                        }
+
+                    </ul>
+                }
             </nav>
 
             <!-- Signed-in user -->

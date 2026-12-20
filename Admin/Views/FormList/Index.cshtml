@@ -262,6 +262,22 @@
                             <td class="text-center">
                                 <div class="table-actions">
 
+                                    @* Opens the User Access popup (wwwroot/js/form-users.js).
+                                       /Admin/ forms are for the admin role only, so users cannot be given them. *@
+                                    @{
+                                        var adminOnly = (form.Path ?? "").StartsWith("/Admin/", StringComparison.OrdinalIgnoreCase)
+                                                        || string.Equals((form.Path ?? "").TrimEnd('/'), "/Admin", StringComparison.OrdinalIgnoreCase);
+                                    }
+                                    <button type="button"
+                                            class="action-btn action-access"
+                                            data-users-form-id="@form.FormId"
+                                            data-users-form-name="@(form.DisplayName ?? form.FormName)"
+                                            data-users-form-path="@form.Path"
+                                            title="@(adminOnly ? L["Admin role only"] : L["User Access"])"
+                                            disabled="@adminOnly">
+                                        <i class="bi bi-people"></i>
+                                    </button>
+
                                     <a asp-action="Index"
                                        asp-route-editId="@form.FormId"
                                        asp-route-search="@Model.Search"
@@ -277,7 +293,7 @@
                                           asp-route-page="@Model.Page"
                                           method="post"
                                           class="d-inline"
-                                          data-confirm="@L["Delete form {0} ({1})?", form.FormId, form.FormName ?? ""]">
+                                          data-confirm="@L["Delete form {0} ({1})? Users who have this form in Form Access will lose it.", form.FormId, form.FormName ?? ""]">
 
                                         <button type="submit"
                                                 class="action-btn action-delete"
@@ -350,8 +366,108 @@
     </div>
 </div>
 
+<!-- USER ACCESS POPUP: one form -> its users (table: UserAccessProgram). Script: wwwroot/js/form-users.js -->
+<div class="modal fade"
+     id="formUsersModal"
+     tabindex="-1"
+     aria-labelledby="formUsersTitle"
+     aria-hidden="true"
+     data-form-url="@Url.Content("~/Admin/FormAccess/Form/")">
+
+    <div class="modal-dialog modal-dialog-centered fa-dialog">
+        <div class="modal-content fa-modal">
+
+            <!-- Header: icon | title + form | close -->
+            <div class="modal-header">
+                <div class="fa-title-icon"><i class="bi bi-people"></i></div>
+                <div class="fa-title-text">
+                    <h5 class="modal-title" id="formUsersTitle">@L["User Access"]</h5>
+                    <div class="fa-user">
+                        <span id="fuFormId" class="fa-user-id"></span>
+                        <span id="fuFormName" class="fa-user-name"></span>
+                        <span id="fuFormPath" class="fa-user-role"></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- Search | All / Allowed / Not allowed | Select all -->
+                <div class="fa-toolbar">
+                    <div class="fa-filter">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search"
+                               id="fuFilter"
+                               placeholder="@L["Search users..."]"
+                               aria-label="@L["Search users"]" />
+                    </div>
+
+                    <div class="fa-segment" role="group" aria-label="@L["Show"]">
+                        <button type="button" class="active" data-fu-show="all" aria-pressed="true">
+                            @L["All"] <span id="fuCountAll">0</span>
+                        </button>
+                        <button type="button" data-fu-show="on" aria-pressed="false">
+                            @L["Allowed"] <span id="fuCountOn">0</span>
+                        </button>
+                        <button type="button" data-fu-show="off" aria-pressed="false">
+                            @L["Not allowed"] <span id="fuCountOff">0</span>
+                        </button>
+                    </div>
+
+                    <span id="fuLoading" class="fa-loading" hidden>
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        @L["Loading..."]
+                    </span>
+
+                    <label class="fa-select-all">
+                        <input type="checkbox" id="fuSelectAll" class="form-check-input fa-check" />
+                        @L["Select all"]
+                    </label>
+                </div>
+
+                <!-- Users: tiles [icon | User Name + User ID | checkbox] -->
+                <div id="fuRows" class="fa-rows" role="group" aria-label="@L["Users"]"></div>
+
+                <div id="fuNoMatch" class="fa-info" hidden>@L["No users match."]</div>
+            </div>
+
+            <!-- Unsaved changes / message | Cancel + Save -->
+            <div class="modal-footer">
+                <div class="fa-footer-left">
+                    <span id="fuDirty" class="fa-dirty" hidden>
+                        <span class="fa-dirty-dot" aria-hidden="true"></span>
+                        <span id="fuDirtyText"></span>
+                    </span>
+                    <span id="fuMessage" class="fa-message" role="status"></span>
+                </div>
+
+                <button type="button" class="btn fa-btn fa-btn-cancel" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" id="fuSave" class="btn fa-btn fa-btn-save">@L["Save"]</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // User Access popup texts in the current language (used by wwwroot/js/form-users.js)
+        window.FormUsersTexts = @Json.Serialize(new
+        {
+            loadingUsers = L["Loading users..."].Value,
+            couldNotLoadUsers = L["Could not load users."].Value,
+            couldNotSaveAccess = L["Could not save user access."].Value,
+            accessSaved = L["User access saved."].Value,
+            saving = L["Saving..."].Value,
+            noUsers = L["No users registered."].Value,
+            adminAllForms = L["Admin: all forms"].Value,
+            unsavedOne = L["{0} unsaved change"].Value,
+            unsavedMany = L["{0} unsaved changes"].Value
+        });
+    </script>
+    <script src="~/js/form-users.js" asp-append-version="true"></script>
     <script>
         // UI texts in the current language (Resources/SharedResource.*.resx)
         const T = @Json.Serialize(new

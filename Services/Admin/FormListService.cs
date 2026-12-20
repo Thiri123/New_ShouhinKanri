@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.Admin;
+using New_ShouhinKanri.Services.Auth;
 
 namespace New_ShouhinKanri.Services.Admin
 {
@@ -17,18 +18,22 @@ namespace New_ShouhinKanri.Services.Admin
 
         Task<bool> UpdateForm(FormEntryViewModel m);
 
-        Task<bool> DeleteForm(int formId);
+        // Returns how many users lost the form, or null when the form does not exist
+        Task<int?> DeleteForm(int formId);
     }
 
     public class FormListService : IFormListService
     {
         private readonly IFormListRepository _repo;
         private readonly IStringLocalizer<SharedResource> _L;
+        private readonly IFormAccessChecker _checker;
 
-        public FormListService(IFormListRepository repo, IStringLocalizer<SharedResource> localizer)
+        public FormListService(IFormListRepository repo, IStringLocalizer<SharedResource> localizer,
+                               IFormAccessChecker checker)
         {
             _repo = repo;
             _L = localizer;
+            _checker = checker;
         }
 
         // ==================================
@@ -53,7 +58,7 @@ namespace New_ShouhinKanri.Services.Admin
                     _L["Form ID {0} already exists. Please enter a different Form ID.", m.FormId].Value);
             }
 
-            return await _repo.InsertForm(new MProgram
+            var inserted = await _repo.InsertForm(new MProgram
             {
                 FormId = m.FormId.Value,
                 FormName = m.FormName!.Trim(),
@@ -61,6 +66,10 @@ namespace New_ShouhinKanri.Services.Admin
                 Path = m.Path!.Trim(),
                 CreatedDateTime = DateTime.Now,
             });
+
+            // Paths are used by the Form Access check: everyone's cached access is reloaded
+            _checker.ForgetAll();
+            return inserted;
         }
 
         // ==================================
@@ -70,28 +79,30 @@ namespace New_ShouhinKanri.Services.Admin
         {
             Validate(m);
 
-            return await _repo.UpdateForm(new MProgram
+            var updated = await _repo.UpdateForm(new MProgram
             {
                 FormId = m.FormId!.Value,
                 FormName = m.FormName!.Trim(),
                 DisplayName = m.DisplayName!.Trim(),
                 Path = m.Path!.Trim(),
             });
+
+            // The Path may have changed: everyone's cached access is reloaded
+            _checker.ForgetAll();
+            return updated;
         }
 
         // ==================================
         // DELETE FORM
         // ==================================
-        public async Task<bool> DeleteForm(int formId)
+        // The form's Form Access rows are deleted with it (see FormList_DL.DeleteForm)
+        public async Task<int?> DeleteForm(int formId)
         {
-            // Users still have access to this form (UserAccessProgram)
-            if (await _repo.IsFormInUse(formId))
-            {
-                throw new ArgumentException(
-                    _L["Form ID {0} cannot be deleted because it is assigned to users in Form Access.", formId].Value);
-            }
+            var users = await _repo.DeleteForm(formId);
 
-            return await _repo.DeleteForm(formId);
+            // Users who had the form lose it from their menu on their next click
+            _checker.ForgetAll();
+            return users;
         }
 
         private void Validate(FormEntryViewModel m)

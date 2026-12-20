@@ -152,6 +152,12 @@
     background-color: #eef5ff;
 }
 
+/* e.g. User Access on an /Admin/ form (admin role only) */
+.action-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 .action-edit {
     color: #1d6fd8;
 }
@@ -667,6 +673,12 @@
     .fa-item.fa-granted {
         border-color: #7cc49e;
         background-color: #eef8f2;
+    }
+
+    /* User Access popup: admins open every form, so their tick cannot be changed */
+    .fa-item.fa-locked {
+        cursor: default;
+        opacity: 0.75;
     }
 
 .fa-item-icon {

@@ -8,11 +8,14 @@ using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Services.Auth;
 using New_ShouhinKanri.ViewModels.Auth;
 using System.Security.Claims;
+using New_ShouhinKanri.Filters;
 
 namespace New_ShouhinKanri.Controllers
 {
 
     [Authorize]
+    // Login / Logout / Access Denied are not forms: no Form Access check
+    [SkipFormAccess]
     public class AuthController : Controller
     {
         private readonly ShouhinKanriDbContext _context;

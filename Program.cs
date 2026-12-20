@@ -12,7 +12,11 @@ using New_ShouhinKanri.Services.Auth;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews()
+builder.Services.AddControllersWithViews(options =>
+    {
+        // Form Access: every action checks that the user has the form (Filters/FormAccessFilter.cs)
+        options.Filters.Add<New_ShouhinKanri.Filters.FormAccessFilter>();
+    })
 
     // Admin feature folder: Admin/Views/{controller}/{action}.cshtml
     // ({1} = controller name, {0} = action name)
@@ -46,6 +50,11 @@ builder.Services.AddScoped<IFormListService, FormListService>();
 // Form Access (UserAccessProgram) DL + Service
 builder.Services.AddScoped<IFormAccessRepository, FormAccess_DL>();
 builder.Services.AddScoped<IFormAccessService, FormAccessService>();
+
+// Form Access check (menu + every request): Services/Auth/FormAccessChecker.cs
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<FormAccessCacheReset>();
+builder.Services.AddScoped<IFormAccessChecker, FormAccessChecker>();
 
 // Master Data Management (M_CommonBrand, M_Season, M_Supplier_C/T, M_Year, M_Maker)
 builder.Services.AddScoped<IMasterRepository, Master_DL>();

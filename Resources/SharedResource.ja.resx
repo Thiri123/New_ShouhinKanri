@@ -215,8 +215,8 @@
     <data name="Delete" xml:space="preserve">
     <value>削除</value>
   </data>
-    <data name="Delete form {0} ({1})?" xml:space="preserve">
-    <value>フォーム {0}（{1}）を削除しますか？</value>
+    <data name="Delete form {0} ({1})? Users who have this form in Form Access will lose it." xml:space="preserve">
+    <value>フォーム {0}（{1}）を削除しますか？このフォームのフォーム権限を持つユーザーからも権限が削除されます。</value>
   </data>
     <data name="Delete user {0}?" xml:space="preserve">
     <value>ユーザー {0} を削除しますか？</value>
@@ -350,8 +350,11 @@
     <data name="Form ID {0} already exists. Please enter a different Form ID." xml:space="preserve">
     <value>フォームID {0} は既に存在します。別のフォームIDを入力してください。</value>
   </data>
-    <data name="Form ID {0} cannot be deleted because it is assigned to users in Form Access." xml:space="preserve">
-    <value>フォームID {0} はフォーム権限でユーザーに割り当てられているため削除できません。</value>
+    <data name="Form {0} deleted. Access was removed from {1} user." xml:space="preserve">
+    <value>フォーム {0} を削除しました。{1} 人のユーザーからフォーム権限を削除しました。</value>
+  </data>
+    <data name="Form {0} deleted. Access was removed from {1} users." xml:space="preserve">
+    <value>フォーム {0} を削除しました。{1} 人のユーザーからフォーム権限を削除しました。</value>
   </data>
     <data name="Form ID {0} was not found." xml:space="preserve">
     <value>フォームID {0} が見つかりません。</value>
@@ -1076,5 +1079,47 @@
   </data>
     <data name="The export failed. Please try again." xml:space="preserve">
     <value>出力に失敗しました。もう一度お試しください。</value>
+  </data>
+    <data name="User Access" xml:space="preserve">
+    <value>ユーザー権限</value>
+  </data>
+    <data name="Admin role only" xml:space="preserve">
+    <value>管理者ロールのみ</value>
+  </data>
+    <data name="Users" xml:space="preserve">
+    <value>ユーザー</value>
+  </data>
+    <data name="No users match." xml:space="preserve">
+    <value>一致するユーザーがありません。</value>
+  </data>
+    <data name="Loading users..." xml:space="preserve">
+    <value>ユーザーを読み込み中...</value>
+  </data>
+    <data name="Could not load users." xml:space="preserve">
+    <value>ユーザーを読み込めませんでした。</value>
+  </data>
+    <data name="Could not save user access." xml:space="preserve">
+    <value>ユーザー権限を保存できませんでした。</value>
+  </data>
+    <data name="User access saved." xml:space="preserve">
+    <value>ユーザー権限を保存しました。</value>
+  </data>
+    <data name="No users registered." xml:space="preserve">
+    <value>登録されているユーザーがありません。</value>
+  </data>
+    <data name="Admin: all forms" xml:space="preserve">
+    <value>管理者：全フォーム</value>
+  </data>
+    <data name="User access for form {0} saved ({1} user)." xml:space="preserve">
+    <value>フォーム {0} のユーザー権限を保存しました（{1} 人）。</value>
+  </data>
+    <data name="User access for form {0} saved ({1} users)." xml:space="preserve">
+    <value>フォーム {0} のユーザー権限を保存しました（{1} 人）。</value>
+  </data>
+    <data name="Too many users selected." xml:space="preserve">
+    <value>選択されたユーザーが多すぎます。</value>
+  </data>
+    <data name="An error occurred while saving user access." xml:space="preserve">
+    <value>ユーザー権限の保存中にエラーが発生しました。</value>
   </data>
 </root>

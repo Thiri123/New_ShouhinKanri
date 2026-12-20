@@ -2,9 +2,12 @@
 using Microsoft.AspNetCore.Mvc;
 using New_ShouhinKanri.Models;
 using Microsoft.AspNetCore.Authorization;
+using New_ShouhinKanri.Filters;
 namespace New_ShouhinKanri.Controllers
 {
     [Authorize]
+    // Every logged-in user can open the Dashboard (it is not a form in Form Access)
+    [SkipFormAccess]
     public class DashboardController : Controller
     {
         private readonly ILogger<DashboardController> _logger;

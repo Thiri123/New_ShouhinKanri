@@ -1,5 +1,6 @@
 @*
-    Shown when a logged-in user opens a page their role cannot use (e.g. admin pages).
+    Shown when a logged-in user opens a page they cannot use: an admin page without
+    the admin role, or a form not ticked for them in Form Access (Filters/FormAccessFilter.cs).
     Path set in Program.cs: options.AccessDeniedPath = "/Auth/AccessDenied"
 *@
 @{

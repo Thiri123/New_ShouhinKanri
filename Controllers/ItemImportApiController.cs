@@ -9,10 +9,14 @@ using New_ShouhinKanri.Services.Admin;
 using System.Threading.Tasks;
 using New_ShouhinKanri.Models;
 using Microsoft.AspNetCore.Authorization;
+using New_ShouhinKanri.Filters;
 
 namespace New_ShouhinKanri.Controllers
 {
     [Authorize]
+    // Called by the Item Import pages (brand / maker search, Excel export):
+    // users need the Item Import form (Path /ItemImport) in Form Access
+    [FormAccess("/ItemImport")]
     [Route("api/[controller]")]
     [ApiController]
     public class ItemImportApiController : ControllerBase
