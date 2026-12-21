@@ -77,3 +77,64 @@ if (window.jQuery && jQuery.validator) {
         search();
     });
 })();
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.querySelector(
+        "form[data-no-enter-submit]"
+    );
+
+    if (!form) return;
+
+    // Required fields: whitespace only is not accepted
+    const requiredFields = form.querySelectorAll(
+        "#entryCode[required], #entryName[required]"
+    );
+
+    requiredFields.forEach(function (input) {
+
+        function validateWhitespace() {
+            if (input.value.length > 0 && input.value.trim() === "") {
+                input.setCustomValidity("Please enter a valid value.");
+            } else {
+                input.setCustomValidity("");
+            }
+        }
+
+        input.addEventListener("input", validateWhitespace);
+        input.addEventListener("blur", validateWhitespace);
+
+        validateWhitespace();
+    });
+
+    // Enter key navigation
+    form.addEventListener("keydown", function (e) {
+
+        if (e.key !== "Enter") return;
+
+        // Do not interfere with buttons or links
+        if (e.target.matches("button, a")) return;
+
+        const elements = Array.from(
+            form.querySelectorAll(
+                "input:not([type='hidden']):not([readonly]):not([disabled]), select, textarea, button[type='submit'], a.btn"
+            )
+        ).filter(function (el) {
+            return el.offsetParent !== null && el.tabIndex >= 0;
+        });
+
+        const currentIndex = elements.indexOf(e.target);
+
+        if (currentIndex === -1) return;
+
+        e.preventDefault();
+
+        const nextElement = elements[currentIndex + 1];
+
+        if (nextElement) {
+            nextElement.focus();
+        }
+    });
+
+});

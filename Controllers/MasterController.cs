@@ -76,8 +76,10 @@ namespace New_ShouhinKanri.Controllers
             }
             catch (ArgumentException ex)
             {
-                // Show the form again with the user's input and the error
-                ModelState.AddModelError(string.Empty, ex.Message);
+                // Show the form again with the user's input and the error:
+                // a field error goes under its text box (like Form List), any other next to the buttons
+                var errorKey = ex is Services.FieldValidationException fieldError ? "Entry." + fieldError.Field : string.Empty;
+                ModelState.AddModelError(errorKey, ex.Message);
                 var model = await BuildModel(def, search, page);
                 model.Entry = entry;
                 return View(def.Key, model);
@@ -175,6 +177,10 @@ namespace New_ShouhinKanri.Controllers
             return new MasterPageViewModel
             {
                 Definition = def,
+                // Text boxes stop at the real column size (varchar: full-width = 2 bytes)
+                CodeColumn = _service.Limit(def, def.CodeProperty),
+                NameColumn = _service.Limit(def, def.NameProperty),
+                ExtraColumn = _service.Limit(def, def.ExtraProperty),
                 Rows = result.Rows,
                 Search = search,
                 Page = result.Page,

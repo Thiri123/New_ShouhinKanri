@@ -106,6 +106,7 @@
                                type="text"
                                class="form-control"
                                maxlength="4"
+                               data-max-bytes="4"
                                placeholder="@L["Enter 4 characters"]"
                                readonly="@Model.Entry.IsEdit" />
                     </div>
@@ -125,9 +126,11 @@
                             <i class="bi bi-person-fill"></i>
                         </span>
 
+                        @* M_User.UserName is varchar(200): full-width characters take 2 bytes *@
                         <input asp-for="Entry.UserName"
                                class="form-control"
                                maxlength="200"
+                               data-max-bytes="200"
                                placeholder="@L["Enter user name"]" />
                     </div>
 

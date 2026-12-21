@@ -174,7 +174,7 @@ public static class MasterDefinitions
         TableName = "M_Sport",
         CodeProperty = nameof(MSport.SportCd),
         CodeLabel = "Sport Code",
-        CodeMaxLength = 13,
+        CodeMaxLength = 6,          // M_Sport.SportCD is varchar(6)
         CodePlaceholder = "Up to 6 characters",
         NameProperty = nameof(MSport.SportName),
         NameLabel = "Sport Name",
@@ -193,8 +193,8 @@ public static class MasterDefinitions
         TableName = "M_Segment",
         CodeProperty = nameof(MSegment.SegmentCd),
         CodeLabel = "Segment Code",
-        CodeMaxLength = 13,
-        CodePlaceholder = "Up to 13 characters",
+        CodeMaxLength = 6,          // M_Segment.SegmentCD is varchar(6)
+        CodePlaceholder = "Up to 6 characters",
         NameProperty = nameof(MSegment.SegmentName),
         NameLabel = "Segment Name",
         NameMaxLength = 100,

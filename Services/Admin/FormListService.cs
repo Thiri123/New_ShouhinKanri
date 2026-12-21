@@ -107,9 +107,9 @@ namespace New_ShouhinKanri.Services.Admin
 
         private void Validate(FormEntryViewModel m)
         {
-            if (m.FormId is null or < 1)
+            if (m.FormId is null or < 1 or > 999)
             {
-                throw new FieldValidationException(nameof(m.FormId), _L["Form ID must be a number of 1 or more."].Value);
+                throw new FieldValidationException(nameof(m.FormId), _L["Form ID must be a number from 1 to 999."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.FormName))
@@ -125,6 +125,21 @@ namespace New_ShouhinKanri.Services.Admin
             if (string.IsNullOrWhiteSpace(m.Path) || !m.Path.Trim().StartsWith('/'))
             {
                 throw new FieldValidationException(nameof(m.Path), _L["Path must start with \"/\"."].Value);
+            }
+
+            // Full-width characters take 2 bytes. All three are limited to 100
+            // (the columns are varchar(100) / varchar(500), so 100 always fits).
+            CheckBytes(nameof(m.FormName), "Form Name", m.FormName, 100);
+            CheckBytes(nameof(m.DisplayName), "Display Name", m.DisplayName, 100);
+            CheckBytes(nameof(m.Path), "Path", m.Path, 100);
+        }
+
+        private void CheckBytes(string field, string label, string? value, int maxBytes)
+        {
+            if (value != null && DbText.ByteCount(value.Trim()) > maxBytes)
+            {
+                throw new FieldValidationException(field,
+                    _L["{0}: up to {1} half-width characters (full-width counts as 2).", _L[label], maxBytes].Value);
             }
         }
     }

@@ -39,23 +39,40 @@
                         <th scope="col"><label for="brandCode">@L["Brand Code"] <span class="cic-required">*</span></label></th>
                         <th scope="col"><label for="brandName">@L["Brand Name"]</label></th>
                         <th scope="row"><label for="capitalName">@L["Capital"]</label></th>
-                        <td class="cic-info-wide">
-                            <input type="text" class="cic-info-input" id="capitalName" name="capitalName" value="@vm.CapitalLongName" />
+                        @* Read-only (grey): chosen in the supplier search popup (Views/Shared/_SupplierSearchModal.cshtml) *@
+                        <td class="cic-info-wide cic-info-ref">
+                            <div class="lookup-input">
+                                <input type="text" class="cic-info-input" id="capitalName" name="capitalName" value="@vm.CapitalLongName" readonly tabindex="-1" />
+                                <input type="hidden" id="capitalSupplierCd" name="capitalSupplierCd" />
+                                <button type="button" class="lookup-btn" data-supplier-search="C"
+                                        data-target-code="#capitalSupplierCd" data-target-name="#capitalName"
+                                        title="@L["Supplier Search (Capital)"]" aria-label="@L["Supplier Search (Capital)"]">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                     <tr>
-                        <td class="cic-info-ref">
+                        <td class="cic-info-ref cic-info-catalog">
                             <input type="text" class="cic-info-input" id="catalogNo" value="@vm.CatalogNo" readonly tabindex="-1" />
                         </td>
-                        <td class="cic-info-ref">
+                        <td class="cic-info-ref cic-info-code">
                             <input type="text" class="cic-info-input" id="brandCode" name="brandCode" value="@vm.BrandCd" maxlength="6" readonly tabindex="-1" />
                         </td>
-                        <td class="cic-info-ref">
+                        <td class="cic-info-ref cic-info-name">
                             <input type="text" class="cic-info-input" id="brandName" value="@vm.BrandName" readonly tabindex="-1" />
                         </td>
-                        <th scope="row"><label for="capitalSubName">@vm.CapitalCd</label></th>
-                        <td class="cic-info-wide">
-                            <input type="text" class="cic-info-input" id="capitalSubName" name="capitalSubName" value="@vm.CapitalName" />
+                        <th scope="row"><label for="capitalSubName">@L["Tennic"]</label></th>
+                        <td class="cic-info-wide cic-info-ref">
+                            <div class="lookup-input">
+                                <input type="text" class="cic-info-input" id="capitalSubName" name="capitalSubName" value="@vm.CapitalName" readonly tabindex="-1" />
+                                <input type="hidden" id="tennicSupplierCd" name="tennicSupplierCd" />
+                                <button type="button" class="lookup-btn" data-supplier-search="T"
+                                        data-target-code="#tennicSupplierCd" data-target-name="#capitalSubName"
+                                        title="@L["Supplier Search (Tennic)"]" aria-label="@L["Supplier Search (Tennic)"]">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 </table>
@@ -196,3 +213,9 @@
 </div>
 
 </div>
+
+<partial name="_SupplierSearchModal" />
+
+@section Scripts {
+    <script src="~/js/supplier-search.js" asp-append-version="true"></script>
+}

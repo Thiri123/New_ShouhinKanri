@@ -13,6 +13,7 @@ namespace New_ShouhinKanri.Services.Admin
         Task<MCommonBrand> GetBrandNameByBrandCD(string BrandCD);
         Task<List<MCommonBrand>> SearchBrands(string? keyword);
         Task<List<MMaker>> SearchMakers(string? keyword);
+        Task<List<SupplierSearchItem>> SearchSuppliers(string? type, string? keyword);
         Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem);
         Task<List<MYear>> GetYearList();
         Task<List<MSeason>> GetSeasonList();
@@ -54,7 +55,16 @@ namespace New_ShouhinKanri.Services.Admin
             return await _repo.SearchMakers(keyword, 100);
         }
 
-        
+        // ==================================
+        // Supplier search popup (max 100 rows): type "T" = Tennic (M_Supplier_T),
+        // anything else = Capital (M_Supplier_C)
+        // ==================================
+        public async Task<List<SupplierSearchItem>> SearchSuppliers(string? type, string? keyword)
+        {
+            bool tennic = string.Equals(type, "T", StringComparison.OrdinalIgnoreCase);
+            return await _repo.SearchSuppliers(tennic, keyword, 100);
+        }
+
         // ==================================
         // GET Maker Item By MakerItem Code
         // ==================================

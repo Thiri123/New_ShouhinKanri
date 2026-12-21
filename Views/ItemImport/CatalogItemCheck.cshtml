@@ -57,7 +57,7 @@
                     <th scope="col"><label asp-for="@Model.BrandName">@L["Brand Name"]</label></th>
                 </tr>
                 <tr>
-                    <td>
+                    <td class="cic-info-code">
                         <div class="lookup-input">
                             <input type="text" id="BrandCD" asp-for="@Model.BrandCD" class="cic-info-input"
                                    value="@brandCode" maxlength="6" />
@@ -69,7 +69,7 @@
                             </button>
                         </div>
                     </td>
-                    <td class="cic-info-ref">
+                    <td class="cic-info-ref cic-info-name">
                         <input type="text" id="BrandName" asp-for="@Model.BrandName" class="cic-info-input" id="brandName" value="@brandName" readonly tabindex="-1" />
                         <label id="BrandPrefix" class="d-none"></label>
                     </td>
@@ -114,7 +114,7 @@
                     <table class="cic-info-table cic-info-inline">
                         <tr>
                             <th scope="row"><label asp-for="@Model.CatalogNo">@L["Catalog No."]</label></th>
-                            <td>
+                            <td class="cic-info-catalog">
                                 <input type="text" asp-for="@Model.CatalogNo" class="cic-info-input" value="@catalogNo" maxlength="50" />
                             </td>
                         </tr>
