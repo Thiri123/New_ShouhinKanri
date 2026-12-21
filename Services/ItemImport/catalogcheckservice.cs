@@ -4,6 +4,7 @@ using New_ShouhinKanri.Data;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.ItemImport;
+using System.Security.Cryptography.X509Certificates;
 
 namespace New_ShouhinKanri.Services.Admin
 {
@@ -13,8 +14,10 @@ namespace New_ShouhinKanri.Services.Admin
         Task<List<MCommonBrand>> SearchBrands(string? keyword);
         Task<List<MMaker>> SearchMakers(string? keyword);
         Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem);
-        //GetItemListByMakerItem
-
+        Task<List<MYear>> GetYearList();
+        Task<List<MSeason>> GetSeasonList();
+        Task<MSport> GetSportsNameBySportCD(string SportCD);
+        Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
     }
 
     public class CatalogCheckService : ICatalogCheckService
@@ -59,5 +62,41 @@ namespace New_ShouhinKanri.Services.Admin
         {
             return await _repo.GetItemListByMakerItem(BrandPrefix, MakerItem);
         }
+
+        // ==================================
+        // GET Year from M_Year
+        // ==================================
+        public async Task<List<MYear>> GetYearList()
+        {
+            return await _repo.GetYearList();
+        }
+
+        // ==================================
+        // GET Season from M_Season
+        // ==================================
+        public async Task<List<MSeason>> GetSeasonList()
+        {
+            return await _repo.GetSeasonList();
+        }
+
+
+
+        // ==================================
+        // GET Sport Name By SportCD
+        // ==================================
+        public async Task<MSport> GetSportsNameBySportCD(string SportCD)
+        {
+            return await _repo.GetSportsNameBySportCD(SportCD);
+        }
+
+        // ==================================
+        // GET Segment Name By SegementCD
+        // ==================================
+        public async Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD)
+        {
+            return await _repo.GetSegmentNameBySegmentCD(SegmentCD);
+        }
+
+
     }
 }

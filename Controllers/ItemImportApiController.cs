@@ -132,5 +132,30 @@ namespace New_ShouhinKanri.Controllers
             List<MakerItemList> makerItemList=await _service.GetItemListByMakerItem(brandPrefix,makerItems);
             return Ok(makerItemList);
         }
+
+        /// <summary>
+        /// Get SportName By SportsCD
+        /// </summary>
+        /// <param name="sportCD"></param>
+        /// <returns></returns>
+        [HttpGet("GetSportsNameBySportCD")]
+        public async Task<IActionResult> GetSportsNameBySportCD(string sportCD)
+        {
+            MSport sport = await _service.GetSportsNameBySportCD(sportCD);
+            return Ok(sport);
+        }
+
+        /// <summary>
+        /// Get SegmentName By SegmentCD
+        /// </summary>
+        /// <param name="segmentCd"></param>
+        /// <returns></returns>
+        [HttpGet("GetSegmentNameBySegmentCD")]
+        public async Task<IActionResult> GetSegmentNameBySegmentCD(string segmentCd)
+        {
+            MSegment segment = await _service.GetSegmentNameBySegmentCD(segmentCd);
+            return Ok(segment);
+        }
+
     }
 }

@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using New_ShouhinKanri.Models.ItemImport;
+using New_ShouhinKanri.Services.Admin;
+using System.Threading.Tasks;
 
 
 namespace New_ShouhinKanri.Controllers
@@ -9,9 +11,16 @@ namespace New_ShouhinKanri.Controllers
     [Authorize]
     public class ItemImportController : Controller
     {
-        // Step 1: カタログ品番存在チェック
-        public IActionResult CatalogItemCheck()
+        private readonly ICatalogCheckService _service;
+        public ItemImportController(ICatalogCheckService service)
         {
+            _service = service;
+        }
+        // Step 1: カタログ品番存在チェック
+        public async Task<IActionResult> CatalogItemCheck()
+        {
+            ViewBag.YearList = await _service.GetYearList();
+            ViewBag.SeasonList=await _service.GetSeasonList();
             return View();
         }
 

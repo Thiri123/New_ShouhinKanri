@@ -27,7 +27,7 @@ namespace New_ShouhinKanri.Models.ItemImport
         public int ItemExistFLG { get; set; } = 0;
         public string? ItemCD { get; set; } = string.Empty;
         public string? ItemName { get; set; } = string.Empty;
-         public double? PriceWithTax { get; set; }
+        public decimal? PriceWithTax { get; set; }
         public string? BaseUnitCode { get; set; } = string.Empty;
         public string? SaleUnitCode { get; set; } = string.Empty;
         public int? TaxRateFLG { get; set; }

@@ -12,6 +12,11 @@ namespace New_ShouhinKanri.DL
         Task<List<MCommonBrand>> SearchBrands(string? keyword, int maxRows);
         Task<List<MMaker>> SearchMakers(string? keyword, int maxRows);
         Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem);
+        Task<List<MYear>> GetYearList();
+        Task<List<MSeason>> GetSeasonList();
+        Task<MSport> GetSportsNameBySportCD(string SportCD);
+        Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
+
     }
 
     public class ItemImport_DL : IItemImportRepository
@@ -69,6 +74,29 @@ namespace New_ShouhinKanri.DL
         {
             List<MakerItemList> makeritemlist = await _context.Database.SqlQuery<MakerItemList>($"EXEC M_CommonITEM_SelectByMakerItem @BrandPrefix={BrandPrefix},@MakerItem={MakerItem}").ToListAsync();
             return makeritemlist;
+        }
+
+        public async Task<List<MYear>> GetYearList()
+        {
+            List<MYear> yearlist = await _context.MYears.OrderBy(m=>m.Id).ToListAsync();
+            return yearlist;
+        }
+
+        public async Task<List<MSeason>> GetSeasonList()
+        {
+            List<MSeason> seasonlist = await _context.MSeasons.OrderBy(x => x.SeasonId).ToListAsync();
+            return seasonlist;
+        }
+
+
+        public async Task<MSport> GetSportsNameBySportCD(string SportCD)
+        {
+            return await _context.MSports.Where(x => x.SportCd == SportCD).SingleOrDefaultAsync();
+        }
+
+        public async Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD)
+        {
+            return await _context.MSegments.Where(x => x.SegmentCd == SegmentCD).SingleOrDefaultAsync();
         }
 
     }

@@ -15,6 +15,9 @@
         new(4, "003", "ABC-015", "", "",            "レディースハット（ABC-015）",       1650,  "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
     };
     var notFoundCount = rows.Count(r => string.IsNullOrEmpty(r.ItemCd));
+
+    var lastYearTermList = Json.Serialize(ViewBag.YearList ?? new List<SelectListItem>());
+    var lastSeasonList = Json.Serialize(ViewBag.SeasonList ?? new List<SelectListItem>());
 }
 
 @functions {
@@ -143,7 +146,7 @@
 
         <!-- Result table -->
         <div class="cic-table-wrap">
-            <table class="cic-table">
+            <table class="cic-table" id="tblMakerItem">
                 <thead>
                     <tr>
                         <th class="cic-col-no">No</th>
@@ -159,10 +162,8 @@
                         <th class="cic-col-edit"><span class="cic-vertical">@L["Base Unit Code"]</span></th>
                         <th class="cic-col-edit"><span class="cic-vertical">@L["Sales Unit Code"]</span></th>
                         <th class="cic-col-edit"><span class="cic-vertical">@L["Tax Type"]</span></th>
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Year Type"]</span></th>
-                        <th>@L["Year Name"]</th>
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Season Type"]</span></th>
-                        <th>@L["Season Name"]</th>
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Year Type"]</span></th>                        
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Season Type"]</span></th>                       
                         <th class="cic-col-edit"><span class="cic-vertical">@L["Sport Code"]</span></th>
                         <th>@L["Sport Name"]</th>
                         <th class="cic-col-edit"><span class="cic-vertical">@L["Category Code"]</span></th>
@@ -276,7 +277,7 @@
     </script>
     <script>
         $(document).ready(function () {
-         
+          
              $("#BrandCD").on("keydown", function (e) {
                 if (e.key === "Enter" || e.which === 13 || e.keyCode === 13) {
                     e.preventDefault();
@@ -308,35 +309,64 @@
              $("#btnSearch").on("click",function(e){
                 var makeritem = $("#MakerItems").val();
                 var brandPrefix=$("#BrandPrefix").html();
-                alert(brandPrefix);
                 if (!makeritem) {                   
                     return;
                 }
-
+                 
                  $.ajax({
                     url: '@Url.Action("GetItemListByMakerItem", "ItemImportApi")?brandPrefix='+brandPrefix+'&makerItems='+makeritem,
                     type: 'GET',
                     success: function (response) {
-                      $("#tblProductBody").empty();
-
+                        $("#tblMakerItem tbody").html();
                         $.each(response, function (index, item) {
+                             let yearTermOptions = '<option value=""></option>';
+                                $.each(@lastYearTermList, function (_, opt) {
+                                    
+                                    const isSelected = String(opt.year) === String(item.lastYearTerm ?? '') ? 'selected' : '';
+                                    yearTermOptions += `<option value="${opt.id}" ${isSelected}>${opt.year}</option>`;
+                                });
 
+                             let seasonOptions = '<option value=""></option>';
+                                $.each(@lastSeasonList, function (_, opt) {
+                                     
+                                    const isSelected = String(opt.seasonName) === String(item.lastSeason ?? '') ? 'selected' : '';
+                                    seasonOptions += `<option value="${opt.seasonId}" ${isSelected}>${opt.seasonName}</option>`;
+                                });
+                            
+                            
                             let row = `
                                 <tr>
-                                    <td>${index + 1}</td>
-                                    <td>${item.productCode}</td>
-                                    <td>${item.productName}</td>
-                                    <td>${item.price}</td>
-                                    <td>
-                                        <button type="button"
-                                            class="btn btn-danger btnDelete">
-                                            Delete
-                                        </button>
+                                    <td class="cic-col-no">${item.no}</td>
+                                    <td><input type="text" class="cic-cell-input" value="${item.lastCatalogPage??''}" aria-label="カタログページ" /></td>
+                                    <td>${item.makerItem}</td>
+                                    <td><input type="text" class="cic-cell-input" value="${item.makerItemForSearch??''}" aria-label="再検索用品番" /></td>
+                                    <td class="cic-col-flag">
+                                        ${!item.itemCD ? '<span class="cic-flag" title="社内品番が見つかりません"><i class="bi bi-x-lg"></i></span>' : ''}                                       
                                     </td>
+                                    <td>r${item.itemCD??''}</td>
+                                    <td class="cic-col-name">${item.itemName??''}</td>
+                                    <td class="text-end">${item.priceWithTax != null && item.priceWithTax !== '' ? Number(item.priceWithTax).toLocaleString('en-US') : ''}</td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.baseUnitCode??''}" aria-label="基本単位コード" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.saleUnitCode??''}" aria-label="販売単位コード" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.taxRateFLG??''}" aria-label="税区分" /></td>
+                                    <td> 
+                                        <select class="cic-cell-input cic-cell-code" aria-label="年度区分">
+                                            ${yearTermOptions}
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="cic-cell-input cic-cell-code" aria-label="シーズン区分">
+                                            ${seasonOptions}
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.sportsCD??''}" aria-label="競技コード" onchange="onSportsCdChange(this)"/></td>
+                                    <td>${item.sportsName??''}</td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.segmentCD??''}" aria-label="分類コード" onchange="onSegmentCdChange(this)" /></td>
+                                    <td>${item.segmentName??''}</td>                                   
                                 </tr>
                             `;
 
-                            $("#tblProductBody").append(row);
+                            $("#tblMakerItem tbody").append(row);
                         });
                     },
 
@@ -353,8 +383,57 @@
                         // }
                     }
                 });
-             })
+             });
 
         });
+
+         function onSportsCdChange(el) {
+            const $input = $(el);
+            const sportsCd = $input.val().trim();
+            const $row = $input.closest('tr'); // Target the current row only
+            const $nameCell = $input.closest('td').next('td'); // Adjacent name cell right next to 競技コード
+           
+            if (!sportsCd) {
+                $nameCell.text('');
+                return;
+            }
+
+            // Example: Look up the sports name and set it in the next <td>
+            $.ajax({
+                url: '@Url.Action("GetSportsNameBySportCD", "ItemImportApi")?sportCD='+sportsCd,
+                type: 'GET',
+                success: function (response) {
+                    $nameCell.text(response?.sportName ?? '');
+                },
+                error: function () {
+                    $nameCell.text('');
+                }
+            });
+        }
+
+         function onSegmentCdChange(el) {
+            const $input = $(el);
+            const segmentsCd = $input.val().trim();
+            const $row = $input.closest('tr'); // Target the current row only
+            const $nameCell = $input.closest('td').next('td'); // Adjacent name cell right next to 競技コード
+
+            if (!segmentsCd) {
+                $nameCell.text('');
+                return;
+            }
+
+            // Example: Look up the sports name and set it in the next <td>
+            $.ajax({
+                url: '@Url.Action("GetSegmentNameBySegmentCD", "ItemImportApi")?segmentCd='+segmentsCd,
+                type: 'GET',
+                success: function (response) {
+                    $nameCell.text(response?.segmentName ?? '');
+                },
+                error: function () {
+                    $nameCell.text('');
+                }
+            });
+        }
+
     </script>
 }
