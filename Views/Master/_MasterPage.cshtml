@@ -83,9 +83,9 @@
                                class="form-control ms-code-input"
                                maxlength="@def.CodeMaxLength"
                                placeholder="@(def.CodePlaceholder == null ? null : L[def.CodePlaceholder])"
-                               data-val="true"
+                               data-val="true"                               
                                data-val-required="@L["{0} is required.", L[def.CodeLabel]]"
-                               readonly="@entry.IsEdit" />
+                               readonly="@entry.IsEdit" required />
                     </div>
                     <span class="field-error" data-valmsg-for="Entry.Code" data-valmsg-replace="true"></span>
                 </div>
@@ -106,7 +106,7 @@
                                maxlength="@def.NameMaxLength"
                                placeholder="@(def.NamePlaceholder != null ? L[def.NamePlaceholder] : L["Up to {0} characters", def.NameMaxLength])"
                                data-val="true"
-                               data-val-required="@L["{0} is required.", L[def.NameLabel]]" />
+                               data-val-required="@L["{0} is required.", L[def.NameLabel]]" required />
                     </div>
                     <span class="field-error" data-valmsg-for="Entry.Name" data-valmsg-replace="true"></span>
                 </div>
