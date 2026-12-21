@@ -195,6 +195,12 @@ text.form-control{
     color: #2b3338;
 }
 
+    /* A value too long for the box ends with "…" (shown in full while typing);
+       the mouse-over tooltip shows all of it (wwwroot/js/ellipsis-title.js) */
+    input.cic-info-input {
+        text-overflow: ellipsis;
+    }
+
     .cic-info-input:focus {
         box-shadow: inset 0 0 0 2px var(--brand-green);
         background-color: #fbfefc;

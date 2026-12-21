@@ -2,7 +2,8 @@
 // TOOLTIP FOR CUT-OFF TEXT ("…")
 //
 // Text that does not fit is cut with "…" by CSS (text-overflow: ellipsis), e.g. the
-// cells of the Form List / User Management / Master lists and the popup tiles.
+// cells of the Form List / User Management / Master lists, the popup tiles, and the
+// Item Import text boxes (ブランド名 etc.; for a text box its value is shown).
 // When the mouse is over such text and it really is cut off, its full text is shown
 // as a tooltip (title). Text that fits gets no tooltip, and a title written in the
 // page by hand is never replaced.
@@ -30,7 +31,9 @@
         if (el.hasAttribute("title") && !el.dataset.autoTitle) return;
 
         const isCut = el.scrollWidth > el.clientWidth + 1;
-        const text = (el.innerText || "").trim();
+        // A text box: its value (it can change, e.g. ブランド名 filled in by the brand search)
+        const isBox = el.tagName === "INPUT" || el.tagName === "TEXTAREA";
+        const text = ((isBox ? el.value : el.innerText) || "").trim();
 
         if (isCut && text) {
             el.title = text;
