@@ -50,6 +50,15 @@ namespace New_ShouhinKanri.Controllers
             return Ok(makers.Select(m => new { m.MakerCd, m.MakerName }));
         }
 
+        // Supplier search popup (Views/Shared/_SupplierSearchModal.cshtml)
+        // type: C = Capital (M_Supplier_C), T = Tennic (M_Supplier_T)
+        [HttpGet("SearchSuppliers")]
+        public async Task<IActionResult> SearchSuppliers(string? type, string? keyword)
+        {
+            var suppliers = await _service.SearchSuppliers(type, keyword);
+            return Ok(suppliers.Select(s => new { s.SupplierCd, s.SupplierName }));
+        }
+
         // ==================================
         // POST: api/ItemImportApi/ExportExcel
         // The table as it is on screen -> .xlsx file (Catalog Item Check: Export button)

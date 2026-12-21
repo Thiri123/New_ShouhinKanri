@@ -183,6 +183,35 @@ text.form-control{
         min-width: 260px;
     }
 
+    /* Brand Code: a 6-character code needs only a short box, so the column is as
+       wide as its "ブランドコード" header. Same width on every Item Import page */
+    .cic-info-table td.cic-info-code {
+        width: 1px;
+        min-width: 0;
+    }
+
+        /* Catalog Item Check: box + search icon (80 + 36px) */
+        .cic-info-table td.cic-info-code .lookup-input > input {
+            width: 80px;
+        }
+
+        /* SKU pages: read-only box, the same 116px */
+        .cic-info-table td.cic-info-code > .cic-info-input {
+            width: 116px;
+        }
+
+    /* Catalog No.: wide enough to show 30 characters, on every Item Import page */
+    .cic-info-table td.cic-info-catalog {
+        width: calc(30ch + 30px);
+        min-width: calc(30ch + 30px);
+    }
+
+    /* Brand Name: the same width on every Item Import page */
+    .cic-info-table td.cic-info-name {
+        width: 200px;
+        min-width: 200px;
+    }
+
 /* Input that fills its cell */
 .cic-info-input {
     width: 100%;

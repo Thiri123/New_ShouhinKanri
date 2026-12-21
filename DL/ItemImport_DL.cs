@@ -11,6 +11,7 @@ namespace New_ShouhinKanri.DL
         Task<MCommonBrand> GetBrandNameByBrandCD(string BrandCD);
         Task<List<MCommonBrand>> SearchBrands(string? keyword, int maxRows);
         Task<List<MMaker>> SearchMakers(string? keyword, int maxRows);
+        Task<List<SupplierSearchItem>> SearchSuppliers(bool tennic, string? keyword, int maxRows);
         Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem);
     }
 
@@ -44,6 +45,28 @@ namespace New_ShouhinKanri.DL
             }
 
             return await query.OrderBy(b => b.BrandCd)
+                              .Take(maxRows)
+                              .ToListAsync();
+        }
+
+        // Supplier search popup: M_Supplier_C (Capital) or M_Supplier_T (Tennic).
+        // Partial match on code or name, deleted suppliers hidden, sorted by code
+        public async Task<List<SupplierSearchItem>> SearchSuppliers(bool tennic, string? keyword, int maxRows)
+        {
+            var query = tennic
+                ? _context.MSupplierTs.AsNoTracking().Where(s => s.DeletedDateTime == null)
+                    .Select(s => new SupplierSearchItem { SupplierCd = s.SupplierCd, SupplierName = s.SupplierName })
+                : _context.MSupplierCs.AsNoTracking().Where(s => s.DeletedDateTime == null)
+                    .Select(s => new SupplierSearchItem { SupplierCd = s.SupplierCd, SupplierName = s.SupplierName });
+
+            var k = keyword?.Trim();
+            if (!string.IsNullOrEmpty(k))
+            {
+                query = query.Where(s => s.SupplierCd.Contains(k) ||
+                                         (s.SupplierName != null && s.SupplierName.Contains(k)));
+            }
+
+            return await query.OrderBy(s => s.SupplierCd)
                               .Take(maxRows)
                               .ToListAsync();
         }

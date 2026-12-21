@@ -1,0 +1,57 @@
+﻿@*
+    Supplier search popup: Capital (M_Supplier_C) or Tennic (M_Supplier_T).
+    Open with a button that has data-supplier-search="C" or "T", and tell the popup which inputs to fill:
+        <button type="button" data-supplier-search="C"
+                data-target-code="#capitalSupplierCd" data-target-name="#capitalName">
+    Script: wwwroot/js/supplier-search.js   Data: GET api/ItemImportApi/SearchSuppliers?type=C|T&keyword=
+    Look: same as the brand popup (brand-search-* classes in Itemmanage.css)
+*@
+<div class="modal fade brand-search-modal" id="supplierSearchModal" tabindex="-1"
+     aria-labelledby="supplierSearchTitle" aria-hidden="true"
+     data-url="@Url.Action("SearchSuppliers", "ItemImportApi")"
+     data-title-c="@L["Supplier Search (Capital)"]"
+     data-title-t="@L["Supplier Search (Tennic)"]"
+     data-text-empty="@L["No matching suppliers."]"
+     data-text-error="@L["Search failed. Please try again."]"
+     data-text-loading="@L["Loading..."]">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-search"></i> <span id="supplierSearchTitle">@L["Supplier Search (Capital)"]</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+
+            <div class="brand-search-bar">
+                <div class="brand-search-input">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="supplierSearchKeyword" autocomplete="off"
+                           placeholder="@L["Search by supplier code or name"]"
+                           aria-label="@L["Search by supplier code or name"]" />
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <table class="brand-search-table">
+                    <thead>
+                        <tr>
+                            <th class="brand-col-radio"><span class="visually-hidden">@L["Select"]</span></th>
+                            <th class="brand-col-code">@L["Supplier Code"]</th>
+                            <th>@L["Supplier Name"]</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplierSearchResults"></tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <span class="brand-search-count" id="supplierSearchCount"></span>
+                <button type="button" class="btn brand-search-cancel" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" class="btn brand-search-ok" id="supplierSearchOk" disabled>
+                    <i class="bi bi-check-lg"></i> @L["Apply"]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

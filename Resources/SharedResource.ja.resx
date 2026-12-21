@@ -1125,6 +1125,21 @@
     <data name="{0}: up to {1} half-width characters (full-width counts as 2)." xml:space="preserve">
     <value>{0}は半角{1}文字以内で入力してください（全角は2文字分）。</value>
   </data>
+    <data name="Tennic" xml:space="preserve">
+    <value>テニック</value>
+  </data>
+    <data name="Supplier Search (Capital)" xml:space="preserve">
+    <value>仕入先検索（キャピタル）</value>
+  </data>
+    <data name="Supplier Search (Tennic)" xml:space="preserve">
+    <value>仕入先検索（テニック）</value>
+  </data>
+    <data name="Search by supplier code or name" xml:space="preserve">
+    <value>仕入先コード・仕入先名で検索</value>
+  </data>
+    <data name="No matching suppliers." xml:space="preserve">
+    <value>該当する仕入先がありません。</value>
+  </data>
     <data name="Up to {0} half-width / {1} full-width characters" xml:space="preserve">
     <value>半角{0}文字／全角{1}文字以内</value>
   </data>
