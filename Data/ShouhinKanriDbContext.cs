@@ -390,13 +390,13 @@ public partial class ShouhinKanriDbContext : DbContext
                 .HasColumnName("FormID");
             entity.Property(e => e.CreatedDateTime).HasColumnType("datetime");
             entity.Property(e => e.DisplayName)
-                .HasMaxLength(500)
+                .HasMaxLength(100)
                 .IsUnicode(false);
             entity.Property(e => e.FormName)
                 .HasMaxLength(100)
                 .IsUnicode(false);
             entity.Property(e => e.Path)
-                .HasMaxLength(500)
+                .HasMaxLength(100)
                 .IsUnicode(false);
         });
 

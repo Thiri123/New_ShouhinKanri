@@ -245,6 +245,8 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/confirm-dialog.js" asp-append-version="true"></script>
     <script src="~/js/message-dialog.js" asp-append-version="true"></script>
+    @* Text boxes with data-max-bytes stop at the varchar column's size (full-width = 2 bytes) *@
+    <script src="~/js/byte-limit.js" asp-append-version="true"></script>
     <link href="~/lib/datatables-bs5/datatables.min.js" asp-append-version="true" />
     @await RenderSectionAsync("Scripts", required: false)
 

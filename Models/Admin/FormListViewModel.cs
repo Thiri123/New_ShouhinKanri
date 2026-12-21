@@ -16,12 +16,12 @@ public class FormEntryViewModel
     public string? FormName { get; set; }
 
     [Required(ErrorMessage = "Display Name is required.")]
-    [StringLength(500, ErrorMessage = "Display Name must be 500 characters or less.")]
+    [StringLength(100, ErrorMessage = "Display Name must be 100 characters or less.")]
     [Display(Name = "Display Name")]
     public string? DisplayName { get; set; }
 
     [Required(ErrorMessage = "Path is required.")]
-    [StringLength(500, ErrorMessage = "Path must be 500 characters or less.")]
+    [StringLength(100, ErrorMessage = "Path must be 100 characters or less.")]
     [RegularExpression(@"^/\S*$", ErrorMessage = "Path must start with \"/\" and contain no spaces (e.g. /Admin/FormList).")]
     [Display(Name = "Path")]
     public string? Path { get; set; }

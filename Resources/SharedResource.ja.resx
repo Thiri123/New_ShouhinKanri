@@ -242,8 +242,8 @@
     <data name="Display Name is required." xml:space="preserve">
     <value>表示名は必須です。</value>
   </data>
-    <data name="Display Name must be 500 characters or less." xml:space="preserve">
-    <value>表示名は500文字以内で入力してください。</value>
+    <data name="Display Name must be 100 characters or less." xml:space="preserve">
+    <value>表示名は100文字以内で入力してください。</value>
   </data>
     <data name="Drag a size or color and drop it where you want it" xml:space="preserve">
     <value>サイズ・カラーをドラッグして、移動したい位置で離してください</value>
@@ -608,8 +608,8 @@
     <data name="Path is required." xml:space="preserve">
     <value>パスは必須です。</value>
   </data>
-    <data name="Path must be 500 characters or less." xml:space="preserve">
-    <value>パスは500文字以内で入力してください。</value>
+    <data name="Path must be 100 characters or less." xml:space="preserve">
+    <value>パスは100文字以内で入力してください。</value>
   </data>
     <data name="Path must start with &quot;/&quot; and contain no spaces (e.g. /Admin/FormList)." xml:space="preserve">
     <value>パスは「/」で始め、空白を含めないでください（例: /Admin/FormList）。</value>
@@ -1121,5 +1121,11 @@
   </data>
     <data name="An error occurred while saving user access." xml:space="preserve">
     <value>ユーザー権限の保存中にエラーが発生しました。</value>
+  </data>
+    <data name="{0}: up to {1} half-width characters (full-width counts as 2)." xml:space="preserve">
+    <value>{0}は半角{1}文字以内で入力してください（全角は2文字分）。</value>
+  </data>
+    <data name="Up to {0} half-width / {1} full-width characters" xml:space="preserve">
+    <value>半角{0}文字／全角{1}文字以内</value>
   </data>
 </root>
