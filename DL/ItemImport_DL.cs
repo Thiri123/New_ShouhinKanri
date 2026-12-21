@@ -9,6 +9,8 @@ namespace New_ShouhinKanri.DL
     public interface IItemImportRepository
     {
         Task<MCommonBrand> GetBrandNameByBrandCD(string BrandCD);
+        Task<List<MCommonBrand>> SearchBrands(string? keyword, int maxRows);
+        Task<List<MMaker>> SearchMakers(string? keyword, int maxRows);
         Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem);
     }
 
@@ -27,6 +29,40 @@ namespace New_ShouhinKanri.DL
         {
             var result = await _context.MCommonBrands.Where(b => b.BrandCd == BrandCD).FirstOrDefaultAsync();
             return result;
+        }
+
+        // Brand search popup: partial match on code or name, sorted by code
+        public async Task<List<MCommonBrand>> SearchBrands(string? keyword, int maxRows)
+        {
+            var query = _context.MCommonBrands.AsNoTracking();
+
+            var k = keyword?.Trim();
+            if (!string.IsNullOrEmpty(k))
+            {
+                query = query.Where(b => b.BrandCd.Contains(k) ||
+                                         (b.BrandName != null && b.BrandName.Contains(k)));
+            }
+
+            return await query.OrderBy(b => b.BrandCd)
+                              .Take(maxRows)
+                              .ToListAsync();
+        }
+
+        // Maker search popup: partial match on code or name, deleted makers hidden, sorted by code
+        public async Task<List<MMaker>> SearchMakers(string? keyword, int maxRows)
+        {
+            var query = _context.MMakers.AsNoTracking().Where(m => m.DeletedDateTime == null);
+
+            var k = keyword?.Trim();
+            if (!string.IsNullOrEmpty(k))
+            {
+                query = query.Where(m => m.MakerCd.Contains(k) ||
+                                         (m.MakerName != null && m.MakerName.Contains(k)));
+            }
+
+            return await query.OrderBy(m => m.MakerCd)
+                              .Take(maxRows)
+                              .ToListAsync();
         }
 
         public async Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem)

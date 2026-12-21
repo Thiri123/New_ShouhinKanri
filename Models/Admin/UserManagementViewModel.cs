@@ -9,6 +9,9 @@ public static class UserRoles
     public const int User = 0;
     public const int Admin = 1;
 
+    // Role claim value of an admin, for [Authorize(Roles = UserRoles.AdminRole)] and User.IsInRole(...)
+    public const string AdminRole = "1";
+
     public static string GetName(int? role) =>
         role == Admin ? "Admin" : "User";
 }
@@ -49,6 +52,10 @@ public class UserManagementViewModel
     public List<UserListModel> Users { get; set; } = new();
 
     public string? Search { get; set; }
+
+    // List order: Sort = userId | userName | role | created, Dir = asc | desc
+    public string Sort { get; set; } = "userId";
+    public string Dir { get; set; } = "asc";
 
     public int Page { get; set; } = 1;
 

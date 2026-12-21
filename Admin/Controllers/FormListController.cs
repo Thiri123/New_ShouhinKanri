@@ -3,9 +3,11 @@ using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.Admin;
 using New_ShouhinKanri.Services.Admin;
-
+using Microsoft.AspNetCore.Authorization;
 namespace New_ShouhinKanri.Admin.Controllers
 {
+    // Admin only (normal users get the Access Denied page)
+    [Authorize(Roles = UserRoles.AdminRole)]
     // URL: /Admin/FormList
     // Views: Admin/Views/FormList/ (table: M_Program)
     [Route("Admin/[controller]")]
@@ -112,8 +114,9 @@ namespace New_ShouhinKanri.Admin.Controllers
             }
             catch (ArgumentException ex)
             {
-                // Keep the user's input on screen
-                ModelState.AddModelError(string.Empty, ex.Message);
+                // Keep the user's input on screen; a field error goes under its text box (like User Management)
+                var key = ex is Services.FieldValidationException fieldError ? "Entry." + fieldError.Field : string.Empty;
+                ModelState.AddModelError(key, ex.Message);
                 var redisplay = BuildModel(await _service.GetFormList(), search, page);
                 redisplay.Entry = entry;
                 return View(ViewPath, redisplay);
@@ -135,13 +138,22 @@ namespace New_ShouhinKanri.Admin.Controllers
         {
             try
             {
-                if (await _service.DeleteForm(id))
+                // Users who had the form in Form Access lose it too
+                int? users = await _service.DeleteForm(id);
+
+                if (users == null)
+                {
+                    TempData["ErrorMessage"] = _L["Form ID {0} was not found.", id].Value;
+                }
+                else if (users == 0)
                 {
                     TempData["Message"] = _L["Form {0} deleted successfully.", id].Value;
                 }
                 else
                 {
-                    TempData["ErrorMessage"] = _L["Form ID {0} was not found.", id].Value;
+                    TempData["Message"] = (users == 1
+                        ? _L["Form {0} deleted. Access was removed from {1} user.", id, users]
+                        : _L["Form {0} deleted. Access was removed from {1} users.", id, users]).Value;
                 }
             }
             catch (ArgumentException ex)

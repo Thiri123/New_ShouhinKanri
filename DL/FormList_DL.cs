@@ -1,6 +1,8 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Data;
 using New_ShouhinKanri.Models;
+using System.Data;
 
 namespace New_ShouhinKanri.DL
 {
@@ -17,9 +19,9 @@ namespace New_ShouhinKanri.DL
 
         Task<bool> UpdateForm(MProgram form);
 
-        Task<bool> DeleteForm(int formId);
-
-        Task<bool> IsFormInUse(int formId);
+        // Deletes the form and its Form Access rows (UserAccessProgram).
+        // Returns how many users lost the form, or null when the form does not exist.
+        Task<int?> DeleteForm(int formId);
     }
 
     public class FormList_DL : IFormListRepository
@@ -89,20 +91,63 @@ namespace New_ShouhinKanri.DL
         // ==================================
         // DELETE FORM
         // ==================================
-        public async Task<bool> DeleteForm(int formId)
+        // One SQL batch in one transaction (one round trip to the remote database):
+        // the form's Form Access rows (all users, deleted users too) and the form
+        // are deleted together, so no access rows are left pointing to a missing form.
+        public async Task<int?> DeleteForm(int formId)
         {
-            var deleted = await _context.MPrograms
-                .Where(f => f.FormId == formId)
-                .ExecuteDeleteAsync();
+            const string sql = """
+                SET NOCOUNT ON;
+                SET XACT_ABORT ON;
 
-            return deleted > 0;
-        }
+                BEGIN TRANSACTION;
 
-        // The form is given to a user in UserAccessProgram
-        public async Task<bool> IsFormInUse(int formId)
-        {
-            return await _context.UserAccessPrograms
-                .AnyAsync(a => a.FormId == formId);
+                DECLARE @Users int =
+                    (SELECT COUNT(DISTINCT UserID) FROM UserAccessProgram WITH (UPDLOCK, HOLDLOCK)
+                     WHERE FormID = @FormId);
+
+                DELETE FROM UserAccessProgram WHERE FormID = @FormId;
+
+                DELETE FROM M_Program WHERE FormID = @FormId;
+
+                IF @@ROWCOUNT = 0
+                BEGIN
+                    -- No such form: keep everything as it was
+                    ROLLBACK TRANSACTION;
+                    SELECT CAST(NULL AS int);
+                    RETURN;
+                END
+
+                COMMIT TRANSACTION;
+
+                SELECT @Users;
+                """;
+
+            var connection = (SqlConnection)_context.Database.GetDbConnection();
+            bool opened = false;
+
+            if (connection.State != ConnectionState.Open)
+            {
+                await connection.OpenAsync();
+                opened = true;
+            }
+
+            try
+            {
+                await using var command = new SqlCommand(sql, connection);
+                command.Parameters.Add(new SqlParameter("@FormId", SqlDbType.Int) { Value = formId });
+
+                var result = await command.ExecuteScalarAsync();
+
+                return result is int users ? users : null;
+            }
+            finally
+            {
+                if (opened)
+                {
+                    await connection.CloseAsync();
+                }
+            }
         }
     }
 }

@@ -152,6 +152,12 @@
     background-color: #eef5ff;
 }
 
+/* e.g. User Access on an /Admin/ form (admin role only) */
+.action-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 .action-edit {
     color: #1d6fd8;
 }
@@ -200,12 +206,128 @@
    Only the user table scrolls, and its header row stays visible.
 ================================= */
 
+/* =================================
+   USER MANAGEMENT - 8 ROW TABLE
+================================= */
+
+/* Page layout */
+.um-page {
+    width: 100%;
+    min-height: 100%;
+}
+
+/* User management card */
+.user-form-card {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    background-color: #ffffff;
+}
+
+/* Table wrapper: show all 8 rows */
+.user-table-wrap {
+    width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    border: 1px solid #e5eaf1;
+    border-radius: 6px;
+}
+
+/* Table */
+.user-table {
+    width: 100%;
+    margin-bottom: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 12px;
+    color: #2b3338;
+}
+
+    /* Header */
+    .user-table thead th {
+        height: 40px;
+        padding: 8px 12px;
+        background-color: #eef2f7;
+        color: #2b3338;
+        font-weight: 700;
+        border-bottom: 1px solid #d5dce6;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    /* Body rows */
+    .user-table tbody tr {
+        height: 42px;
+    }
+
+    /* Body cells */
+    .user-table tbody td {
+        height: 42px;
+        padding: 6px 12px;
+        border-bottom: 1px solid #edf1f6;
+        vertical-align: middle;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Empty rows */
+    .user-table tbody tr.empty-row {
+        height: 42px;
+    }
+
+        .user-table tbody tr.empty-row td {
+            height: 42px;
+            padding: 6px 12px;
+        }
+
+    /* Last row */
+    .user-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    /* Hover */
+    .user-table tbody tr:hover td {
+        background-color: #f8faff;
+    }
+
+    /* Editing row */
+    .user-table tbody tr.editing td {
+        background-color: #eef7f1;
+    }
+
+    /* Sticky header is not necessary when all rows are visible */
+    .user-table thead th {
+        position: static;
+    }
+
+/* Pagination */
+.user-pagination {
+    margin-bottom: 0;
+}
+
+/* Do not limit table height on desktop or mobile */
 @media (min-width: 992px) {
+    .um-page,
+    .user-form-card,
+    .um-list-results,
+    .user-table-wrap {
+        height: auto !important;
+        max-height: none !important;
+        overflow-y: visible !important;
+    }
+}
+
+/*@media (min-width: 992px) {
     .um-page {
         display: flex;
-        flex-direction: column;
+        flex-direction: column;*/
         /* window - header - main padding (1rem top + 1rem bottom) */
-        height: calc(100vh - var(--header-height) - 2rem);
+        /*height: calc(100vh - var(--header-height) - 2rem);
     }
 
         .um-page > * {
@@ -221,11 +343,11 @@
 
             .um-page > .user-form-card > * {
                 flex-shrink: 0;
-            }
+            }*/
 
             /* The list can sit straight in the card (Form List) or inside
                a results wrapper that live search replaces (User Management) */
-            .um-page > .user-form-card > .um-list-results {
+            /*.um-page > .user-form-card > .um-list-results {
                 flex: 1 1 auto;
                 min-height: 0;
                 display: flex;
@@ -253,7 +375,7 @@
             top: 0;
             z-index: 2;
         }
-}
+}*/
 
 
 /* =================================
@@ -274,6 +396,52 @@
 .form-control.fl-path-input {
     font-family: Consolas, "Courier New", monospace;
 }
+
+/* Form ID error on one line (the Form ID column is narrow): no extra height under the inputs */
+.field-error.fl-error-oneline {
+    white-space: nowrap;
+    position: relative;
+    z-index: 1;
+}
+
+/* Phone: the field is full width, so let the message wrap */
+@media (max-width: 767.98px) {
+    .field-error.fl-error-oneline {
+        white-space: normal;
+    }
+}
+
+/* Form List table: full width; narrow ID on the left, Path narrower, Action on the right.
+   Action has no width, so it takes what is left. */
+.fl-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+    .fl-table .fl-col-id {
+        width: 9%;
+    }
+
+    .fl-table .fl-col-name {
+        width: 17%;
+    }
+
+    .fl-table .fl-col-path {
+        width: 24%;
+    }
+
+    .fl-table .fl-col-date {
+        width: 13%;
+    }
+
+    /* Long names / paths wrap instead of pushing the table wider */
+    .fl-table td {
+        overflow-wrap: anywhere;
+    }
+
+    .fl-table .fl-path {
+        max-width: 100%;
+    }
 
 /* =================================
    FORM ACCESS POPUP  ("fa-" classes, User Management)
@@ -507,6 +675,12 @@
         background-color: #eef8f2;
     }
 
+    /* User Access popup: admins open every form, so their tick cannot be changed */
+    .fa-item.fa-locked {
+        cursor: default;
+        opacity: 0.75;
+    }
+
 .fa-item-icon {
     flex: 0 0 34px;
     width: 34px;
@@ -691,4 +865,91 @@
 
 .user-table .ms-col-action {
     width: 110px;
+}
+
+/* Code that cannot change in edit mode: User ID (User Management), Form ID (Form List) */
+#UserID[readonly],
+#Entry_FormId[readonly] {
+    background-color: #e9ecef !important;
+    color: #6c757d;
+    cursor: not-allowed !important;
+    border: 1px solid #ced4da;
+    opacity: 1;
+}
+
+.field-error {
+    display: block;
+    font-size: 11px;
+    color: #e53935;
+    margin-top: 3px;
+}
+
+/* =================================
+   SORTABLE COLUMN HEADERS  (User Management list)
+================================= */
+.sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+    .sort-link:hover {
+        color: var(--brand-green-dark);
+    }
+
+.sort-icon {
+    font-size: 0.72em;
+    opacity: 0.35;
+    transition: opacity 0.15s;
+}
+
+.sort-link:hover .sort-icon {
+    opacity: 0.7;
+}
+
+/* The column the list is ordered by */
+.sort-link.is-active {
+    color: var(--brand-green-dark);
+}
+
+    .sort-link.is-active .sort-icon {
+        opacity: 1;
+        color: var(--brand-green);
+    }
+
+/* =================================
+   COMPACT ERROR BOX  (Form List: server errors such as "Form ID already exists")
+================================= */
+.alert.fl-alert-compact {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 44px 8px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+    .alert.fl-alert-compact > i {
+        margin-top: 1px;
+    }
+
+    .alert.fl-alert-compact strong {
+        white-space: nowrap;
+    }
+
+    .alert.fl-alert-compact .btn-close {
+        padding: 11px 14px;
+        font-size: 11px;
+    }
+
+/* Messages next to the title, no bullets */
+.fl-alert-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }

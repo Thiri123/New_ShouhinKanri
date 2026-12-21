@@ -12,7 +12,11 @@ using New_ShouhinKanri.Services.Auth;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews()
+builder.Services.AddControllersWithViews(options =>
+    {
+        // Form Access: every action checks that the user has the form (Filters/FormAccessFilter.cs)
+        options.Filters.Add<New_ShouhinKanri.Filters.FormAccessFilter>();
+    })
 
     // Admin feature folder: Admin/Views/{controller}/{action}.cshtml
     // ({1} = controller name, {0} = action name)
@@ -47,6 +51,11 @@ builder.Services.AddScoped<IFormListService, FormListService>();
 builder.Services.AddScoped<IFormAccessRepository, FormAccess_DL>();
 builder.Services.AddScoped<IFormAccessService, FormAccessService>();
 
+// Form Access check (menu + every request): Services/Auth/FormAccessChecker.cs
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<FormAccessCacheReset>();
+builder.Services.AddScoped<IFormAccessChecker, FormAccessChecker>();
+
 // Master Data Management (M_CommonBrand, M_Season, M_Supplier_C/T, M_Year, M_Maker)
 builder.Services.AddScoped<IMasterRepository, Master_DL>();
 builder.Services.AddScoped<New_ShouhinKanri.Services.Master.IMasterService, New_ShouhinKanri.Services.Master.MasterService>();
@@ -67,8 +76,42 @@ builder.Services
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+
+        // API calls from JavaScript (/api/...): answer 401/403 instead of sending the login page HTML
+        options.Events.OnRedirectToLogin = context =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api"))
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            else
+                context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api"))
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            else
+                context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
     });
-builder.Services.AddAuthorization();
+
+// Every page and API needs login by default.
+// Open pages are marked [AllowAnonymous] (Login, AccessDenied, Error).
+// Admin pages also need the admin role: [Authorize(Roles = UserRoles.AdminRole)]
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -95,11 +138,12 @@ localization.RequestCultureProviders = new List<Microsoft.AspNetCore.Localizatio
 app.UseRequestLocalization(localization);
 
 app.UseRouting();
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Dashboard}/{action=Index}/{id?}");
+    pattern: "{controller=Auth}/{action=Login}/{id?}");
 
 app.Run();

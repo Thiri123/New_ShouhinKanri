@@ -4,9 +4,12 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.Models.Admin;
 using New_ShouhinKanri.Services.Admin;
+using Microsoft.AspNetCore.Authorization;
 
 namespace New_ShouhinKanri.Admin.Controllers
 {
+    // Admin only (normal users get the Access Denied page)
+    [Authorize(Roles = UserRoles.AdminRole)]
     [Route("Admin/[controller]")]
     public class UserManagementController : Controller
     {
@@ -28,9 +31,10 @@ namespace New_ShouhinKanri.Admin.Controllers
         // ==================================
 
         [HttpGet("")]
-        public async Task<IActionResult> Index(string? search,int page = 1,string? editId = null)
+        public async Task<IActionResult> Index(string? search,int page = 1,string? editId = null,
+                                               string? sort = null, string? dir = null)
         {
-            var model = await BuildModel(search, page);
+            var model = await BuildModel(search, page, sort, dir);
 
             // Load selected user into Entry form
             if (!string.IsNullOrWhiteSpace(editId))
@@ -65,6 +69,7 @@ namespace New_ShouhinKanri.Admin.Controllers
         }
 
         // Save or Update
+
         [HttpPost("Save")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Save(UserManagementViewModel model)
@@ -90,10 +95,38 @@ namespace New_ShouhinKanri.Admin.Controllers
                     _L["Password is required."].Value);
             }
 
+            // Check existing User ID when inserting
+            if (!entry.IsEdit &&
+                !string.IsNullOrWhiteSpace(entry.UserId) &&
+                System.Text.RegularExpressions.Regex.IsMatch(
+                    entry.UserId, @"^[A-Za-z0-9]{4}$"))
+            {
+                var users = await _service.GetUserList();
+
+                bool isDuplicate = users.Any(u =>
+                    string.Equals(
+                        u.UserId,
+                        entry.UserId,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (isDuplicate)
+                {
+                    ModelState.AddModelError(
+                        "Entry.UserId",
+                        _L["This User ID already exists. Please enter a different User ID."].Value);
+                }
+            }
+
+            // If validation fails, return the same page
             if (!ModelState.IsValid)
             {
-                model.Users = await _service.GetUserList();
-                return View(nameof(Index), model);
+                // Rebuild the page with 8-row pagination
+                var pageModel = await BuildModel(model.Search, model.Page, model.Sort, model.Dir);
+
+                // Keep the values entered by the user
+                pageModel.Entry = model.Entry;
+
+                return View(nameof(Index), pageModel);
             }
 
             try
@@ -116,43 +149,19 @@ namespace New_ShouhinKanri.Admin.Controllers
                 }
                 else
                 {
-                    var users = await _service.GetUserList();
-
-                    bool isDuplicate = users.Any(u =>
-                        string.Equals(
-                            u.UserId,
-                            entry.UserId,
-                            StringComparison.OrdinalIgnoreCase));
-
-                    if (isDuplicate)
-                    {
-                        TempData["ErrorMessage"] =
-                            _L["This User ID already exists. Please enter a different User ID."].Value;
-
-                        return RedirectToAction(nameof(Index));
-                    }
                     // INSERT
                     bool result = await _service.M_User_Insert(entry);
+
                     if (result)
                     {
                         TempData["Message"] =
-                           _L["User inserted successfully!"].Value;
+                            _L["User inserted successfully!"].Value;
                     }
                     else
                     {
                         TempData["ErrorMessage"] =
-                           _L["User insertion failed."].Value;
+                            _L["User insertion failed."].Value;
                     }
-                    //if (result == 0)
-                    //{
-                    //    TempData["Message"] =
-                    //        "User inserted successfully!";
-                    //}
-                    //else
-                    //{
-                    //    TempData["ErrorMessage"] =
-                    //        "User insertion failed.";
-                    //}
                 }
             }
             catch (ArgumentException ex)
@@ -167,6 +176,99 @@ namespace New_ShouhinKanri.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        //[HttpPost("Save")]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Save(UserManagementViewModel model)
+        //{
+        //    var entry = model.Entry;
+
+        //    // UserID validation
+        //    if (string.IsNullOrWhiteSpace(entry.UserId) ||
+        //        !System.Text.RegularExpressions.Regex.IsMatch(
+        //            entry.UserId, @"^[A-Za-z0-9]{4}$"))
+        //    {
+        //        ModelState.AddModelError(
+        //            "Entry.UserId",
+        //            _L["User ID must contain exactly 4 letters or numbers."].Value);
+        //    }
+
+        //    // Password required only when inserting
+        //    if (!entry.IsEdit &&
+        //        string.IsNullOrWhiteSpace(entry.Password))
+        //    {
+        //        ModelState.AddModelError(
+        //            "Entry.Password",
+        //            _L["Password is required."].Value);
+        //    }
+
+        //    if (!ModelState.IsValid)
+        //    {
+        //        model.Users = await _service.GetUserList();
+        //        return View(nameof(Index), model);
+        //    }
+
+        //    try
+        //    {
+        //        if (entry.IsEdit)
+        //        {
+        //            // UPDATE
+        //            bool result = await _service.UpdateUser(entry);
+
+        //            if (result)
+        //            {
+        //                TempData["Message"] =
+        //                    _L["User updated successfully!"].Value;
+        //            }
+        //            else
+        //            {
+        //                TempData["ErrorMessage"] =
+        //                    _L["User update failed. User ID was not found."].Value;
+        //            }
+        //        }
+        //        else
+        //        {
+        //            var users = await _service.GetUserList();
+
+        //            bool isDuplicate = users.Any(u =>
+        //                string.Equals(
+        //                    u.UserId,
+        //                    entry.UserId,
+        //                    StringComparison.OrdinalIgnoreCase));
+
+        //            if (isDuplicate)
+        //            {
+        //                TempData["ErrorMessage"] =
+        //                    _L["This User ID already exists. Please enter a different User ID."].Value;
+
+        //                return RedirectToAction(nameof(Index));
+        //            }
+        //            // INSERT
+        //            bool result = await _service.M_User_Insert(entry);
+        //            if (result)
+        //            {
+        //                TempData["Message"] =
+        //                   _L["User inserted successfully!"].Value;
+        //            }
+        //            else
+        //            {
+        //                TempData["ErrorMessage"] =
+        //                   _L["User insertion failed."].Value;
+        //            }
+        //        }
+        //    }
+        //    catch (ArgumentException ex)
+        //    {
+        //        TempData["ErrorMessage"] = ex.Message;
+        //    }
+        //    catch (Exception)
+        //    {
+        //        TempData["ErrorMessage"] =
+        //            _L["An error occurred while saving user information."].Value;
+        //    }
+
+        //    return RedirectToAction(nameof(Index));
+        //}
         // ==================================
         // POST: DELETE USER
         // ==================================
@@ -184,8 +286,17 @@ namespace New_ShouhinKanri.Admin.Controllers
         // ==================================
         // BUILD USER MANAGEMENT PAGE
         // ==================================
-        private async Task<UserManagementViewModel> BuildModel(string? search,int page)
+        private async Task<UserManagementViewModel> BuildModel(string? search,int page,
+                                                               string? sort = null, string? dir = null)
         {
+            // Sort column / direction from the header links (unknown values -> User ID ascending)
+            sort = sort switch
+            {
+                "userName" or "role" or "created" => sort,
+                _ => "userId"
+            };
+            bool desc = string.Equals(dir, "desc", StringComparison.OrdinalIgnoreCase);
+
             var allUsers = await _service.GetUserList();
 
             IEnumerable<UserListModel> query = allUsers;
@@ -227,19 +338,45 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 NextUserId = string.Empty,
 
-                Users = query
-                    .OrderBy(u => u.UserId)
+                Users = ApplySort(query, sort, desc)
                     .Skip((page - 1) * PageSize)
                     .Take(PageSize)
                     .ToList(),
 
                 Search = search,
+                Sort = sort,
+                Dir = desc ? "desc" : "asc",
                 Page = page,
                 PageSize = PageSize,
                 TotalCount = totalCount,
                 FirstItem = firstItem,
                 LastItem = lastItem
             };
+        }
+
+        // List order for the column headers; User ID is the tie-breaker so paging is stable
+        private static IEnumerable<UserListModel> ApplySort(
+            IEnumerable<UserListModel> query, string sort, bool desc)
+        {
+            IOrderedEnumerable<UserListModel> ordered = sort switch
+            {
+                "userName" => desc
+                    ? query.OrderByDescending(u => u.UserName ?? "", StringComparer.OrdinalIgnoreCase)
+                    : query.OrderBy(u => u.UserName ?? "", StringComparer.OrdinalIgnoreCase),
+                "role" => desc
+                    ? query.OrderByDescending(u => u.Role)
+                    : query.OrderBy(u => u.Role),
+                "created" => desc
+                    ? query.OrderByDescending(u => u.CreatedDateTime)
+                    : query.OrderBy(u => u.CreatedDateTime),
+                _ => desc
+                    ? query.OrderByDescending(u => u.UserId ?? "", StringComparer.OrdinalIgnoreCase)
+                    : query.OrderBy(u => u.UserId ?? "", StringComparer.OrdinalIgnoreCase)
+            };
+
+            return sort == "userId"
+                ? ordered
+                : ordered.ThenBy(u => u.UserId ?? "", StringComparer.OrdinalIgnoreCase);
         }
     }
 }

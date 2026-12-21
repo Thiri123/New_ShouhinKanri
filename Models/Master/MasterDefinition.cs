@@ -165,9 +165,47 @@ public static class MasterDefinitions
         CreateTable = (db, def) => new MasterTable<MMaker>(db, def),
     };
 
+    public static readonly MasterDefinition Sport = new()
+    {
+        Key = "Sport",
+        Title = "Sport Master",
+        ItemName = "Sport",
+        Icon = "bi bi-trophy",
+        TableName = "M_Sport",
+        CodeProperty = nameof(MSport.SportCd),
+        CodeLabel = "Sport Code",
+        CodeMaxLength = 13,
+        CodePlaceholder = "Up to 6 characters",
+        NameProperty = nameof(MSport.SportName),
+        NameLabel = "Sport Name",
+        NameMaxLength = 100,
+        SoftDelete = true,
+        HasTimestamps = true,
+        CreateTable = (db, def) => new MasterTable<MSport>(db, def),
+    };
+
+    public static readonly MasterDefinition Segment = new()
+    {
+        Key = "Segment",
+        Title = "Segment Master",
+        ItemName = "Segment",
+        Icon = "bi bi-diagram-3",
+        TableName = "M_Segment",
+        CodeProperty = nameof(MSegment.SegmentCd),
+        CodeLabel = "Segment Code",
+        CodeMaxLength = 13,
+        CodePlaceholder = "Up to 13 characters",
+        NameProperty = nameof(MSegment.SegmentName),
+        NameLabel = "Segment Name",
+        NameMaxLength = 100,
+        SoftDelete = true,
+        HasTimestamps = true,
+        CreateTable = (db, def) => new MasterTable<MSegment>(db, def),
+    };
+
     // Menu order
     public static readonly IReadOnlyList<MasterDefinition> All =
-        new[] { Brand, Season, SupplierC, SupplierT, Year, Maker };
+        new[] { Brand, Season, SupplierC, SupplierT, Year, Maker, Sport, Segment };
 
     public static MasterDefinition? Find(string? key) =>
         All.FirstOrDefault(d => string.Equals(d.Key, key, StringComparison.OrdinalIgnoreCase));

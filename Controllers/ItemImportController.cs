@@ -1,9 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using New_ShouhinKanri.Models.ItemImport;
 
+
 namespace New_ShouhinKanri.Controllers
 {
+    [Authorize]
     public class ItemImportController : Controller
     {
         // Step 1: カタログ品番存在チェック

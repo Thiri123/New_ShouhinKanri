@@ -3,9 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using New_ShouhinKanri.Models.Master;
 using New_ShouhinKanri.Services.Master;
-
+using Microsoft.AspNetCore.Authorization;
 namespace New_ShouhinKanri.Controllers
 {
+    [Authorize]
     // Master Data Management
     // URL: /Master/{Key}  ->  Views/Master/{Key}.cshtml
     //   Brand (M_CommonBrand), Season (M_Season), SupplierC (M_Supplier_C),
@@ -52,6 +53,13 @@ namespace New_ShouhinKanri.Controllers
         public Task<IActionResult> Maker(string? search, int page = 1, string? editId = null) =>
             ShowPage(MasterDefinitions.Maker, search, page, editId);
 
+        [HttpGet("Sport")]
+        public Task<IActionResult> Sport(string? search, int page = 1, string? editId = null) =>
+         ShowPage(MasterDefinitions.Sport, search, page, editId);
+
+        [HttpGet("Segment")]
+        public Task<IActionResult> Segment(string? search, int page = 1, string? editId = null) =>
+           ShowPage(MasterDefinitions.Segment, search, page, editId);
         // ==================================
         // POST: /Master/{key}/Save  (insert or update)
         // ==================================

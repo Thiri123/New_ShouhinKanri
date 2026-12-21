@@ -2,6 +2,25 @@
 
 @{
     ViewData["Title"] = L["User Management"];
+
+    // Column header sort links: click = ascending, click again = descending (back to page 1)
+    string? editingId = Model.Entry.IsEdit ? Model.Entry.UserId : null;
+
+    string SortUrl(string column) =>
+        Url.Action("Index", new
+        {
+            search = Model.Search,
+            sort = column,
+            dir = Model.Sort == column && Model.Dir == "asc" ? "desc" : "asc",
+            editId = editingId
+        }) ?? "#";
+
+    string SortIcon(string column) =>
+        Model.Sort != column ? "bi-arrow-down-up"
+        : Model.Dir == "asc" ? "bi-caret-up-fill" : "bi-caret-down-fill";
+
+    string AriaSort(string column) =>
+        Model.Sort != column ? "none" : Model.Dir == "asc" ? "ascending" : "descending";
 }
 
 @section Styles {
@@ -24,13 +43,13 @@
         </div>
     </div>
 
-    @if (!ViewData.ModelState.IsValid)
+    @* @if (!ViewData.ModelState.IsValid)
     {
         <div class="alert alert-danger alert-dismissible fade show"
              role="alert">
             <strong>@L["Validation Error!"]</strong>
 
-            <div asp-validation-summary="All"></div>
+            <div asp-validation-summary="ModelOnly"></div>
 
             <button type="button"
                     class="btn-close"
@@ -38,21 +57,9 @@
                     aria-label="@L["Close"]">
             </button>
         </div>
-    }
+    } *@
 
-    @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show"
-             role="alert">
-            @TempData["Message"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="@L["Close"]">
-            </button>
-        </div>
-    }
+    @* Success message: shared popup (Views/Shared/_MessageModal.cshtml, TempData["Message"]) *@
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show"
@@ -78,7 +85,8 @@
         </div>
         <form asp-action="Save"
               method="post"
-              autocomplete="off">
+              autocomplete="off"
+              data-no-enter-submit>
 
             @Html.AntiForgeryToken()
 
@@ -87,13 +95,14 @@
             <div class="row g-3">
 
                 <!-- UserID -->
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-2">
                     <label asp-for="Entry.UserId" class="form-label">
                         @L["User ID"] <span class="required">*</span>
                     </label>
 
                     <div class="custom-input">
                         <input asp-for="Entry.UserId"
+                               id="UserID"
                                type="text"
                                class="form-control"
                                maxlength="4"
@@ -106,7 +115,7 @@
                 </div>
 
                 <!-- User Name -->
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-5">
                     <label asp-for="Entry.UserName" class="form-label">
                         @L["User Name"] <span class="required">*</span>
                     </label>
@@ -127,7 +136,7 @@
                 </div>
 
                 <!-- Password -->
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-5">
                     <label asp-for="Entry.Password" class="form-label">
                         @L["Password"]
                         @if (!Model.Entry.IsEdit)
@@ -235,6 +244,10 @@
                            placeholder="@L["Search users..."]"
                            aria-label="@L["Search users"]" />
 
+                    @* Keep the list order while searching *@
+                    <input type="hidden" name="sort" value="@Model.Sort" />
+                    <input type="hidden" name="dir" value="@Model.Dir" />
+
                     <button type="submit" class="btn btn-search" aria-label="@L["Search"]">
                         <i class="bi bi-search"></i>
                     </button>
@@ -244,15 +257,33 @@
         </div>
 
         <div id="userListResults" class="um-list-results">
-        <div class="table-responsive user-table-wrap">
+            <div class="user-table-wrap">
+
+        @* <div class="table-responsive user-table-wrap"> *@
             <table class="table user-table align-middle mb-0">
 
                 <thead>
                     <tr>
-                        <th>@L["User ID"]</th>
-                        <th>@L["User Name"]</th>
-                        <th class="text-center">@L["Role"]</th>
-                        <th class="text-center">@L["Created Date"]</th>
+                        <th aria-sort="@AriaSort("userId")">
+                            <a class="sort-link @(Model.Sort == "userId" ? "is-active" : "")" href="@SortUrl("userId")">
+                                @L["User ID"] <i class="bi @SortIcon("userId") sort-icon"></i>
+                            </a>
+                        </th>
+                        <th aria-sort="@AriaSort("userName")">
+                            <a class="sort-link @(Model.Sort == "userName" ? "is-active" : "")" href="@SortUrl("userName")">
+                                @L["User Name"] <i class="bi @SortIcon("userName") sort-icon"></i>
+                            </a>
+                        </th>
+                        <th class="text-center" aria-sort="@AriaSort("role")">
+                            <a class="sort-link @(Model.Sort == "role" ? "is-active" : "")" href="@SortUrl("role")">
+                                @L["Role"] <i class="bi @SortIcon("role") sort-icon"></i>
+                            </a>
+                        </th>
+                        <th class="text-center" aria-sort="@AriaSort("created")">
+                            <a class="sort-link @(Model.Sort == "created" ? "is-active" : "")" href="@SortUrl("created")">
+                                @L["Created Date"] <i class="bi @SortIcon("created") sort-icon"></i>
+                            </a>
+                        </th>
                         <th class="text-center">@L["Action"]</th>
                     </tr>
                 </thead>
@@ -282,7 +313,7 @@
                             </td>
 
                             <td class="text-center">
-                                @user.CreatedDateTime?.ToString("yyyy-MM-dd HH:mm")
+                                @user.CreatedDateTime?.ToString("yyyy-MM-dd")
                             </td>
 
                             <td class="text-center">
@@ -302,6 +333,8 @@
                                        asp-route-editId="@user.UserId"
                                        asp-route-search="@Model.Search"
                                        asp-route-page="@Model.Page"
+                                       asp-route-sort="@Model.Sort"
+                                       asp-route-dir="@Model.Dir"
                                        class="action-btn action-edit"
                                        title="@L["Edit"]">
                                         <i class="bi bi-pencil-square"></i>
@@ -326,7 +359,12 @@
 
                         </tr>
                     }
-
+                        @for (int i = Model.Users.Count; i < 8; i++)
+                        {
+                            <tr class="empty-row">
+                                <td colspan="5">&nbsp;</td>
+                            </tr>
+                        }
                 </tbody>
             </table>
         </div>
@@ -346,6 +384,8 @@
                            asp-action="Index"
                            asp-route-page="@(Model.Page - 1)"
                            asp-route-search="@Model.Search"
+                           asp-route-sort="@Model.Sort"
+                           asp-route-dir="@Model.Dir"
                            aria-label="@L["Previous"]">
                             <i class="bi bi-chevron-left"></i>
                         </a>
@@ -357,7 +397,9 @@
                             <a class="page-link"
                                asp-action="Index"
                                asp-route-page="@p"
-                               asp-route-search="@Model.Search">@p</a>
+                               asp-route-search="@Model.Search"
+                               asp-route-sort="@Model.Sort"
+                               asp-route-dir="@Model.Dir">@p</a>
                         </li>
                     }
 
@@ -366,6 +408,8 @@
                            asp-action="Index"
                            asp-route-page="@(Model.Page + 1)"
                            asp-route-search="@Model.Search"
+                           asp-route-sort="@Model.Sort"
+                           asp-route-dir="@Model.Dir"
                            aria-label="@L["Next"]">
                             <i class="bi bi-chevron-right"></i>
                         </a>
@@ -503,11 +547,7 @@
                 </text>
             }
 
-            // Delete buttons: ask before submitting (text comes from data-confirm)
-            document.addEventListener("submit", e => {
-                const m = e.target.dataset && e.target.dataset.confirm;
-                if (m && !confirm(m)) e.preventDefault();
-            });
+            // Delete buttons: confirm dialog is shared (wwwroot/js/confirm-dialog.js, text from data-confirm)
 
             (() => {
                 const form = document.getElementById("userSearchForm");
@@ -527,6 +567,9 @@
                     const url = new URL(form.action, window.location.origin);
                     url.searchParams.set("search", input.value.trim());
                     url.searchParams.set("page", "1");
+                    // Keep the column order chosen in the header
+                    url.searchParams.set("sort", form.elements["sort"].value);
+                    url.searchParams.set("dir", form.elements["dir"].value);
 
                     try {
                         const response = await fetch(url, {
@@ -856,27 +899,9 @@
                     }
                 }
 
-                // Same green alert the page shows after saving a user
+                // Same success popup the page shows after saving a user (wwwroot/js/message-dialog.js)
                 function showPageMessage(text) {
-                    document.getElementById("faPageAlert")?.remove();
-
-                    const alert = document.createElement("div");
-                    alert.id = "faPageAlert";
-                    alert.className = "alert alert-success alert-dismissible fade show";
-                    alert.setAttribute("role", "alert");
-
-                    const icon = document.createElement("i");
-                    icon.className = "bi bi-check-circle-fill me-1";
-                    alert.append(icon, document.createTextNode(text));
-
-                    const close = document.createElement("button");
-                    close.type = "button";
-                    close.className = "btn-close";
-                    close.setAttribute("data-bs-dismiss", "alert");
-                    close.setAttribute("aria-label", T.close);
-                    alert.appendChild(close);
-
-                    document.querySelector(".um-page > .user-form-card").before(alert);
+                    if (window.showSuccessMessage) window.showSuccessMessage(text);
                 }
 
                 // ---------- Events ----------

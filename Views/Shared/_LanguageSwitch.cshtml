@@ -4,8 +4,22 @@
 *@
 @{
     var isEnglish = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    // Page to load after switching.
+    // A page shown after a form post (e.g. /Admin/FormList/Save with an input error) has no GET version,
+    // so go back to the page the form was sent from (Referer, same site only). Normal pages: reload as they are.
+    string? reloadUrl = null;
+    if (!HttpMethods.IsGet(Context.Request.Method))
+    {
+        reloadUrl = "/";
+        if (Uri.TryCreate(Context.Request.Headers.Referer.ToString(), UriKind.Absolute, out var referer) &&
+            string.Equals(referer.Authority, Context.Request.Host.Value, StringComparison.OrdinalIgnoreCase))
+        {
+            reloadUrl = referer.PathAndQuery;
+        }
+    }
 }
-<div class="lang-switch" role="group" aria-label="@L["Language"]">
+<div class="lang-switch" role="group" aria-label="@L["Language"]" data-reload-url="@reloadUrl">
     <button type="button"
             class="lang-option @(isEnglish ? "" : "active")"
             data-set-culture="ja"

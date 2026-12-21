@@ -1,15 +1,21 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Data;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Services.Auth;
 using New_ShouhinKanri.ViewModels.Auth;
 using System.Security.Claims;
-using Microsoft.EntityFrameworkCore;
+using New_ShouhinKanri.Filters;
 
 namespace New_ShouhinKanri.Controllers
 {
+
+    [Authorize]
+    // Login / Logout / Access Denied are not forms: no Form Access check
+    [SkipFormAccess]
     public class AuthController : Controller
     {
         private readonly ShouhinKanriDbContext _context;
@@ -23,17 +29,22 @@ namespace New_ShouhinKanri.Controllers
             _passwordService = passwordService;
         }
 
-
+        [AllowAnonymous]
         [HttpGet]
         public IActionResult Login()
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
+
             return View();
         }
 
         // =========================
         // Login - POST
         // =========================
-
+        [AllowAnonymous]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
@@ -123,16 +134,28 @@ namespace New_ShouhinKanri.Controllers
                          ? DateTimeOffset.UtcNow.AddDays(30)
                          : null
                  });
+           
 
+            HttpContext.Session.SetInt32("Role", user.Role ?? 0);
+            
             return RedirectToAction("Index", "Dashboard");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
-            // TODO: sign out once authentication is implemented.
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            HttpContext.Session.Clear();
             return RedirectToAction(nameof(Login));
+        }
+
+        // Logged in, but the page needs a role the user does not have (e.g. admin pages)
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
 
        

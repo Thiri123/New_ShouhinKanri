@@ -1,0 +1,19 @@
+@*
+    Shown when a logged-in user opens a page they cannot use: an admin page without
+    the admin role, or a form not ticked for them in Form Access (Filters/FormAccessFilter.cs).
+    Path set in Program.cs: options.AccessDeniedPath = "/Auth/AccessDenied"
+*@
+@{
+    ViewData["Title"] = L["Access Denied"];
+}
+
+<div class="access-denied">
+    <div class="access-denied-icon">
+        <i class="bi bi-shield-lock-fill"></i>
+    </div>
+    <h2 class="access-denied-title">@L["Access Denied"]</h2>
+    <p class="access-denied-message">@L["You do not have permission to view this page."]</p>
+    <a asp-controller="Dashboard" asp-action="Index" class="btn access-denied-btn">
+        <i class="bi bi-house-door-fill me-1"></i> @L["Back to Dashboard"]
+    </a>
+</div>

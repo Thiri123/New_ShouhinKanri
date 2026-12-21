@@ -1,0 +1,54 @@
+@*
+    Brand search popup (M_CommonBrand).
+    Open with a button that has data-brand-search, and tell the popup which inputs to fill:
+        <button type="button" data-brand-search
+                data-target-code="#BrandCD" data-target-name="#BrandName" data-target-prefix="#BrandPrefix">
+    Script: wwwroot/js/brand-search.js   Data: GET api/ItemImportApi/SearchBrands?keyword=
+*@
+<div class="modal fade brand-search-modal" id="brandSearchModal" tabindex="-1"
+     aria-labelledby="brandSearchTitle" aria-hidden="true"
+     data-url="@Url.Action("SearchBrands", "ItemImportApi")"
+     data-text-empty="@L["No matching brands."]"
+     data-text-error="@L["Search failed. Please try again."]"
+     data-text-loading="@L["Loading..."]">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="brandSearchTitle">
+                    <i class="bi bi-search"></i> @L["Brand Search"]
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+
+            <div class="brand-search-bar">
+                <div class="brand-search-input">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="brandSearchKeyword" autocomplete="off"
+                           placeholder="@L["Search by brand code or name"]"
+                           aria-label="@L["Search by brand code or name"]" />
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <table class="brand-search-table">
+                    <thead>
+                        <tr>
+                            <th class="brand-col-radio"><span class="visually-hidden">@L["Select"]</span></th>
+                            <th class="brand-col-code">@L["Brand Code"]</th>
+                            <th>@L["Brand Name"]</th>
+                        </tr>
+                    </thead>
+                    <tbody id="brandSearchResults"></tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <span class="brand-search-count" id="brandSearchCount"></span>
+                <button type="button" class="btn brand-search-cancel" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" class="btn brand-search-ok" id="brandSearchOk" disabled>
+                    <i class="bi bi-check-lg"></i> @L["Apply"]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

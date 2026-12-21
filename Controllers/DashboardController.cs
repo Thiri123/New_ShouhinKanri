@@ -1,13 +1,17 @@
 ﻿using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using New_ShouhinKanri.Models;
-
+using Microsoft.AspNetCore.Authorization;
+using New_ShouhinKanri.Filters;
 namespace New_ShouhinKanri.Controllers
 {
+    [Authorize]
+    // Every logged-in user can open the Dashboard (it is not a form in Form Access)
+    [SkipFormAccess]
     public class DashboardController : Controller
     {
         private readonly ILogger<DashboardController> _logger;
-
+        
         public DashboardController(ILogger<DashboardController> logger)
         {
             _logger = logger;
@@ -65,6 +69,8 @@ namespace New_ShouhinKanri.Controllers
             };
         }
 
+        // Open without login, so errors before login can still be shown
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
