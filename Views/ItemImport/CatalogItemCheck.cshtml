@@ -146,36 +146,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var row in rows)
-                    {
-                        var notFound = string.IsNullOrEmpty(row.ItemCd);
-                        <tr class="@(notFound ? "cic-row-notfound" : "")">
-                            <td class="cic-col-no">@row.No</td>
-                            <td><input type="text" class="cic-cell-input" value="@row.CatalogPage" aria-label="@L["Catalog Page"]" /></td>
-                            <td>@row.MakerItem</td>
-                            <td><input type="text" class="cic-cell-input" value="@row.ResearchItem" aria-label="@L["Item No. for re-search"]" /></td>
-                            <td class="cic-col-flag">
-                                @if (notFound)
-                                {
-                                    <span class="cic-flag" title="@L["Internal item number not found"]"><i class="bi bi-x-lg"></i></span>
-                                }
-                            </td>
-                            <td>@row.ItemCd</td>
-                            <td class="cic-col-name">@row.ItemName</td>
-                            <td class="text-end">@row.PriceWithTax.ToString("#,0")</td>
-                            <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.BaseUnitCd" aria-label="@L["Base Unit Code"]" /></td>
-                            <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SalesUnitCd" aria-label="@L["Sales Unit Code"]" /></td>
-                            <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.TaxKbn" aria-label="@L["Tax Type"]" /></td>
-                            <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.YearKbn" aria-label="@L["Year Type"]" /></td>
-                            <td>@row.YearName</td>
-                            <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SeasonKbn" aria-label="@L["Season Type"]" /></td>
-                            <td>@row.SeasonName</td>
-                            <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SportsCd" aria-label="@L["Sport Code"]" /></td>
-                            <td>@row.SportsName</td>
-                            <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SegmentCd" aria-label="@L["Category Code"]" /></td>
-                            <td>@row.SegmentName</td>
-                        </tr>
-                    }
+                   
                 </tbody>
             </table>
         </div>
@@ -188,12 +159,11 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
-           
+         
              $("#BrandCD").on("keydown", function (e) {
                 if (e.key === "Enter" || e.which === 13 || e.keyCode === 13) {
                     e.preventDefault();
                 var brandCd = $(this).val();
-
                 if (!brandCd) {
                     $("#BrandName").val("");
                     return;
@@ -203,7 +173,7 @@
                     type: 'GET',
                     success: function (response) {
                         $("#BrandName").val(response.brandName);
-                        $("#BrandPrefix").val(response.brandPrefix);
+                        $("#BrandPrefix").html(response.brandPrefix);
                     },
                     error: function (xhr) {
                         $("#BrandName").val("");
@@ -220,16 +190,42 @@
 
              $("#btnSearch").on("click",function(e){
                 var makeritem = $("#MakerItems").val();
-                var 
+                var brandPrefix=$("#BrandPrefix").html();
+                alert(brandPrefix);
                 if (!makeritem) {                   
                     return;
                 }
 
                  $.ajax({
-                    url: '@Url.Action("GetItemListByMakerItem", "ItemImportApi")?makerItems='+makeritem+'&brandPrefix='+,
+                    url: '@Url.Action("GetItemListByMakerItem", "ItemImportApi")?brandPrefix='+brandPrefix+'&makerItems='+makeritem,
                     type: 'GET',
                     success: function (response) {
-                        console.log(response);
+                      $("#tblProductBody").empty();
+
+                        $.each(response, function (index, item) {
+
+                            let row = `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.productCode}</td>
+                                    <td>${item.productName}</td>
+                                    <td>${item.price}</td>
+                                    <td>
+                                        <button type="button"
+                                            class="btn btn-danger btnDelete">
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+
+                            $("#tblProductBody").append(row);
+                        });
+                    },
+
+                    error: function (xhr) {
+                        alert("Error loading products");
+                        console.log(xhr.responseText);
                     },
                     error: function (xhr) {
                        

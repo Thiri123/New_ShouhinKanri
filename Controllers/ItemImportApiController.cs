@@ -5,6 +5,7 @@ using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Services.Admin;
 using System.Threading.Tasks;
 using New_ShouhinKanri.Models;
+using New_ShouhinKanri.Models.ItemImport;
 
 namespace New_ShouhinKanri.Controllers
 {
@@ -28,13 +29,8 @@ namespace New_ShouhinKanri.Controllers
         [HttpGet("GetItemListByMakerItem")]
         public async Task<IActionResult> GetItemListByMakerItem(string brandPrefix,string makerItems)
         {
-            return Ok();
-            //foreach(string each in makerItems.Split(','))
-            //{
-
-            //}
-            //MCommonBrand brand = await _service.GetBrandNameByBrandCD(makerItems);
-            //return Ok(brand);
+            List<MakerItemList> makerItemList=await _service.GetItemListByMakerItem(brandPrefix,makerItems);
+            return Ok(makerItemList);
         }
     }
 }

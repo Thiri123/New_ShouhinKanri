@@ -20,21 +20,23 @@ namespace New_ShouhinKanri.Models.ItemImport
 
     public class MakerItemList
     {
-        public string No { get; set; } = string.Empty;
-        public string LastCatalogPage { get; set; } = string.Empty;
+        public int No { get; set; }
+        public string? LastCatalogPage { get; set; } = string.Empty;
         public string MakerItem { get; set; } = string.Empty;
-        public string MakerItemForSearch { get; set; } = string.Empty;
-        public string ItemCD { get; set; } = string.Empty;
-        public string ItemName { get; set; } = string.Empty;
-        public double PriceWithTax { get; set; } 
-        public string BaseUnitCode { get; set; } = string.Empty;
-        public string SaleUnitCode { get; set; } = string.Empty;
-        public int TaxRateFLG { get; set; }
-        public string YearID { get; set; } = string.Empty;
-        public string SeasonID { get; set; } = string.Empty;
-        public string SportsCD { get; set; } = string.Empty;
-        public string SportsName { get; set; } = string.Empty;
-        public string SegmentCD { get; set; } = string.Empty;
-        public string SegmentName { get; set; } = string.Empty;
+        public string? MakerItemForSearch { get; set; } = string.Empty;
+        public int ItemExistFLG { get; set; } = 0;
+        public string? ItemCD { get; set; } = string.Empty;
+        public string? ItemName { get; set; } = string.Empty;
+         public double? PriceWithTax { get; set; }
+        public string? BaseUnitCode { get; set; } = string.Empty;
+        public string? SaleUnitCode { get; set; } = string.Empty;
+        public int? TaxRateFLG { get; set; }
+        public string? LastYearTerm { get; set; } = string.Empty;
+        public string? LastSeason { get; set; } = string.Empty;
+        public string? SportsCD { get; set; } = string.Empty;
+        public string? SportsName { get; set; } = string.Empty;
+        public string? SegmentCD { get; set; } = string.Empty;
+        public string? SegmentName { get; set; } = string.Empty;
+        public string? ErrMsg { get; set; } = string.Empty;
     }
 }
