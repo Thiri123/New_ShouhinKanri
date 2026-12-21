@@ -61,8 +61,15 @@ namespace New_ShouhinKanri.Admin.Controllers
 
             if (!model.Entry.IsEdit)
             {
-                // New entry: suggest the next Form ID (the list has every form)
-                model.Entry.FormId = allForms.Count == 0 ? 1 : allForms.Max(f => f.FormId) + 1;
+                // New entry: suggest the next Form ID (the list has every form).
+                // Form IDs are 1-999: past 999, suggest the first free number instead
+                int next = allForms.Count == 0 ? 1 : allForms.Max(f => f.FormId) + 1;
+                if (next > 999)
+                {
+                    var used = allForms.Select(f => f.FormId).ToHashSet();
+                    next = Enumerable.Range(1, 999).FirstOrDefault(id => !used.Contains(id));
+                }
+                model.Entry.FormId = next == 0 ? null : next;
             }
 
             return View(ViewPath, model);

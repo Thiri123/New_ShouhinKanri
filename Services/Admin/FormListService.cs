@@ -107,9 +107,9 @@ namespace New_ShouhinKanri.Services.Admin
 
         private void Validate(FormEntryViewModel m)
         {
-            if (m.FormId is null or < 1)
+            if (m.FormId is null or < 1 or > 999)
             {
-                throw new FieldValidationException(nameof(m.FormId), _L["Form ID must be a number of 1 or more."].Value);
+                throw new FieldValidationException(nameof(m.FormId), _L["Form ID must be a number from 1 to 999."].Value);
             }
 
             if (string.IsNullOrWhiteSpace(m.FormName))

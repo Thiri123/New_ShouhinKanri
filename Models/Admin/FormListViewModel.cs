@@ -6,7 +6,7 @@ namespace New_ShouhinKanri.Models.Admin;
 public class FormEntryViewModel
 {
     [Required(ErrorMessage = "Form ID is required.")]
-    [Range(1, int.MaxValue, ErrorMessage = "Form ID must be a number of 1 or more.")]
+    [Range(1, 999, ErrorMessage = "Form ID must be a number from 1 to 999.")]
     [Display(Name = "Form ID")]
     public int? FormId { get; set; }
 

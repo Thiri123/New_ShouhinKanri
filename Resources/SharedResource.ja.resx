@@ -344,8 +344,8 @@
     <data name="Form ID is required." xml:space="preserve">
     <value>フォームIDは必須です。</value>
   </data>
-    <data name="Form ID must be a number of 1 or more." xml:space="preserve">
-    <value>フォームIDは1以上の数値で入力してください。</value>
+    <data name="Form ID must be a number from 1 to 999." xml:space="preserve">
+    <value>フォームIDは1～999の数値で入力してください。</value>
   </data>
     <data name="Form ID {0} already exists. Please enter a different Form ID." xml:space="preserve">
     <value>フォームID {0} は既に存在します。別のフォームIDを入力してください。</value>

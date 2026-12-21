@@ -66,6 +66,8 @@
                         <input asp-for="Entry.FormId"
                                type="number"
                                min="1"
+                               max="999"
+                               oninput="if (this.value.length > 3) this.value = this.value.slice(0, 3);"
                                class="form-control"
                                placeholder="@L["e.g. {0}", 1]"
                                readonly="@Model.Entry.IsEdit" />
