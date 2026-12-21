@@ -10,7 +10,6 @@ using System.Threading.Tasks;
 using New_ShouhinKanri.Models;
 using Microsoft.AspNetCore.Authorization;
 using New_ShouhinKanri.Filters;
-using New_ShouhinKanri.Models.ItemImport;
 
 namespace New_ShouhinKanri.Controllers
 {
