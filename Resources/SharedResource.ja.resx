@@ -1125,6 +1125,33 @@
     <data name="{0}: up to {1} half-width characters (full-width counts as 2)." xml:space="preserve">
     <value>{0}は半角{1}文字以内で入力してください（全角は2文字分）。</value>
   </data>
+    <data name="Import File" xml:space="preserve">
+    <value>取込ファイル</value>
+  </data>
+    <data name="Select a file (.xlsx / .xls)" xml:space="preserve">
+    <value>ファイルを選択してください（.xlsx / .xls）</value>
+  </data>
+    <data name="Browse" xml:space="preserve">
+    <value>参照</value>
+  </data>
+    <data name="Items set for all rows" xml:space="preserve">
+    <value>一括設定項目</value>
+  </data>
+    <data name="Blank items are not changed." xml:space="preserve">
+    <value>空欄の項目は変更されません。</value>
+  </data>
+    <data name="Supplier C" xml:space="preserve">
+    <value>仕入先C</value>
+  </data>
+    <data name="Supplier T" xml:space="preserve">
+    <value>仕入先T</value>
+  </data>
+    <data name="Please select a file to import." xml:space="preserve">
+    <value>取込ファイルを選択してください。</value>
+  </data>
+    <data name="Only Excel files (.xlsx / .xls) can be imported." xml:space="preserve">
+    <value>Excelファイル（.xlsx / .xls）のみ取込できます。</value>
+  </data>
     <data name="Tennic" xml:space="preserve">
     <value>テニック</value>
   </data>

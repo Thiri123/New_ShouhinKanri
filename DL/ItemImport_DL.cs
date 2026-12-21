@@ -15,6 +15,8 @@ namespace New_ShouhinKanri.DL
         Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem);
         Task<List<MYear>> GetYearList();
         Task<List<MSeason>> GetSeasonList();
+        Task<List<MSport>> GetSportList();
+        Task<List<MSegment>> GetSegmentList();
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
 
@@ -111,6 +113,23 @@ namespace New_ShouhinKanri.DL
             return seasonlist;
         }
 
+
+        // Initial data import popup: 競技 / 分類 choices (deleted ones hidden), sorted by code
+        public async Task<List<MSport>> GetSportList()
+        {
+            return await _context.MSports.AsNoTracking()
+                .Where(x => x.DeletedDateTime == null)
+                .OrderBy(x => x.SportCd)
+                .ToListAsync();
+        }
+
+        public async Task<List<MSegment>> GetSegmentList()
+        {
+            return await _context.MSegments.AsNoTracking()
+                .Where(x => x.DeletedDateTime == null)
+                .OrderBy(x => x.SegmentCd)
+                .ToListAsync();
+        }
 
         public async Task<MSport> GetSportsNameBySportCD(string SportCD)
         {

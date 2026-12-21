@@ -128,7 +128,8 @@
 
                 <div class="cic-actions">
                     @* TODO: connect to ItemImportController actions *@
-                    <button type="button" class="cic-btn cic-btn-outline">
+                    @* Opens the 初期データ取込 popup (_InitialImportModal.cshtml) *@
+                    <button type="button" id="btnInitialImport" class="cic-btn cic-btn-outline">
                         <i class="bi bi-download"></i> @L["Import Initial Data"]
                     </button>
                     <button type="button" class="cic-btn cic-btn-outline">
@@ -182,11 +183,15 @@
 
 <partial name="_BrandSearchModal" />
 <partial name="_MakerSearchModal" />
+<partial name="_SupplierSearchModal" />
+<partial name="_InitialImportModal" />
 
 
 @section Scripts {
     <script src="~/js/brand-search.js" asp-append-version="true"></script>
     <script src="~/js/maker-search.js" asp-append-version="true"></script>
+    <script src="~/js/supplier-search.js" asp-append-version="true"></script>
+    <script src="~/js/initial-import.js" asp-append-version="true"></script>
     <script>
         // Clear button: empties the search conditions (own script block, so it runs on its own)
         document.getElementById("btnClear").addEventListener("click", () => {

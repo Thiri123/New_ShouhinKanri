@@ -1110,3 +1110,94 @@ text.form-control{
 .cnf-matrix .cnf-drop-bottom { box-shadow: inset 0 -3px 0 var(--brand-green); }
 .cnf-matrix .cnf-drop-left   { box-shadow: inset 3px 0 0 var(--brand-green); }
 .cnf-matrix .cnf-drop-right  { box-shadow: inset -3px 0 0 var(--brand-green); }
+
+/* =================================
+   初期データ取込 popup  (Views/ItemImport/_InitialImportModal.cshtml)  "iim-" classes
+   Shell: brand-search-modal (Itemmanage.css)
+================================= */
+
+.iim-modal .modal-dialog {
+    max-width: 560px;
+}
+
+/* .brand-search-modal .modal-body has no padding (its list runs edge to edge): this popup needs room */
+.iim-modal .modal-body.iim-body {
+    padding: 22px 28px 24px;
+    max-height: none;
+}
+
+.iim-section {
+    margin-bottom: 22px;
+}
+
+    .iim-section:last-child {
+        margin-bottom: 0;
+    }
+
+.iim-section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2b3338;
+}
+
+    .iim-section-title > i {
+        color: var(--brand-green);
+    }
+
+.iim-hint {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 400;
+    color: #6b7680;
+}
+
+/* Label | control, full width of the popup */
+.cic-info-table.iim-table {
+    width: 100%;
+}
+
+    .cic-info-table.iim-table th {
+        width: 120px;
+        min-width: 120px;
+        padding: 0 16px;
+    }
+
+    .cic-info-table.iim-table td {
+        min-width: 0;
+    }
+
+    .cic-info-table.iim-table th,
+    .cic-info-table.iim-table td,
+    .cic-info-table.iim-table .cic-info-input {
+        height: 40px;
+    }
+
+    .cic-info-table.iim-table .cic-info-input {
+        padding: 0 14px;
+    }
+
+    .cic-info-table.iim-table .lookup-btn {
+        width: 40px;
+    }
+
+    .cic-info-table.iim-table td.cic-info-ref #iimFileName {
+        font-weight: 400;
+        cursor: pointer;
+    }
+
+/* Room for the arrow, which otherwise sits on the right border */
+.cic-info-table.iim-table select.iim-select {
+    padding-right: 32px;
+    background-position: right 12px center;
+    cursor: pointer;
+}
+
+.iim-error {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #c62828;
+}

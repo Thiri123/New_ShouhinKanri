@@ -954,14 +954,17 @@ body {
             box-shadow: 0 0 0 3px rgba(58, 158, 107, 0.18);
         }
 
+/* The list keeps a margin on each side, in line with the search box above it.
+   The sticky header sticks at the top edge, so rows never show above it */
 .brand-search-modal .modal-body {
-    padding: 0;
+    padding: 12px 20px 14px;
     max-height: 50vh;
 }
 
 .brand-search-table {
     width: 100%;
     border-collapse: collapse;
+    border: 1px solid #e6eaee;
     font-size: 13px;
 }
 

@@ -1,0 +1,165 @@
+﻿@using New_ShouhinKanri.Models
+@*
+    初期データ取込 popup (Catalog Item Check: "Import Initial Data" button, id btnInitialImport).
+    1. Choose the import file (.xlsx / .xls)
+    2. Values set on every row of the result table (blank = not changed):
+       年度 -> 年度区分, シーズン -> シーズン区分, 競技 -> 競技コード, 分類 -> 分類コード
+       ブランド starts as the brand of the search conditions and can be changed in the brand search popup;
+       仕入先C / 仕入先T are chosen in the supplier search popup (Views/Shared/_SupplierSearchModal.cshtml)
+    Script: wwwroot/js/initial-import.js   Look: brand-search-modal (Itemmanage.css) + "iim-" classes (catalogitemcheck.css)
+    data-bs-focus="false": the brand / supplier popups open on top of this one, and two focus traps would fight
+*@
+@{
+    var years = ViewBag.YearList as IEnumerable<MYear> ?? Enumerable.Empty<MYear>();
+    var seasons = ViewBag.SeasonList as IEnumerable<MSeason> ?? Enumerable.Empty<MSeason>();
+    var sports = ViewBag.SportList as IEnumerable<MSport> ?? Enumerable.Empty<MSport>();
+    var segments = ViewBag.SegmentList as IEnumerable<MSegment> ?? Enumerable.Empty<MSegment>();
+}
+<div class="modal fade brand-search-modal iim-modal" id="initialImportModal" tabindex="-1"
+     aria-labelledby="initialImportTitle" aria-hidden="true" data-bs-focus="false"
+     data-text-no-file="@L["Please select a file to import."]"
+     data-text-bad-file="@L["Only Excel files (.xlsx / .xls) can be imported."]">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="initialImportTitle">
+                    <i class="bi bi-download"></i> @L["Import Initial Data"]
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+
+            <div class="modal-body iim-body">
+
+                <!-- 1. Import file -->
+                <div class="iim-section">
+                    <div class="iim-section-title"><i class="bi bi-file-earmark-excel"></i> @L["Import File"] <span class="cic-required">*</span></div>
+                    <table class="cic-info-table iim-table">
+                        <tr>
+                            <td class="cic-info-ref">
+                                <div class="lookup-input">
+                                    <input type="text" class="cic-info-input" id="iimFileName" readonly
+                                           placeholder="@L["Select a file (.xlsx / .xls)"]" aria-label="@L["Import File"]" />
+                                    <input type="file" id="iimFile" class="d-none"
+                                           accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" />
+                                    <button type="button" class="lookup-btn iim-browse" id="iimBrowse"
+                                            title="@L["Browse"]" aria-label="@L["Browse"]">
+                                        <i class="bi bi-folder2-open"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                    <div class="iim-error" id="iimFileError" role="alert"></div>
+                </div>
+
+                <!-- 2. Values set on every row -->
+                <div class="iim-section">
+                    <div class="iim-section-title">
+                        <i class="bi bi-ui-checks-grid"></i> @L["Items set for all rows"]
+                        <span class="iim-hint">@L["Blank items are not changed."]</span>
+                    </div>
+                    <table class="cic-info-table iim-table">
+                        <tr>
+                            <th scope="row"><label for="iimBrand">@L["Brand"]</label></th>
+                            <td class="cic-info-ref">
+                                <div class="lookup-input">
+                                    <input type="text" class="cic-info-input" id="iimBrand" readonly tabindex="-1" />
+                                    <input type="hidden" id="iimBrandCd" />
+                                    @* Brand search popup: Views/Shared/_BrandSearchModal.cshtml *@
+                                    <button type="button" class="lookup-btn" data-brand-search
+                                            data-target-code="#iimBrandCd" data-target-name="#iimBrand"
+                                            title="@L["Brand Search"]" aria-label="@L["Brand Search"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="iimYear">@L["Year"]</label></th>
+                            <td>
+                                <select class="cic-info-input iim-select" id="iimYear">
+                                    <option value=""></option>
+                                    @foreach (var y in years)
+                                    {
+                                        <option value="@y.Id">@y.Year</option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="iimSeason">@L["Season"]</label></th>
+                            <td>
+                                <select class="cic-info-input iim-select" id="iimSeason">
+                                    <option value=""></option>
+                                    @foreach (var s in seasons)
+                                    {
+                                        <option value="@s.SeasonId">@s.SeasonName</option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="iimSport">@L["Sport"]</label></th>
+                            <td>
+                                <select class="cic-info-input iim-select" id="iimSport">
+                                    <option value=""></option>
+                                    @foreach (var s in sports)
+                                    {
+                                        <option value="@s.SportCd">@s.SportCd @s.SportName</option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="iimSegment">@L["Category"]</label></th>
+                            <td>
+                                <select class="cic-info-input iim-select" id="iimSegment">
+                                    <option value=""></option>
+                                    @foreach (var s in segments)
+                                    {
+                                        <option value="@s.SegmentCd">@s.SegmentCd @s.SegmentName</option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="iimSupplierCName">@L["Supplier C"]</label></th>
+                            <td class="cic-info-ref">
+                                <div class="lookup-input">
+                                    <input type="text" class="cic-info-input" id="iimSupplierCName" readonly tabindex="-1" />
+                                    <input type="hidden" id="iimSupplierCCd" />
+                                    <button type="button" class="lookup-btn" data-supplier-search="C"
+                                            data-target-code="#iimSupplierCCd" data-target-name="#iimSupplierCName"
+                                            title="@L["Supplier Search (Capital)"]" aria-label="@L["Supplier Search (Capital)"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><label for="iimSupplierTName">@L["Supplier T"]</label></th>
+                            <td class="cic-info-ref">
+                                <div class="lookup-input">
+                                    <input type="text" class="cic-info-input" id="iimSupplierTName" readonly tabindex="-1" />
+                                    <input type="hidden" id="iimSupplierTCd" />
+                                    <button type="button" class="lookup-btn" data-supplier-search="T"
+                                            data-target-code="#iimSupplierTCd" data-target-name="#iimSupplierTName"
+                                            title="@L["Supplier Search (Tennic)"]" aria-label="@L["Supplier Search (Tennic)"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn brand-search-cancel" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" class="btn brand-search-ok" id="iimOk">
+                    <i class="bi bi-download"></i> @L["Import"]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
