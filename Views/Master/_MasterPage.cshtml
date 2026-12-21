@@ -9,6 +9,18 @@
     var def = Model.Definition;
     var entry = Model.Entry;
     var columnCount = 3 + (def.HasExtra ? 1 : 0) + (def.HasTimestamps ? 1 : 0);
+
+    // Text box limits: maxlength = characters (never more than the column),
+    // data-max-bytes = the varchar column's bytes (wwwroot/js/byte-limit.js: full-width = 2)
+    int MaxChars(int defined, ColumnLimit? column) => column == null ? defined : Math.Min(defined, column.MaxLength);
+    string? MaxBytes(ColumnLimit? column) => column?.CountsBytes == true ? column.MaxLength.ToString() : null;
+
+    var nameMax = MaxChars(def.NameMaxLength, Model.NameColumn);
+    var namePlaceholder = def.NamePlaceholder != null
+        ? L[def.NamePlaceholder].Value
+        : Model.NameColumn?.CountsBytes == true
+            ? L["Up to {0} half-width / {1} full-width characters", nameMax, nameMax / 2].Value
+            : L["Up to {0} characters", nameMax].Value;
 }
 
 <div class="page-background um-page">
@@ -29,17 +41,7 @@
         </div>
     </div>
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-            {
-                <span>@error.ErrorMessage</span>
-            }
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
-        </div>
-    }
+    @* Input errors show under each text box on one line (fl-error-oneline), like Form List *@
 
     @* Success message: shared popup (Views/Shared/_MessageModal.cshtml, TempData["Message"]) *@
 
@@ -81,13 +83,14 @@
                                name="Entry.Code"
                                value="@entry.Code"
                                class="form-control ms-code-input"
-                               maxlength="@def.CodeMaxLength"
+                               maxlength="@MaxChars(def.CodeMaxLength, Model.CodeColumn)"
+                               data-max-bytes="@MaxBytes(Model.CodeColumn)"
                                placeholder="@(def.CodePlaceholder == null ? null : L[def.CodePlaceholder])"
                                data-val="true"                               
                                data-val-required="@L["{0} is required.", L[def.CodeLabel]]"
                                readonly="@entry.IsEdit" required />
                     </div>
-                    <span class="field-error" data-valmsg-for="Entry.Code" data-valmsg-replace="true"></span>
+                    @Html.ValidationMessage("Entry.Code", null, new { @class = "field-error fl-error-oneline" })
                 </div>
 
                 <!-- Name -->
@@ -103,12 +106,13 @@
                                name="Entry.Name"
                                value="@entry.Name"
                                class="form-control"
-                               maxlength="@def.NameMaxLength"
-                               placeholder="@(def.NamePlaceholder != null ? L[def.NamePlaceholder] : L["Up to {0} characters", def.NameMaxLength])"
+                               maxlength="@nameMax"
+                               data-max-bytes="@MaxBytes(Model.NameColumn)"
+                               placeholder="@namePlaceholder"
                                data-val="true"
                                data-val-required="@L["{0} is required.", L[def.NameLabel]]" required />
                     </div>
-                    <span class="field-error" data-valmsg-for="Entry.Name" data-valmsg-replace="true"></span>
+                    @Html.ValidationMessage("Entry.Name", null, new { @class = "field-error fl-error-oneline" })
                 </div>
 
                 @if (def.HasExtra)
@@ -121,9 +125,11 @@
                                    name="Entry.Extra"
                                    value="@entry.Extra"
                                    class="form-control ms-code-input"
-                                   maxlength="@def.ExtraMaxLength"
+                                   maxlength="@MaxChars(def.ExtraMaxLength, Model.ExtraColumn)"
+                                   data-max-bytes="@MaxBytes(Model.ExtraColumn)"
                                    placeholder="@(def.ExtraPlaceholder == null ? null : L[def.ExtraPlaceholder])" />
                         </div>
+                        @Html.ValidationMessage("Entry.Extra", null, new { @class = "field-error fl-error-oneline" })
                     </div>
                 }
 
@@ -146,6 +152,18 @@
                 </div>
 
             </div>
+
+            @* Fallback only: an error that belongs to no text box (compact red box, like Form List),
+               e.g. the database refused the values *@
+            @if (ViewData.ModelState.TryGetValue(string.Empty, out var formError) && formError.Errors.Count > 0)
+            {
+                <div class="alert alert-danger alert-dismissible fade show fl-alert-compact mt-3 mb-0" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <strong>@L["Validation Error!"]</strong>
+                    <div asp-validation-summary="ModelOnly" class="fl-alert-list"></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="@L["Close"]"></button>
+                </div>
+            }
 
             @if (entry.IsEdit)
             {

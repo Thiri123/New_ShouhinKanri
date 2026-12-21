@@ -66,6 +66,8 @@
                         <input asp-for="Entry.FormId"
                                type="number"
                                min="1"
+                               max="999"
+                               oninput="if (this.value.length > 3) this.value = this.value.slice(0, 3);"
                                class="form-control"
                                placeholder="@L["e.g. {0}", 1]"
                                readonly="@Model.Entry.IsEdit" />
@@ -85,9 +87,12 @@
                         <span class="input-group-text">
                             <i class="bi bi-window"></i>
                         </span>
+                        @* data-max-bytes stops at the byte size (full-width = 2). All three are limited to 100
+                           (the M_Program columns are varchar(100) / varchar(500)) *@
                         <input asp-for="Entry.FormName"
                                class="form-control"
                                maxlength="100"
+                               data-max-bytes="100"
                                placeholder="@L["e.g. {0}", "FormList"]" />
                     </div>
 
@@ -106,7 +111,8 @@
                         </span>
                         <input asp-for="Entry.DisplayName"
                                class="form-control"
-                               maxlength="500"
+                               maxlength="100"
+                               data-max-bytes="100"
                                placeholder="@L["Name shown in the menu"]" />
                     </div>
 
@@ -125,7 +131,8 @@
                         </span>
                         <input asp-for="Entry.Path"
                                class="form-control fl-path-input"
-                               maxlength="500"
+                               maxlength="100"
+                               data-max-bytes="100"
                                placeholder="@L["e.g. {0}", "/Admin/FormList"]" />
                     </div>
 

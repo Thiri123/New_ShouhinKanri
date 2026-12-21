@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Data;
 using New_ShouhinKanri.Models.Master;
 using System.Reflection;
+using System.Text;
 
 namespace New_ShouhinKanri.DL
 {
@@ -14,9 +15,32 @@ namespace New_ShouhinKanri.DL
         NotFound        // update: no such (active) row
     }
 
+    // Length of text as SQL Server stores it
+    public static class DbText
+    {
+        // varchar columns hold Japanese text as Shift_JIS (code page 932):
+        // half-width characters take 1 byte, full-width characters 2 bytes
+        private static readonly Encoding ShiftJis = CreateShiftJis();
+
+        private static Encoding CreateShiftJis()
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding(932);
+        }
+
+        public static int ByteCount(string value) => ShiftJis.GetByteCount(value);
+    }
+
     // One master table. Made by MasterDefinition.CreateTable.
     public interface IMasterTable
     {
+        // Checks a value against its column's size in the database (from the EF model).
+        // null: it fits. varchar counts bytes (full-width = 2), nvarchar counts characters.
+        ColumnLimit? Overflow(string property, string? value);
+
+        // The column's size in the database (null: no limit known). Used for the text boxes.
+        ColumnLimit? Limit(string property);
+
         Task<MasterPageResult> Search(string? keyword, int page, int pageSize);
 
         Task<MasterRow?> Get(string code);
@@ -43,6 +67,27 @@ namespace New_ShouhinKanri.DL
         {
             _db = db;
             _def = def;
+        }
+
+        public ColumnLimit? Limit(string property)
+        {
+            var column = _db.Model.FindEntityType(typeof(T))?.FindProperty(property);
+            var max = column?.GetMaxLength();
+            if (column == null || max == null) return null;
+
+            // IsUnicode() == false: varchar (bytes). true or not set: nvarchar (characters)
+            return new ColumnLimit(max.Value, column.IsUnicode() == false);
+        }
+
+        public ColumnLimit? Overflow(string property, string? value)
+        {
+            if (string.IsNullOrEmpty(value)) return null;
+
+            var limit = Limit(property);
+            if (limit == null) return null;
+
+            int length = limit.CountsBytes ? DbText.ByteCount(value) : value.Length;
+            return length > limit.MaxLength ? limit : null;
         }
 
         // Rows that are not deleted

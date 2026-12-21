@@ -117,6 +117,15 @@ namespace New_ShouhinKanri.Admin.Controllers
                 }
             }
 
+            // M_User.UserName is varchar(200): a full-width character takes 2 bytes
+            if (!string.IsNullOrWhiteSpace(entry.UserName) &&
+                New_ShouhinKanri.DL.DbText.ByteCount(entry.UserName.Trim()) > 200)
+            {
+                ModelState.AddModelError(
+                    "Entry.UserName",
+                    _L["{0}: up to {1} half-width characters (full-width counts as 2).", _L["User Name"], 200].Value);
+            }
+
             // If validation fails, return the same page
             if (!ModelState.IsValid)
             {

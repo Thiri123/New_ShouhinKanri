@@ -12,6 +12,9 @@ public class MasterEntry
     public bool IsEdit { get; set; }
 }
 
+// A column's size in the database. CountsBytes: varchar (a full-width character takes 2).
+public sealed record ColumnLimit(int MaxLength, bool CountsBytes);
+
 // One row of the list
 public class MasterRow
 {
@@ -44,6 +47,11 @@ public class MasterPageViewModel
     public required MasterDefinition Definition { get; init; }
 
     public MasterEntry Entry { get; set; } = new();
+
+    // Column sizes in the database, for the text boxes (maxlength / data-max-bytes)
+    public ColumnLimit? CodeColumn { get; set; }
+    public ColumnLimit? NameColumn { get; set; }
+    public ColumnLimit? ExtraColumn { get; set; }
 
     public List<MasterRow> Rows { get; set; } = new();
 
