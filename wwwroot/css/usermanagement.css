@@ -439,8 +439,14 @@
         overflow-wrap: anywhere;
     }
 
+    /* A long path ends with "…" inside its badge (an inline-block is not cut by the
+       cell's own "…"); the mouse-over tooltip shows all of it (wwwroot/js/ellipsis-title.js) */
     .fl-table .fl-path {
         max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        vertical-align: middle;
     }
 
 /* =================================
@@ -843,15 +849,21 @@
    MASTER DATA  ("ms-" classes, Views/Master/_MasterPage.cshtml)
 ================================= */
 
-/* Codes: monospace so similar codes are easy to tell apart */
+/* Codes: monospace so similar codes are easy to tell apart.
+   A code too long for a narrow column ends with "…" inside its badge (tooltip: ellipsis-title.js) */
 .ms-code {
     display: inline-block;
+    max-width: 100%;
     padding: 1px 8px;
     border-radius: 4px;
     background-color: #f2f4f6;
     color: #1f2427;
     font-family: Consolas, "Courier New", monospace;
     font-size: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: middle;
 }
 
 .form-control.ms-code-input {
