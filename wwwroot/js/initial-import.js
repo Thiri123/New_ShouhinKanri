@@ -2,7 +2,9 @@
 //  - Opened by the "Import Initial Data" button (#btnInitialImport)
 //  - 取込: checks the file, then sets 年度 / シーズン / 競技 / 分類 on every row of the
 //    result table (#tblMakerItem). Blank items are not changed.
-//  - The brand / supplier search popups can open on top of this one (stacking handled below)
+//  - Every item is chosen in a search popup (brand / lookup / supplier), which opens on
+//    top of this one (stacking handled below); × clears an item
+//  - A value in a row that is not in the list (e.g. a deleted season) is left as it is
 (() => {
     const modalEl = document.getElementById("initialImportModal");
     const openBtn = document.getElementById("btnInitialImport");
@@ -20,6 +22,7 @@
         $("iimBrandCd").value = ($("BrandCD")?.value || "").trim();
         $("iimBrand").value = ($("BrandName")?.value || "").trim();
         $("iimBrand").removeAttribute("title");
+        $("iimBrand").dispatchEvent(new Event("change"));   // shows / hides its × button
         showFileError("");
         modal.show();
     });
@@ -62,10 +65,10 @@
         // TODO: send the file (and the codes #iimBrandCd / #iimSupplierCCd / #iimSupplierTCd)
         // to the server and fill the table from it. For now only the bulk values are applied.
         applyToRows({
-            year: $("iimYear").value,
-            season: $("iimSeason").value,
-            sport: $("iimSport").value,
-            segment: $("iimSegment").value
+            year: $("iimYearCd").value,
+            season: $("iimSeasonCd").value,
+            sport: $("iimSportCd").value,
+            segment: $("iimSegmentCd").value
         });
         modal.hide();
     });
@@ -87,12 +90,28 @@
         if (!value) return;   // blank = not changed
         const el = tr.querySelector(selector);
         if (!el || el.value === value) return;
+        // A <select> without that choice would end up blank: leave it as it is
+        if (el instanceof HTMLSelectElement && !Array.from(el.options).some(o => o.value === value)) return;
         el.value = value;
         el.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
+    // ---------- × (clear) buttons: shown only while the item has a value ----------
+    modalEl.querySelectorAll(".iim-clear").forEach(btn => {
+        const [code, name] = btn.dataset.clear.split(",").map(sel => modalEl.querySelector(sel));
+        const refresh = () => btn.classList.toggle("d-none", !name.value);
+
+        name.addEventListener("change", refresh);   // the search popups fire change on apply
+        btn.addEventListener("click", () => {
+            code.value = "";
+            name.value = "";
+            name.removeAttribute("title");
+            refresh();
+        });
+    });
+
     // ---------- Brand / supplier popups on top of this one ----------
-    ["brandSearchModal", "supplierSearchModal"].forEach(id => {
+    ["brandSearchModal", "lookupSearchModal", "supplierSearchModal"].forEach(id => {
         const innerEl = document.getElementById(id);
         if (!innerEl) return;
         let stacked = false;

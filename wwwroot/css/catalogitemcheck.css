@@ -1189,12 +1189,17 @@ text.form-control{
         cursor: pointer;
     }
 
-/* Room for the arrow, which otherwise sits on the right border */
-.cic-info-table.iim-table select.iim-select {
-    padding-right: 32px;
-    background-position: right 12px center;
-    cursor: pointer;
+/* × (clear) button next to 🔍: quiet grey, red on hover */
+.cic-info-table.iim-table .lookup-btn.iim-clear {
+    background-color: transparent;
+    color: #8a959d;
 }
+
+    .cic-info-table.iim-table .lookup-btn.iim-clear:hover,
+    .cic-info-table.iim-table .lookup-btn.iim-clear:focus-visible {
+        background-color: #fdecea;
+        color: #c62828;
+    }
 
 .iim-error {
     margin-top: 6px;

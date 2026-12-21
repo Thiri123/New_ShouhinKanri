@@ -59,6 +59,22 @@ namespace New_ShouhinKanri.Controllers
             return Ok(suppliers.Select(s => new { s.SupplierCd, s.SupplierName }));
         }
 
+        // Lookup popup (Views/Shared/_LookupSearchModal.cshtml)
+        // type: year (M_Year), season (M_Season), sport (M_Sport), segment (M_Segment)
+        [HttpGet("SearchLookup")]
+        public async Task<IActionResult> SearchLookup(string? type, string? keyword)
+        {
+            try
+            {
+                var items = await _service.SearchLookup(type, keyword);
+                return Ok(items.Select(x => new { x.Code, x.Name }));
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
+        }
+
         // ==================================
         // POST: api/ItemImportApi/ExportExcel
         // The table as it is on screen -> .xlsx file (Catalog Item Check: Export button)

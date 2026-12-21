@@ -1152,6 +1152,27 @@
     <data name="Only Excel files (.xlsx / .xls) can be imported." xml:space="preserve">
     <value>Excelファイル（.xlsx / .xls）のみ取込できます。</value>
   </data>
+    <data name="Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
+    <data name="Year Search" xml:space="preserve">
+    <value>年度検索</value>
+  </data>
+    <data name="Season Search" xml:space="preserve">
+    <value>シーズン検索</value>
+  </data>
+    <data name="Sport Search" xml:space="preserve">
+    <value>競技検索</value>
+  </data>
+    <data name="Category Search" xml:space="preserve">
+    <value>分類検索</value>
+  </data>
+    <data name="Search by code or name" xml:space="preserve">
+    <value>コード・名称で検索</value>
+  </data>
+    <data name="No matching data." xml:space="preserve">
+    <value>該当するデータがありません。</value>
+  </data>
     <data name="Tennic" xml:space="preserve">
     <value>テニック</value>
   </data>

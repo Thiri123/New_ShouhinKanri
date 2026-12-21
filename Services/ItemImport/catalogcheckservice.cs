@@ -17,8 +17,7 @@ namespace New_ShouhinKanri.Services.Admin
         Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem);
         Task<List<MYear>> GetYearList();
         Task<List<MSeason>> GetSeasonList();
-        Task<List<MSport>> GetSportList();
-        Task<List<MSegment>> GetSegmentList();
+        Task<List<LookupItem>> SearchLookup(string? type, string? keyword);
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
     }
@@ -92,11 +91,19 @@ namespace New_ShouhinKanri.Services.Admin
         }
 
         // ==================================
-        // Initial data import popup: 競技 (M_Sport) / 分類 (M_Segment) choices
+        // Lookup popup (max 100 rows): type year / season / sport / segment
         // ==================================
-        public Task<List<MSport>> GetSportList() => _repo.GetSportList();
+        public static readonly string[] LookupTypes = { "year", "season", "sport", "segment" };
 
-        public Task<List<MSegment>> GetSegmentList() => _repo.GetSegmentList();
+        public async Task<List<LookupItem>> SearchLookup(string? type, string? keyword)
+        {
+            var t = (type ?? "").Trim().ToLowerInvariant();
+            if (!LookupTypes.Contains(t))
+            {
+                throw new ArgumentException("Unknown lookup type.", nameof(type));
+            }
+            return await _repo.SearchLookup(t, keyword, 100);
+        }
 
 
 

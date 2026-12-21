@@ -15,8 +15,7 @@ namespace New_ShouhinKanri.DL
         Task<List<MakerItemList>> GetItemListByMakerItem(string BrandPrefix, string MakerItem);
         Task<List<MYear>> GetYearList();
         Task<List<MSeason>> GetSeasonList();
-        Task<List<MSport>> GetSportList();
-        Task<List<MSegment>> GetSegmentList();
+        Task<List<LookupItem>> SearchLookup(string type, string? keyword, int maxRows);
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
 
@@ -109,26 +108,41 @@ namespace New_ShouhinKanri.DL
 
         public async Task<List<MSeason>> GetSeasonList()
         {
-            List<MSeason> seasonlist = await _context.MSeasons.OrderBy(x => x.SeasonId).ToListAsync();
+            // Deleted seasons are not offered
+            List<MSeason> seasonlist = await _context.MSeasons
+                .Where(x => x.DeletedDateTime == null)
+                .OrderBy(x => x.SeasonId).ToListAsync();
             return seasonlist;
         }
 
 
-        // Initial data import popup: 競技 / 分類 choices (deleted ones hidden), sorted by code
-        public async Task<List<MSport>> GetSportList()
+        // Lookup popup (年度 / シーズン / 競技 / 分類): code + name of one master.
+        // Partial match on code or name, deleted rows hidden, sorted by code.
+        // type: year (M_Year), season (M_Season), sport (M_Sport), segment (M_Segment)
+        public async Task<List<LookupItem>> SearchLookup(string type, string? keyword, int maxRows)
         {
-            return await _context.MSports.AsNoTracking()
-                .Where(x => x.DeletedDateTime == null)
-                .OrderBy(x => x.SportCd)
-                .ToListAsync();
-        }
+            IQueryable<LookupItem> query = type switch
+            {
+                "year" => _context.MYears.AsNoTracking().Where(x => x.DeletedDateTime == null)
+                    .Select(x => new LookupItem { Code = x.Id, Name = x.Year }),
+                "season" => _context.MSeasons.AsNoTracking().Where(x => x.DeletedDateTime == null)
+                    .Select(x => new LookupItem { Code = x.SeasonId, Name = x.SeasonName }),
+                "sport" => _context.MSports.AsNoTracking().Where(x => x.DeletedDateTime == null)
+                    .Select(x => new LookupItem { Code = x.SportCd, Name = x.SportName }),
+                "segment" => _context.MSegments.AsNoTracking().Where(x => x.DeletedDateTime == null)
+                    .Select(x => new LookupItem { Code = x.SegmentCd, Name = x.SegmentName }),
+                _ => throw new ArgumentException("Unknown lookup type: " + type, nameof(type))
+            };
 
-        public async Task<List<MSegment>> GetSegmentList()
-        {
-            return await _context.MSegments.AsNoTracking()
-                .Where(x => x.DeletedDateTime == null)
-                .OrderBy(x => x.SegmentCd)
-                .ToListAsync();
+            var k = keyword?.Trim();
+            if (!string.IsNullOrEmpty(k))
+            {
+                query = query.Where(x => x.Code.Contains(k) || (x.Name != null && x.Name.Contains(k)));
+            }
+
+            return await query.OrderBy(x => x.Code)
+                              .Take(maxRows)
+                              .ToListAsync();
         }
 
         public async Task<MSport> GetSportsNameBySportCD(string SportCD)

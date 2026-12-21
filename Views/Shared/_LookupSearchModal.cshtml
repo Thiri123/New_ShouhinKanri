@@ -1,0 +1,60 @@
+﻿@*
+    Lookup popup: 年度 (M_Year), シーズン (M_Season), 競技 (M_Sport), 分類 (M_Segment). Deleted rows are not listed.
+    Open with a button that has data-lookup-search="year" | "season" | "sport" | "segment",
+    and tell the popup which inputs to fill:
+        <button type="button" data-lookup-search="season"
+                data-target-code="#SeasonCd" data-target-name="#SeasonName">
+    Script: wwwroot/js/lookup-search.js   Data: GET api/ItemImportApi/SearchLookup?type=&keyword=
+    Look: same as the brand popup (brand-search-* classes in Itemmanage.css)
+*@
+<div class="modal fade brand-search-modal" id="lookupSearchModal" tabindex="-1"
+     aria-labelledby="lookupSearchTitle" aria-hidden="true"
+     data-url="@Url.Action("SearchLookup", "ItemImportApi")"
+     data-title-year="@L["Year Search"]"
+     data-title-season="@L["Season Search"]"
+     data-title-sport="@L["Sport Search"]"
+     data-title-segment="@L["Category Search"]"
+     data-text-empty="@L["No matching data."]"
+     data-text-error="@L["Search failed. Please try again."]"
+     data-text-loading="@L["Loading..."]">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-search"></i> <span id="lookupSearchTitle">@L["Year Search"]</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+
+            <div class="brand-search-bar">
+                <div class="brand-search-input">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="lookupSearchKeyword" autocomplete="off"
+                           placeholder="@L["Search by code or name"]"
+                           aria-label="@L["Search by code or name"]" />
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <table class="brand-search-table">
+                    <thead>
+                        <tr>
+                            <th class="brand-col-radio"><span class="visually-hidden">@L["Select"]</span></th>
+                            <th class="brand-col-code">@L["Code"]</th>
+                            <th>@L["Name"]</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lookupSearchResults"></tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <span class="brand-search-count" id="lookupSearchCount"></span>
+                <button type="button" class="btn brand-search-cancel" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="button" class="btn brand-search-ok" id="lookupSearchOk" disabled>
+                    <i class="bi bi-check-lg"></i> @L["Apply"]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

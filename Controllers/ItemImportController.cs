@@ -21,9 +21,6 @@ namespace New_ShouhinKanri.Controllers
         {
             ViewBag.YearList = await _service.GetYearList();
             ViewBag.SeasonList=await _service.GetSeasonList();
-            // Initial data import popup (Views/ItemImport/_InitialImportModal.cshtml)
-            ViewBag.SportList = await _service.GetSportList();
-            ViewBag.SegmentList = await _service.GetSegmentList();
             return View();
         }
 

@@ -921,9 +921,9 @@ body {
         filter: invert(1) grayscale(100%) brightness(200%);
     }
 
+/* No line under the search box: the list below has its own frame */
 .brand-search-bar {
     padding: 14px 20px 10px;
-    border-bottom: 1px solid #e6eaee;
 }
 
 .brand-search-input {
@@ -955,9 +955,10 @@ body {
         }
 
 /* The list keeps a margin on each side, in line with the search box above it.
-   The sticky header sticks at the top edge, so rows never show above it */
+   No top padding: the sticky header sticks below the top padding, so with padding
+   the rows would scroll through the gap above the header */
 .brand-search-modal .modal-body {
-    padding: 12px 20px 14px;
+    padding: 0 20px 14px;
     max-height: 50vh;
 }
 

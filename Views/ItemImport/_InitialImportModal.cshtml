@@ -1,20 +1,14 @@
-﻿@using New_ShouhinKanri.Models
-@*
+﻿@*
     初期データ取込 popup (Catalog Item Check: "Import Initial Data" button, id btnInitialImport).
     1. Choose the import file (.xlsx / .xls)
-    2. Values set on every row of the result table (blank = not changed):
+    2. Values set on every row of the result table (blank = not changed; × clears a value):
        年度 -> 年度区分, シーズン -> シーズン区分, 競技 -> 競技コード, 分類 -> 分類コード
        ブランド starts as the brand of the search conditions and can be changed in the brand search popup;
-       仕入先C / 仕入先T are chosen in the supplier search popup (Views/Shared/_SupplierSearchModal.cshtml)
+       年度 / シーズン / 競技 / 分類 are chosen in the lookup popup (Views/Shared/_LookupSearchModal.cshtml),
+       仕入先C / 仕入先T in the supplier search popup (Views/Shared/_SupplierSearchModal.cshtml)
     Script: wwwroot/js/initial-import.js   Look: brand-search-modal (Itemmanage.css) + "iim-" classes (catalogitemcheck.css)
-    data-bs-focus="false": the brand / supplier popups open on top of this one, and two focus traps would fight
+    data-bs-focus="false": the search popups open on top of this one, and two focus traps would fight
 *@
-@{
-    var years = ViewBag.YearList as IEnumerable<MYear> ?? Enumerable.Empty<MYear>();
-    var seasons = ViewBag.SeasonList as IEnumerable<MSeason> ?? Enumerable.Empty<MSeason>();
-    var sports = ViewBag.SportList as IEnumerable<MSport> ?? Enumerable.Empty<MSport>();
-    var segments = ViewBag.SegmentList as IEnumerable<MSegment> ?? Enumerable.Empty<MSegment>();
-}
 <div class="modal fade brand-search-modal iim-modal" id="initialImportModal" tabindex="-1"
      aria-labelledby="initialImportTitle" aria-hidden="true" data-bs-focus="false"
      data-text-no-file="@L["Please select a file to import."]"
@@ -65,6 +59,10 @@
                                 <div class="lookup-input">
                                     <input type="text" class="cic-info-input" id="iimBrand" readonly tabindex="-1" />
                                     <input type="hidden" id="iimBrandCd" />
+                                    <button type="button" class="lookup-btn iim-clear d-none" data-clear="#iimBrandCd,#iimBrand"
+                                            title="@L["Clear"]" aria-label="@L["Clear"]">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
                                     @* Brand search popup: Views/Shared/_BrandSearchModal.cshtml *@
                                     <button type="button" class="lookup-btn" data-brand-search
                                             data-target-code="#iimBrandCd" data-target-name="#iimBrand"
@@ -75,51 +73,75 @@
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="iimYear">@L["Year"]</label></th>
-                            <td>
-                                <select class="cic-info-input iim-select" id="iimYear">
-                                    <option value=""></option>
-                                    @foreach (var y in years)
-                                    {
-                                        <option value="@y.Id">@y.Year</option>
-                                    }
-                                </select>
+                            <th scope="row"><label for="iimYearName">@L["Year"]</label></th>
+                            <td class="cic-info-ref">
+                                <div class="lookup-input">
+                                    <input type="text" class="cic-info-input" id="iimYearName" readonly tabindex="-1" />
+                                    <input type="hidden" id="iimYearCd" />
+                                    <button type="button" class="lookup-btn iim-clear d-none" data-clear="#iimYearCd,#iimYearName"
+                                            title="@L["Clear"]" aria-label="@L["Clear"]">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                    <button type="button" class="lookup-btn" data-lookup-search="year"
+                                            data-target-code="#iimYearCd" data-target-name="#iimYearName"
+                                            title="@L["Year Search"]" aria-label="@L["Year Search"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="iimSeason">@L["Season"]</label></th>
-                            <td>
-                                <select class="cic-info-input iim-select" id="iimSeason">
-                                    <option value=""></option>
-                                    @foreach (var s in seasons)
-                                    {
-                                        <option value="@s.SeasonId">@s.SeasonName</option>
-                                    }
-                                </select>
+                            <th scope="row"><label for="iimSeasonName">@L["Season"]</label></th>
+                            <td class="cic-info-ref">
+                                <div class="lookup-input">
+                                    <input type="text" class="cic-info-input" id="iimSeasonName" readonly tabindex="-1" />
+                                    <input type="hidden" id="iimSeasonCd" />
+                                    <button type="button" class="lookup-btn iim-clear d-none" data-clear="#iimSeasonCd,#iimSeasonName"
+                                            title="@L["Clear"]" aria-label="@L["Clear"]">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                    <button type="button" class="lookup-btn" data-lookup-search="season"
+                                            data-target-code="#iimSeasonCd" data-target-name="#iimSeasonName"
+                                            title="@L["Season Search"]" aria-label="@L["Season Search"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="iimSport">@L["Sport"]</label></th>
-                            <td>
-                                <select class="cic-info-input iim-select" id="iimSport">
-                                    <option value=""></option>
-                                    @foreach (var s in sports)
-                                    {
-                                        <option value="@s.SportCd">@s.SportCd @s.SportName</option>
-                                    }
-                                </select>
+                            <th scope="row"><label for="iimSportName">@L["Sport"]</label></th>
+                            <td class="cic-info-ref">
+                                <div class="lookup-input">
+                                    <input type="text" class="cic-info-input" id="iimSportName" readonly tabindex="-1" />
+                                    <input type="hidden" id="iimSportCd" />
+                                    <button type="button" class="lookup-btn iim-clear d-none" data-clear="#iimSportCd,#iimSportName"
+                                            title="@L["Clear"]" aria-label="@L["Clear"]">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                    <button type="button" class="lookup-btn" data-lookup-search="sport"
+                                            data-target-code="#iimSportCd" data-target-name="#iimSportName"
+                                            title="@L["Sport Search"]" aria-label="@L["Sport Search"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="iimSegment">@L["Category"]</label></th>
-                            <td>
-                                <select class="cic-info-input iim-select" id="iimSegment">
-                                    <option value=""></option>
-                                    @foreach (var s in segments)
-                                    {
-                                        <option value="@s.SegmentCd">@s.SegmentCd @s.SegmentName</option>
-                                    }
-                                </select>
+                            <th scope="row"><label for="iimSegmentName">@L["Category"]</label></th>
+                            <td class="cic-info-ref">
+                                <div class="lookup-input">
+                                    <input type="text" class="cic-info-input" id="iimSegmentName" readonly tabindex="-1" />
+                                    <input type="hidden" id="iimSegmentCd" />
+                                    <button type="button" class="lookup-btn iim-clear d-none" data-clear="#iimSegmentCd,#iimSegmentName"
+                                            title="@L["Clear"]" aria-label="@L["Clear"]">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                    <button type="button" class="lookup-btn" data-lookup-search="segment"
+                                            data-target-code="#iimSegmentCd" data-target-name="#iimSegmentName"
+                                            title="@L["Category Search"]" aria-label="@L["Category Search"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr>
@@ -128,6 +150,10 @@
                                 <div class="lookup-input">
                                     <input type="text" class="cic-info-input" id="iimSupplierCName" readonly tabindex="-1" />
                                     <input type="hidden" id="iimSupplierCCd" />
+                                    <button type="button" class="lookup-btn iim-clear d-none" data-clear="#iimSupplierCCd,#iimSupplierCName"
+                                            title="@L["Clear"]" aria-label="@L["Clear"]">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
                                     <button type="button" class="lookup-btn" data-supplier-search="C"
                                             data-target-code="#iimSupplierCCd" data-target-name="#iimSupplierCName"
                                             title="@L["Supplier Search (Capital)"]" aria-label="@L["Supplier Search (Capital)"]">
@@ -142,6 +168,10 @@
                                 <div class="lookup-input">
                                     <input type="text" class="cic-info-input" id="iimSupplierTName" readonly tabindex="-1" />
                                     <input type="hidden" id="iimSupplierTCd" />
+                                    <button type="button" class="lookup-btn iim-clear d-none" data-clear="#iimSupplierTCd,#iimSupplierTName"
+                                            title="@L["Clear"]" aria-label="@L["Clear"]">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
                                     <button type="button" class="lookup-btn" data-supplier-search="T"
                                             data-target-code="#iimSupplierTCd" data-target-name="#iimSupplierTName"
                                             title="@L["Supplier Search (Tennic)"]" aria-label="@L["Supplier Search (Tennic)"]">
