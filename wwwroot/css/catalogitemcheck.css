@@ -505,6 +505,48 @@ text.form-control{
         box-shadow: 0 0 0 3px #3a9e6b26;
     }
 
+    /* Input error (wwwroot/js/sku-cell-check.js) */
+    .cic-cell-input.sku-cell-invalid {
+        border-color: #d32f2f;
+        background-color: #fff5f5;
+    }
+
+        .cic-cell-input.sku-cell-invalid:focus {
+            box-shadow: 0 0 0 3px #d32f2f26;
+        }
+
+/* Error message under the box (shown on hover / focus) */
+.sku-cell-tip {
+    position: fixed;
+    z-index: 1080;
+    max-width: 280px;
+    padding: 4px 9px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #ffffff;
+    background-color: #d32f2f;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px #00000033;
+    pointer-events: none;
+}
+
+    .sku-cell-tip::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: -5px;
+        border: 5px solid transparent;
+        border-top: 0;
+        border-bottom-color: #d32f2f;
+    }
+
+    .sku-cell-tip.sku-cell-tip-above::before {
+        top: auto;
+        bottom: -5px;
+        border-top: 5px solid #d32f2f;
+        border-bottom: 0;
+    }
+
 .cic-cell-code {
     min-width: 52px;
     text-align: center;

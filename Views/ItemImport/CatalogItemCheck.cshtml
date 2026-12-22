@@ -147,7 +147,7 @@
 
         <!-- Result table -->
         <div class="cic-table-wrap">
-            <table class="cic-table" id="tblMakerItem">
+            <table class="cic-table" id="tblMakerItem" data-sku-check>
                 <thead>
                     <tr>
                         <th class="cic-col-no">No</th>
@@ -186,6 +186,7 @@
 <partial name="_SupplierSearchModal" />
 <partial name="_LookupSearchModal" />
 <partial name="_InitialImportModal" />
+<partial name="_SkuCellMessages" />
 
 
 @section Scripts {
@@ -194,6 +195,7 @@
     <script src="~/js/supplier-search.js" asp-append-version="true"></script>
     <script src="~/js/lookup-search.js" asp-append-version="true"></script>
     <script src="~/js/initial-import.js" asp-append-version="true"></script>
+    <script src="~/js/sku-cell-check.js" asp-append-version="true"></script>
     <script>
         // Clear button: empties the search conditions (own script block, so it runs on its own)
         document.getElementById("btnClear").addEventListener("click", () => {
@@ -344,18 +346,18 @@
                             let row = `
                                 <tr>
                                     <td class="cic-col-no">${item.no}</td>
-                                    <td><input type="text" class="cic-cell-input" value="${item.lastCatalogPage??''}" aria-label="カタログページ" /></td>
+                                    <td><input type="text" class="cic-cell-input" value="${item.lastCatalogPage??''}" data-max-bytes="50" aria-label="カタログページ" /></td>
                                     <td>${item.makerItem}</td>
-                                    <td><input type="text" class="cic-cell-input" value="${item.makerItemForSearch??''}" aria-label="再検索用品番" /></td>
+                                    <td><input type="text" class="cic-cell-input" value="${item.makerItemForSearch??''}" data-max-bytes="50" data-check="hankaku" aria-label="再検索用品番" /></td>
                                     <td class="cic-col-flag">
                                         ${!item.itemCD ? '<span class="cic-flag" title="社内品番が見つかりません"><i class="bi bi-x-lg"></i></span>' : ''}                                       
                                     </td>
                                     <td>r${item.itemCD??''}</td>
                                     <td class="cic-col-name">${item.itemName??''}</td>
                                     <td class="text-end">${item.priceWithTax != null && item.priceWithTax !== '' ? Number(item.priceWithTax).toLocaleString('en-US') : ''}</td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.baseUnitCode??''}" aria-label="基本単位コード" /></td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.saleUnitCode??''}" aria-label="販売単位コード" /></td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.taxRateFLG??''}" aria-label="税区分" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.baseUnitCode??''}" maxlength="2" data-check="code" aria-label="基本単位コード" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.saleUnitCode??''}" maxlength="2" data-check="code" aria-label="販売単位コード" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.taxRateFLG??''}" maxlength="2" data-check="code" aria-label="税区分" /></td>
                                     <td> 
                                         <select class="cic-cell-input cic-cell-code" aria-label="年度区分">
                                             ${yearTermOptions}
@@ -366,15 +368,17 @@
                                             ${seasonOptions}
                                         </select>
                                     </td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.sportsCD??''}" aria-label="競技コード" onchange="onSportsCdChange(this)"/></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.sportsCD??''}" maxlength="6" data-check="code" aria-label="競技コード" onchange="onSportsCdChange(this)"/></td>
                                     <td>${item.sportsName??''}</td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.segmentCD??''}" aria-label="分類コード" onchange="onSegmentCdChange(this)" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.segmentCD??''}" maxlength="6" data-check="code" aria-label="分類コード" onchange="onSegmentCdChange(this)" /></td>
                                     <td>${item.segmentName??''}</td>                                   
                                 </tr>
                             `;
 
                             $("#tblMakerItem tbody").append(row);
                         });
+                        // Mark values from the database that break the input rules (sku-cell-check.js)
+                        SkuCellCheck.markAll(document.getElementById("tblMakerItem"));
                     },
 
                     error: function (xhr) {

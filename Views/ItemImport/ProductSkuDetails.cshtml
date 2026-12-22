@@ -99,7 +99,7 @@
             </div>
 
             <div class="cic-table-wrap psd-table-wrap">
-                <table class="cic-table psd-table">
+                <table class="cic-table psd-table" data-sku-check>
                     <thead>
                         <!-- Column groups -->
                         <tr class="psd-group-row">
@@ -162,31 +162,31 @@
                                 <td class="psd-col-ref">@row.SalesAdminCd</td>
                                 <td class="psd-col-ref text-center">@row.CatalogPage</td>
                                 <td class="psd-col-ref">@row.MakerItem</td>
-                                <td><input type="text" class="cic-cell-input psd-cell-item" value="@row.ItemCd" aria-label="@L["Internal Item No."]" /></td>
-                                <td><input type="text" class="cic-cell-input psd-cell-web" value="@row.ItemName" aria-label="@L["Product Name"]" /></td>
-                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.SizeName" maxlength="32" aria-label="@L["Size Name"]" /></td>
-                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.ColorName" maxlength="32" aria-label="@L["Color Name"]" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-item" value="@row.ItemCd" data-max-bytes="50" data-check="hankaku" aria-label="@L["Internal Item No."]" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-web" value="@row.ItemName" data-max-bytes="100" aria-label="@L["Product Name"]" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.SizeName" data-max-bytes="32" aria-label="@L["Size Name"]" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.ColorName" data-max-bytes="32" aria-label="@L["Color Name"]" /></td>
                                 <td>
                                     <input type="text" class="cic-cell-input psd-cell-jan @(tempJan ? "psd-jan-temp" : "")"
-                                           value="@row.JanCd" maxlength="13" aria-label="JANCD"
+                                           value="@row.JanCd" maxlength="13" inputmode="numeric" data-check="jan" aria-label="JANCD"
                                            title="@(tempJan ? L["Temporary JAN"].Value : "")" />
                                 </td>
-                                <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SportsCd" aria-label="@L["Sport Code"]" /></td>
+                                <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SportsCd" maxlength="6" data-check="code" aria-label="@L["Sport Code"]" /></td>
                                 <td class="psd-col-ref">@row.SportsName</td>
-                                <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SegmentCd" aria-label="@L["Category Code"]" /></td>
+                                <td><input type="text" class="cic-cell-input cic-cell-code" value="@row.SegmentCd" maxlength="6" data-check="code" aria-label="@L["Category Code"]" /></td>
                                 <td class="psd-col-ref">@row.SegmentName</td>
-                                <td class="psd-col-web"><input type="text" class="cic-cell-input psd-cell-web" value="@row.WebItemName" aria-label="@L["Web Product Name"]" /></td>
-                                <td><input type="date" class="cic-cell-input psd-cell-date" value="@Date(row.ReleaseDate)" aria-label="@L["Release Date"]" /></td>
-                                <td><input type="date" class="cic-cell-input psd-cell-date" value="@Date(row.SalesStartDate)" aria-label="@L["Sales Start Date"]" /></td>
-                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.NoticeNo" aria-label="@L["Notice No."]" /></td>
-                                <td><input type="date" class="cic-cell-input psd-cell-date" value="@Date(row.NoticeDate)" aria-label="@L["Notice Date"]" /></td>
+                                <td class="psd-col-web"><input type="text" class="cic-cell-input psd-cell-web" value="@row.WebItemName" data-max-bytes="100" aria-label="@L["Web Product Name"]" /></td>
+                                <td><input type="date" class="cic-cell-input psd-cell-date" min="1900-01-01" max="9999-12-31" data-check="date" value="@Date(row.ReleaseDate)" aria-label="@L["Release Date"]" /></td>
+                                <td><input type="date" class="cic-cell-input psd-cell-date" min="1900-01-01" max="9999-12-31" data-check="date" value="@Date(row.SalesStartDate)" aria-label="@L["Sales Start Date"]" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-sm" value="@row.NoticeNo" data-max-bytes="1000" aria-label="@L["Notice No."]" /></td>
+                                <td><input type="date" class="cic-cell-input psd-cell-date" min="1900-01-01" max="9999-12-31" data-check="date" value="@Date(row.NoticeDate)" aria-label="@L["Notice Date"]" /></td>
                                 <td class="psd-col-ref">@row.RegisteredNote</td>
                                 <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.AddedNote" aria-label="@L["Remarks Added This Time"]" /></td>
                                 <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.ChangedNote" aria-label="@L["Remarks After Change"]" /></td>
                                 <td class="psd-col-ref">@row.RegisteredCatalog</td>
-                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.AddedCatalog" aria-label="@L["Added Catalog Info"]" /></td>
-                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.ChangedCatalog" aria-label="@L["Catalog Info After Change"]" /></td>
-                                <td><input type="date" class="cic-cell-input psd-cell-date" value="@Date(row.ApprovalDate)" aria-label="@L["Approval Date"]" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.AddedCatalog" data-max-bytes="50" aria-label="@L["Added Catalog Info"]" /></td>
+                                <td><input type="text" class="cic-cell-input psd-cell-note" value="@row.ChangedCatalog" data-max-bytes="50" aria-label="@L["Catalog Info After Change"]" /></td>
+                                <td><input type="date" class="cic-cell-input psd-cell-date" min="1900-01-01" max="9999-12-31" data-check="date" value="@Date(row.ApprovalDate)" aria-label="@L["Approval Date"]" /></td>
                             </tr>
                         }
                     </tbody>
@@ -215,7 +215,9 @@
 </div>
 
 <partial name="_SupplierSearchModal" />
+<partial name="_SkuCellMessages" />
 
 @section Scripts {
     <script src="~/js/supplier-search.js" asp-append-version="true"></script>
+    <script src="~/js/sku-cell-check.js" asp-append-version="true"></script>
 }

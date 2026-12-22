@@ -1194,4 +1194,31 @@
     <data name="Up to {0} half-width / {1} full-width characters" xml:space="preserve">
     <value>半角{0}文字／全角{1}文字以内</value>
   </data>
+    <data name="Enter half-width digits only." xml:space="preserve">
+    <value>半角数字で入力してください。</value>
+  </data>
+    <data name="JANCD must be 8 or 13 digits." xml:space="preserve">
+    <value>JANCDは8桁または13桁で入力してください。</value>
+  </data>
+    <data name="Enter half-width letters and digits only." xml:space="preserve">
+    <value>半角英数字で入力してください。</value>
+  </data>
+    <data name="Enter up to {0} characters." xml:space="preserve">
+    <value>{0}文字以内で入力してください。</value>
+  </data>
+    <data name="Enter half-width characters only." xml:space="preserve">
+    <value>半角文字で入力してください。</value>
+  </data>
+    <data name="Enter a valid date." xml:space="preserve">
+    <value>正しい日付を入力してください。</value>
+  </data>
+    <data name="Enter the amount in half-width digits." xml:space="preserve">
+    <value>金額は半角数字で入力してください。</value>
+  </data>
+    <data name="Enter a number from 0 to 100 (up to 1 decimal place)." xml:space="preserve">
+    <value>0～100の数値（小数点以下1桁まで）で入力してください。</value>
+  </data>
+    <data name="Too long. Up to {0} bytes (full-width characters count as 2)." xml:space="preserve">
+    <value>{0}バイト以内で入力してください（全角は2バイト）。</value>
+  </data>
 </root>
