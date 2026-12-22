@@ -320,15 +320,24 @@
                                 <td class="text-center">
                                     <div class="table-actions">
 
-                                        <!-- Opens the Form Access popup (script below) -->
-                                        <button type="button"
-                                                class="action-btn action-access"
-                                                data-access-user-id="@user.UserId"
-                                                data-access-user-name="@user.UserName"
-                                                data-access-user-role="@L[UserRoles.GetName(user.Role)]"
-                                                title="@L["Form Access"]">
-                                            <i class="bi bi-file-lock"></i>
-                                        </button>
+                                        @if (user.Role == UserRoles.Admin)
+                                        {
+                                            @* An admin opens every form, so Form Access has nothing to set.
+                                               An empty slot keeps Edit / Delete in line with the other rows *@
+                                            <span class="action-btn action-placeholder" aria-hidden="true"></span>
+                                        }
+                                        else
+                                        {
+                                            <!-- Opens the Form Access popup (script below) -->
+                                            <button type="button"
+                                                    class="action-btn action-access"
+                                                    data-access-user-id="@user.UserId"
+                                                    data-access-user-name="@user.UserName"
+                                                    data-access-user-role="@L[UserRoles.GetName(user.Role)]"
+                                                    title="@L["Form Access"]">
+                                                <i class="bi bi-file-lock"></i>
+                                            </button>
+                                        }
 
                                         <a asp-action="Index"
                                            asp-route-editId="@user.UserId"
