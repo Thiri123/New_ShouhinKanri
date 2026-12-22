@@ -190,8 +190,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         }
 
-        allowSubmitOnce = true;
-        form.requestSubmit();
+        HTMLFormElement.prototype.submit.call(form);
     });
 
 
