@@ -9,6 +9,7 @@ namespace New_ShouhinKanri.Models.ItemImport
         public string BrandCD { get; set; } = string.Empty;
         public string BrandName { get; set;} = string.Empty;
         [Required(ErrorMessage ="Maker Items is required.")]
+        [StringLength(2000, ErrorMessage = "Maker items must be 2000 characters or less.")]
         public string MakerItems { get; set; } = string.Empty;
 
         [Required(ErrorMessage ="Catalog No. is required.")]

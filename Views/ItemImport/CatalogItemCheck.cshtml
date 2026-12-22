@@ -83,6 +83,7 @@
                     <td>
                         <div class="lookup-input">
                             <textarea class="cic-info-input cic-info-textarea" asp-for="@Model.MakerItems" rows="3"
+                                      maxlength="2000"
                                       title="@L["Enter multiple values separated by commas or line breaks"]"
                                       placeholder="@L["e.g. ABC-001,ABC-009,ABC-012"]">@makerItems</textarea>
                             @* Maker search popup: Views/Shared/_MakerSearchModal.cshtml *@

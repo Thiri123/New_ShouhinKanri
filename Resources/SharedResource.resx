@@ -129,4 +129,7 @@
   <data name="FormIdCheckFailed" xml:space="preserve">
     <value>フォームIDを確認できませんでした。もう一度お試しください。</value>
   </data>
+  <data name="MakerItemsMaxLength" xml:space="preserve">
+    <value>メーカー項目は2000文字以内で入力してください。</value>
+  </data>
 </root>

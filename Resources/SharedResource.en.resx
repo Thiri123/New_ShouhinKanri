@@ -123,6 +123,12 @@
   <data name="MasterCodeCheckFailed" xml:space="preserve">
     <value>Couldn't check the code. Please try again.</value>
   </data>
+  <data name="FormIdAlreadyExists" xml:space="preserve">
+    <value>This Form ID already exists. Please enter a different Form ID.</value>
+  </data>
+  <data name="FormIdCheckFailed" xml:space="preserve">
+    <value>Unable to verify Form ID. Please try again.</value>
+  </data>
   <data name="1ヶ月" xml:space="preserve">
     <value>1 month</value>
   </data>
@@ -177,10 +183,7 @@
   <data name="Segment Master" xml:space="preserve">
     <value>Segment Master</value>
   </data>
-  <data name="FormIdAlreadyExists" xml:space="preserve">
-    <value>This Form ID already exists. Please enter a different Form ID.</value>
-  </data>
-  <data name="FormIdCheckFailed" xml:space="preserve">
-    <value>Unable to verify Form ID. Please try again.</value>
+  <data name="MakerItemsMaxLength" xml:space="preserve">
+    <value>Maker items must be 2000 characters or less.</value>
   </data>
 </root>
