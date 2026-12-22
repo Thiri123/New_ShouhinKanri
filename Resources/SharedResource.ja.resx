@@ -1294,7 +1294,6 @@
     <data name="Forms cannot be edited or deleted." xml:space="preserve">
     <value>フォームは編集・削除できません。</value>
   </data>
-    <data name="Tennic" xml:space="preserve">
   <data name="Tennic" xml:space="preserve">
     <value>テニック</value>
   </data>
@@ -1319,7 +1318,6 @@
   <data name="FormIdCheckFailed" xml:space="preserve">
     <value>フォームIDを確認できませんでした。もう一度お試しください。</value>
   </data>
-</root>
     <data name="Enter half-width digits only." xml:space="preserve">
     <value>半角数字で入力してください。</value>
   </data>
