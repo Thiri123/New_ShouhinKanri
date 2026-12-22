@@ -1,84 +1,5 @@
-// Master Data pages (Views/Master/_MasterPage.cshtml)
-//  - Live search: the list updates while the user types
-//  - Delete: asks first (text from the form's data-confirm)
 
-// ---------- Required fields (Code, Name) ----------
-// jquery.validate.unobtrusive shows the red message under the field (same as User Management).
-// Trim first so a value of only spaces counts as empty, like the server check.
-// Must run before document ready, when unobtrusive sets up the form.
-if (window.jQuery && jQuery.validator) {
-    jQuery.validator.setDefaults({
-        normalizer: value => jQuery.trim(value)
-    });
-}
-
-(() => {
-    const form = document.getElementById("masterSearchForm");
-    const input = document.getElementById("masterSearch");
-    const results = document.getElementById("masterListResults");
-    const errorBox = document.getElementById("masterSearchError");
-    const entrySearch = document.getElementById("entrySearch");
-    const entryPage = document.getElementById("entryPage");
-
-    // Delete confirm: shared dialog, wwwroot/js/confirm-dialog.js
-
-    if (!form || !input || !results) return;
-
-    // ---------- Live search ----------
-    let timer;
-    let request;
-
-    async function search() {
-        if (request) request.abort();
-
-        const current = new AbortController();
-        request = current;
-
-        const keyword = input.value.trim();
-        const url = new URL(form.action, window.location.origin);
-        url.searchParams.set("search", keyword);
-        url.searchParams.set("page", "1");
-
-        try {
-            const response = await fetch(url, { signal: current.signal });
-            if (!response.ok) throw new Error("Search failed");
-
-            const html = await response.text();
-            const doc = new DOMParser().parseFromString(html, "text/html");
-            const newResults = doc.getElementById("masterListResults");
-            if (!newResults) throw new Error("List not found");
-
-            if (!current.signal.aborted) {
-                results.innerHTML = newResults.innerHTML;
-                if (errorBox) errorBox.textContent = "";
-
-                // Saving returns to the list the user is looking at
-                if (entrySearch) entrySearch.value = keyword;
-                if (entryPage) entryPage.value = "1";
-            }
-        } catch (error) {
-            if (error.name !== "AbortError" && !current.signal.aborted && errorBox) {
-                errorBox.textContent = errorBox.dataset.textFailed || "Search failed. Please try again.";
-            }
-        }
-    }
-
-    // Search as the user types or clears the search box
-    input.addEventListener("input", () => {
-        clearTimeout(timer);
-        if (request) request.abort();
-        timer = setTimeout(search, 300);
-    });
-
-    // Search at once on Enter or the search button
-    form.addEventListener("submit", event => {
-        event.preventDefault();
-        clearTimeout(timer);
-        search();
-    });
-})();
-
-
+// ---------- Entry form ----------
 document.addEventListener("DOMContentLoaded", function () {
 
     const form = document.querySelector(
@@ -87,35 +8,205 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!form) return;
 
-    // Required fields: whitespace only is not accepted
-    const requiredFields = form.querySelectorAll(
-        "#entryCode[required], #entryName[required]"
+    const codeInput = document.getElementById("entryCode");  
+
+    const codeMessage = form.querySelector(
+        '[data-valmsg-for="Entry.Code"]'
     );
 
-    requiredFields.forEach(function (input) {
+    const nameInput = document.getElementById("entryName");
 
-        function validateWhitespace() {
-            if (input.value.length > 0 && input.value.trim() === "") {
-                input.setCustomValidity("Please enter a valid value.");
-            } else {
-                input.setCustomValidity("");
+    if (nameInput && nameInput.value) {
+        nameInput.focus();
+
+        const endPosition = nameInput.value.length;
+        nameInput.setSelectionRange(endPosition, endPosition);
+    }
+
+    // ---------- Duplicate Code validation ----------
+    let checkTimer;
+    let checkRequest;
+    let allowSubmitOnce = false;
+
+    const checkUrl = form.dataset.checkCodeUrl;
+    const masterKey = form.dataset.masterKey;
+    const currentCode = form.dataset.currentCode || "";
+
+    const duplicateMessage =
+        form.dataset.textDuplicate ||
+        "This Code already exists.";
+
+    const failedMessage =
+        form.dataset.textCheckFailed ||
+        "Unable to verify Code. Please try again.";
+
+    function showCodeError(message) {
+
+        codeInput.setCustomValidity(message);
+
+        if (codeMessage) {
+            codeMessage.textContent = message;
+            codeMessage.classList.add("field-validation-error");
+            codeMessage.classList.remove("field-validation-valid");
+        }
+    }
+
+    function clearCodeError() {
+
+        codeInput.setCustomValidity("");
+
+        if (codeMessage) {
+            codeMessage.textContent = "";
+            codeMessage.classList.remove("field-validation-error");
+            codeMessage.classList.add("field-validation-valid");
+        }
+    }
+
+    async function checkDuplicate() {
+
+        const code = codeInput.value.trim();
+
+        if (checkRequest) {
+            checkRequest.abort();
+            checkRequest = null;
+        }
+
+        if (!code) {
+            clearCodeError();
+            return true;
+        }
+
+        const controller = new AbortController();
+        checkRequest = controller;
+
+        const url = new URL(checkUrl, window.location.origin);
+
+        url.searchParams.set("key", masterKey);
+        url.searchParams.set("code", code);
+
+        if (currentCode) {
+            url.searchParams.set("currentCode", currentCode);
+        }
+
+        try {
+
+            const response = await fetch(url, {
+                signal: controller.signal
+            });
+
+            if (!response.ok) {
+                throw new Error("Code check failed");
+            }
+
+            const data = await response.json();
+
+            if (controller.signal.aborted) return false;
+
+            if (data.exists) {
+                showCodeError(duplicateMessage);
+                return false;
+            }
+
+            clearCodeError();
+            return true;
+
+        } catch (error) {
+
+            if (error.name === "AbortError") {
+                return false;
+            }
+
+            showCodeError(failedMessage);
+            return false;
+
+        } finally {
+
+            if (checkRequest === controller) {
+                checkRequest = null;
+            }
+        }
+    }
+
+    // Check while typing
+    if (codeInput && !codeInput.readOnly) {
+
+        codeInput.addEventListener("input", function () {
+
+            clearTimeout(checkTimer);
+
+            clearCodeError();
+
+            if (checkRequest) {
+                checkRequest.abort();
+                checkRequest = null;
+            }
+
+            if (!codeInput.value.trim()) return;
+
+            checkTimer = setTimeout(function () {
+                checkDuplicate();
+            }, 300);
+        });
+
+        // Check when leaving Code field
+        codeInput.addEventListener("blur", function () {
+
+            clearTimeout(checkTimer);
+
+            if (codeInput.value.trim()) {
+                checkDuplicate();
+            }
+        });
+    }
+
+
+    // ---------- Prevent Save if validation fails ----------
+    form.addEventListener("submit", async function (event) {
+
+        if (allowSubmitOnce) {
+            allowSubmitOnce = false;
+            return;
+        }
+
+        event.preventDefault();
+
+        clearTimeout(checkTimer);
+
+        // Show jQuery validation labels
+        if (window.jQuery && jQuery.fn.validate) {
+            if (!jQuery(form).valid()) {
+                return;
             }
         }
 
-        input.addEventListener("input", validateWhitespace);
-        input.addEventListener("blur", validateWhitespace);
+        // Check Duplicate Code
+        if (codeInput && !codeInput.readOnly) {
 
-        validateWhitespace();
+            const isValid = await checkDuplicate();
+
+            if (!isValid) {
+                codeInput.focus();
+                return;
+            }
+        }
+
+        allowSubmitOnce = true;
+        form.requestSubmit();
     });
 
-    // Enter key navigation
-    form.addEventListener("keydown", function (e) {
+
+
+    // ---------- Enter key navigation ----------
+    form.addEventListener("keydown", async function (e) {
 
         if (e.key !== "Enter") return;
 
-        // Do not interfere with buttons or links
         if (e.target.matches("button, a")) return;
 
+        // Stop normal form submission
+        e.preventDefault();
+
+        // Get focusable elements
         const elements = Array.from(
             form.querySelectorAll(
                 "input:not([type='hidden']):not([readonly]):not([disabled]), select, textarea, button[type='submit'], a.btn"
@@ -128,13 +219,45 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (currentIndex === -1) return;
 
-        e.preventDefault();
+        // Validate only the current field
+        if (window.jQuery && jQuery.fn.validate) {
 
+            const validator = jQuery(form).validate();
+
+            if (!validator.element(e.target)) {
+                return;
+            }
+
+        } else if (!e.target.checkValidity()) {
+
+            return;
+        }
+
+        // Check Duplicate Code only when leaving Code field
+        if (
+            codeInput &&
+            e.target === codeInput &&
+            !codeInput.readOnly &&
+            codeInput.value.trim()
+        ) {
+
+            clearTimeout(checkTimer);
+
+            const isValid = await checkDuplicate();
+
+            if (!isValid) {
+                codeInput.focus();
+                return;
+            }
+        }
+
+        // Move to next field
         const nextElement = elements[currentIndex + 1];
 
         if (nextElement) {
             nextElement.focus();
         }
-    });
+
+    }, true);
 
 });

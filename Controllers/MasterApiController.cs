@@ -8,5 +8,6 @@ namespace New_ShouhinKanri.Controllers
     [ApiController]
     public class MasterApiController : ControllerBase
     {
+
     }
 }

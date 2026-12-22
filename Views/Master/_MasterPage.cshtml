@@ -64,7 +64,12 @@
             </div>
         </div>
 
-        <form asp-action="Save" asp-route-key="@def.Key" method="post" autocomplete="off" data-no-enter-submit>
+        <form asp-action="Save" asp-route-key="@def.Key" method="post" autocomplete="off" data-no-enter-submit
+              data-master-key="@def.Key"
+              data-check-code-url="@Url.Action("CheckCode", "Master")"
+              data-current-code="@(entry.IsEdit ? entry.Code : "")"
+              data-text-duplicate="@L["MasterCodeAlreadyExists"]"
+              data-text-check-failed="@L["MasterCodeCheckFailed"]">
 
             <input type="hidden" name="Entry.IsEdit" value="@(entry.IsEdit ? "true" : "false")" />
             <!-- Keep the list position after saving -->
@@ -110,7 +115,8 @@
                                data-max-bytes="@MaxBytes(Model.NameColumn)"
                                placeholder="@namePlaceholder"
                                data-val="true"
-                               data-val-required="@L["{0} is required.", L[def.NameLabel]]" required />
+                               data-val-required="@L["{0} is required.", L[def.NameLabel]]" required 
+                               autofocus="@(entry.IsEdit ? "autofocus" : null)" />
                     </div>
                     @Html.ValidationMessage("Entry.Name", null, new { @class = "field-error fl-error-oneline" })
                 </div>

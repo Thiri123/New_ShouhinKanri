@@ -50,6 +50,7 @@ namespace New_ShouhinKanri.DL
         Task<MasterSaveResult> Update(MasterEntry entry);
 
         Task<bool> Delete(string code);
+        Task<bool> CodeExists(string code, string? excludeCode = null);
     }
 
     // The M_ tables share one shape (code, name, dates), so one class serves them all.
@@ -226,6 +227,25 @@ namespace New_ShouhinKanri.DL
 
             await _db.SaveChangesAsync();
             return MasterSaveResult.Updated;
+        }
+
+        public Task<bool> CodeExists(string code, string? excludeCode = null)
+        {
+            var codeProperty = _def.CodeProperty;
+
+            var query = Active.AsNoTracking()
+                .Where(e => EF.Property<string>(e, codeProperty) == code);
+
+            if (!string.IsNullOrWhiteSpace(excludeCode))
+            {
+                var currentCode = excludeCode.Trim();
+
+                query = query.Where(
+                    e => EF.Property<string>(e, codeProperty) != currentCode
+                );
+            }
+
+            return query.AnyAsync();
         }
 
         // ==================================

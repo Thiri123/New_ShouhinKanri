@@ -136,6 +136,15 @@ namespace New_ShouhinKanri.Admin.Controllers
             return RedirectToAction(nameof(Index), new { search, page });
         }
 
+        [HttpGet("CheckFormId")]
+        public async Task<IActionResult> CheckFormId(int formId)
+        {
+            var forms = await _service.GetFormList();
+
+            bool exists = forms.Any(x => x.FormId == formId);
+
+            return Json(new { exists });
+        }
         // ==================================
         // POST: DELETE FORM
         // ==================================
@@ -217,4 +226,9 @@ namespace New_ShouhinKanri.Admin.Controllers
             };
         }
     }
+
+
+
+
+
 }

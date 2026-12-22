@@ -47,8 +47,13 @@
             </div>
         </div>
 
-        <form asp-action="Save" method="post" autocomplete="off" data-no-enter-submit>
-
+        <form asp-action="Save"
+              method="post"
+              autocomplete="off"
+              data-form-list-entry
+              data-check-form-id-url="@Url.Action("CheckFormId", "FormList")"
+              data-text-duplicate="@L["FormIdAlreadyExists"]"
+              data-text-check-failed="@L["FormIdCheckFailed"]">
             <input type="hidden" asp-for="Entry.IsEdit" />
             <!-- Keep the list position after saving -->
             <input type="hidden" name="search" value="@Model.Search" id="entrySearch" />
@@ -475,7 +480,9 @@
         });
     </script>
     <script src="~/js/form-users.js" asp-append-version="true"></script>
+    <script src="~/js/form-list.js" asp-append-version="true"></script>
     <script>
+  
         // UI texts in the current language (Resources/SharedResource.*.resx)
         const T = @Json.Serialize(new
         {

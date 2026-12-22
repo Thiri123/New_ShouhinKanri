@@ -17,6 +17,8 @@ namespace New_ShouhinKanri.Services.Master
 
         Task<bool> Delete(MasterDefinition def, string code);
 
+        Task<bool> CodeExists(MasterDefinition def,string code,string? excludeCode = null);
+
         // A column's size in the database, for the text boxes
         ColumnLimit? Limit(MasterDefinition def, string? property);
     }
@@ -65,6 +67,12 @@ namespace New_ShouhinKanri.Services.Master
         public Task<bool> Delete(MasterDefinition def, string code) =>
             _repo.For(def).Delete(code);
 
+        public Task<bool> CodeExists(MasterDefinition def,string code, string? excludeCode = null)
+        {
+            code = code.Trim();
+
+            return _repo.For(def).CodeExists(code, excludeCode);
+        }
         public ColumnLimit? Limit(MasterDefinition def, string? property) =>
             property == null ? null : _repo.For(def).Limit(property);
 

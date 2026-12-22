@@ -105,6 +105,30 @@ namespace New_ShouhinKanri.Controllers
             return RedirectToAction(def.Key, new { search, page });
         }
 
+        //===================================
+        //Check Code Exit
+        //===================================
+        [HttpGet("CheckCode")]
+        public async Task<IActionResult> CheckCode( string key,string? code,string? currentCode)
+        {
+            var def = MasterDefinitions.Find(key);
+
+            if (def == null)
+                return NotFound();
+
+            if (string.IsNullOrWhiteSpace(code))
+                return Json(new { exists = false });
+
+            bool exists = await _service.CodeExists(
+                def,
+                code.Trim(),
+                currentCode
+            );
+
+            return Json(new { exists });
+        }
+
+
         // ==================================
         // POST: /Master/{key}/Delete
         // ==================================
