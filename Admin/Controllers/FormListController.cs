@@ -13,6 +13,10 @@ namespace New_ShouhinKanri.Admin.Controllers
     [Route("Admin/[controller]")]
     public class FormListController : Controller
     {
+        // Forms can only be added: Edit / Delete are disabled on screen and refused here.
+        // Set to true to allow them again (the view reads this too).
+        public static readonly bool CanEditOrDelete = false;
+
         private const int PageSize = 8;
         private const string ViewPath = "~/Admin/Views/FormList/Index.cshtml";
 
@@ -38,6 +42,12 @@ namespace New_ShouhinKanri.Admin.Controllers
             var model = BuildModel(allForms, search, page);
 
             // Load the selected form into the Entry form
+            if (editId.HasValue && !CanEditOrDelete)
+            {
+                TempData["ErrorMessage"] = _L["Forms cannot be edited or deleted."].Value;
+                return RedirectToAction(nameof(Index), new { search, page });
+            }
+
             if (editId.HasValue)
             {
                 var form = allForms.FirstOrDefault(f => f.FormId == editId.Value);
@@ -83,6 +93,12 @@ namespace New_ShouhinKanri.Admin.Controllers
         public async Task<IActionResult> Save(FormListViewModel model, string? search, int page = 1)
         {
             var entry = model.Entry;
+
+            if (entry.IsEdit && !CanEditOrDelete)
+            {
+                TempData["ErrorMessage"] = _L["Forms cannot be edited or deleted."].Value;
+                return RedirectToAction(nameof(Index), new { search, page });
+            }
 
             if (!ModelState.IsValid)
             {
@@ -143,6 +159,12 @@ namespace New_ShouhinKanri.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id, string? search, int page = 1)
         {
+            if (!CanEditOrDelete)
+            {
+                TempData["ErrorMessage"] = _L["Forms cannot be edited or deleted."].Value;
+                return RedirectToAction(nameof(Index), new { search, page });
+            }
+
             try
             {
                 // Users who had the form in Form Access lose it too

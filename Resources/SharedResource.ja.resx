@@ -1173,6 +1173,9 @@
     <data name="No matching data." xml:space="preserve">
     <value>該当するデータがありません。</value>
   </data>
+    <data name="Forms cannot be edited or deleted." xml:space="preserve">
+    <value>フォームは編集・削除できません。</value>
+  </data>
     <data name="Tennic" xml:space="preserve">
     <value>テニック</value>
   </data>
