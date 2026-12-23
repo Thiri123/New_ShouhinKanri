@@ -302,7 +302,10 @@
 
                         @foreach (var user in Model.Users)
                         {
-                            <tr class="@(Model.Entry.UserId == user.UserId ? "editing" : "")">
+                            bool isDeleted = user.DeleteDateTime != null;
+                            <tr class="
+                                @(Model.Entry.UserId == user.UserId ? "editing" : "")
+                                @(isDeleted ? "deleted-user-row" : "")">
 
                                 <!-- UserID is now string -->
                                 <td class="fw-bold">@user.UserId</td>
@@ -318,6 +321,8 @@
                                 </td>
 
                                 <td class="text-center">
+                                    @if (!isDeleted)
+                                    {
                                     <div class="table-actions">
 
                                         @if (user.Role == UserRoles.Admin)
@@ -338,7 +343,7 @@
                                                 <i class="bi bi-file-lock"></i>
                                             </button>
                                         }
-
+                                            <!-- Edit -->
                                         <a asp-action="Index"
                                            asp-route-editId="@user.UserId"
                                            asp-route-search="@Model.Search"
@@ -350,6 +355,7 @@
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
 
+                                            <!-- Delete -->
                                         <form asp-action="Delete"
                                               asp-route-id="@user.UserId"
                                               method="post"
@@ -365,16 +371,17 @@
                                         </form>
 
                                     </div>
+                                    }
                                 </td>
 
                             </tr>
                         }
-                        @for (int i = Model.Users.Count; i < 8; i++)
+                       @*  @for (int i = Model.Users.Count; i < 8; i++)
                         {
                             <tr class="empty-row">
                                 <td colspan="5">&nbsp;</td>
                             </tr>
-                        }
+                        } *@
                     </tbody>
                 </table>
             </div>

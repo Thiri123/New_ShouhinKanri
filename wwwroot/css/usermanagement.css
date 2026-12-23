@@ -998,3 +998,19 @@
     padding: 0;
     list-style: none;
 }
+
+/* Pink background for deleted users */
+.user-table tbody tr.deleted-user-row td {
+    background-color: #ffe0e6 !important;
+    color: #777 !important;
+}
+
+/* Hover effect */
+.user-table tbody tr.deleted-user-row:hover td {
+    background-color: #ffd1dc !important;
+}
+
+/* Prevent editing highlight from overriding deleted color */
+.user-table tbody tr.deleted-user-row.editing td {
+    background-color: #ffe0e6 !important;
+}
