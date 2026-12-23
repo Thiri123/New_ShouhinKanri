@@ -1,10 +1,12 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Localization;
+using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.Admin;
+using New_ShouhinKanri.Services;
 using New_ShouhinKanri.Services.Admin;
-using Microsoft.AspNetCore.Authorization;
 
 namespace New_ShouhinKanri.Admin.Controllers
 {
@@ -57,7 +59,7 @@ namespace New_ShouhinKanri.Admin.Controllers
                     {
                         UserId = user.UserId,
                         UserName = user.UserName,
-                        Role = user.Role,
+                        Role = (int)user.Role,
                         IsEdit = true
                     };
                 }
@@ -236,7 +238,7 @@ namespace New_ShouhinKanri.Admin.Controllers
 
             var allUsers = await _service.GetUserList();
 
-            IEnumerable<UserListModel> query = allUsers;
+            IEnumerable<MUser> query = allUsers;
 
             // Search
             if (!string.IsNullOrWhiteSpace(search))
@@ -292,10 +294,10 @@ namespace New_ShouhinKanri.Admin.Controllers
         }
 
         // List order for the column headers; User ID is the tie-breaker so paging is stable
-        private static IEnumerable<UserListModel> ApplySort(
-            IEnumerable<UserListModel> query, string sort, bool desc)
+        private static IEnumerable<MUser> ApplySort(
+            IEnumerable<MUser> query, string sort, bool desc)
         {
-            IOrderedEnumerable<UserListModel> ordered = sort switch
+            IOrderedEnumerable<MUser> ordered = sort switch
             {
                 "userName" => desc
                     ? query.OrderByDescending(u => u.UserName ?? "", StringComparer.OrdinalIgnoreCase)
