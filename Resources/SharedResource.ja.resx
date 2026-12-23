@@ -1348,4 +1348,10 @@
   <data name="MakerItemsMaxLength" xml:space="preserve">
     <value>メーカー項目は2000文字以内で入力してください。</value>
   </data>
+  <data name="Operator" xml:space="preserve">
+    <value>作業者</value>
+  </data>
+  <data name="Completed at" xml:space="preserve">
+    <value>完了日時</value>
+  </data>
 </root>
