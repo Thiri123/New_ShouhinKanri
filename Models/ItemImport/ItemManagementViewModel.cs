@@ -15,7 +15,7 @@ namespace New_ShouhinKanri.Models.ItemImport
         [MaxLength(50)]
         public string CatalogNo { get; set; } = string.Empty;
 
-        public List<MakerItemList> MakerItemList = new();
+        public List<MakerItemList> MakerItemList { get; set; } = new();
     }
 
     public class MakerItemList
@@ -33,6 +33,7 @@ namespace New_ShouhinKanri.Models.ItemImport
         public int? TaxRateFLG { get; set; }
         public string? LastYearTerm { get; set; } = string.Empty;
         public string? LastSeason { get; set; } = string.Empty;
+        [Required(ErrorMessage = "SportsCD is required.")]
         public string? SportsCD { get; set; } = string.Empty;
         public string? SportsName { get; set; } = string.Empty;
         public string? SegmentCD { get; set; } = string.Empty;

@@ -2,19 +2,19 @@
 @{
     ViewData["Title"] = L["Catalog Item Number Check"];
 
-    // TODO: design sample only. Replace with a ViewModel filled by ItemImportController.
-    var brandCode = "0265";
-    var brandName = "ローチェ";
-    var makerItems = "ABC-001,ABC-009,ABC-012,ABC-015";
-    var catalogNo = "catalog01";
-    var rows = new List<SampleRow>
-    {
-        new(1, "001", "ABC-001", "", "roc-ABC-001", "レディースゲームシャツ（ABC-001）", 11000, "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
-        new(2, "002", "ABC-009", "", "",            "レディースゲームシャツ（ABC-009）", 8800,  "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
-        new(3, "002", "ABC-012", "", "roc-ABC-012", "レディーススコート（ABC-012）",     5500,  "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
-        new(4, "003", "ABC-015", "", "",            "レディースハット（ABC-015）",       1650,  "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
-    };
-    var notFoundCount = rows.Count(r => string.IsNullOrEmpty(r.ItemCd));
+    // // TODO: design sample only. Replace with a ViewModel filled by ItemImportController.
+    // var brandCode = "0265";
+    // var brandName = "ローチェ";
+    // var makerItems = "ABC-001,ABC-009,ABC-012,ABC-015";
+    // var catalogNo = "catalog01";
+    // var rows = new List<SampleRow>
+    // {
+    //     new(1, "001", "ABC-001", "", "roc-ABC-001", "レディースゲームシャツ（ABC-001）", 11000, "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
+    //     new(2, "002", "ABC-009", "", "",            "レディースゲームシャツ（ABC-009）", 8800,  "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
+    //     new(3, "002", "ABC-012", "", "roc-ABC-012", "レディーススコート（ABC-012）",     5500,  "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
+    //     new(4, "003", "ABC-015", "", "",            "レディースハット（ABC-015）",       1650,  "1", "1", "1", "25", "2025年度", "1", "SS", "010", "テニス", "090", "ウェア"),
+    // };
+    // var notFoundCount = rows.Count(r => string.IsNullOrEmpty(r.ItemCd));
 
     var lastYearTermList = Json.Serialize(ViewBag.YearList ?? new List<SelectListItem>());
     var lastSeasonList = Json.Serialize(ViewBag.SeasonList ?? new List<SelectListItem>());
@@ -48,136 +48,157 @@
             </div>
         </div>
 
-        <form asp-controller="ItemImport" asp-action="CatalogItemCheck" method="get" class="cic-search">
 
-            <!-- Brand: code + name -->
-            <table class="cic-info-table cic-info-brand">
-                <tr>
-                    <th scope="col"><label asp-for="@Model.BrandCD">@L["Brand Code"] <span class="cic-required">*</span></label></th>
-                    <th scope="col"><label asp-for="@Model.BrandName">@L["Brand Name"]</label></th>
-                </tr>
-                <tr>
-                    <td class="cic-info-code">
-                        <div class="lookup-input">
-                            <input type="text" id="BrandCD" asp-for="@Model.BrandCD" class="cic-info-input"
-                                   value="@brandCode" maxlength="6" />
-                            @* Brand search popup: Views/Shared/_BrandSearchModal.cshtml *@
-                            <button type="button" class="lookup-btn" data-brand-search
-                                    data-target-code="#BrandCD" data-target-name="#BrandName" data-target-prefix="#BrandPrefix"
-                                    title="@L["Brand Search"]" aria-label="@L["Brand Search"]">
-                                <i class="bi bi-search"></i>
-                            </button>
-                        </div>
-                    </td>
-                    <td class="cic-info-ref cic-info-name">
-                        <input type="text" id="BrandName" asp-for="@Model.BrandName" class="cic-info-input" id="brandName" value="@brandName" readonly tabindex="-1" />
-                        <label id="BrandPrefix" class="d-none"></label>
-                    </td>
-                </tr>
-            </table>
-
-            <!-- Maker item numbers: label + text box -->
-            <table class="cic-info-table cic-info-items">
-                <tr>
-                    <th scope="row"><label asp-for="@Model.MakerItems">@L["Maker Item No."] <span class="cic-required">*</span></label></th>
-                    <td>
-                        <div class="lookup-input">
-                            <textarea class="cic-info-input cic-info-textarea" asp-for="@Model.MakerItems" rows="3"
-                                      title="@L["Enter multiple values separated by commas or line breaks"]"
-                                      placeholder="@L["e.g. ABC-001,ABC-009,ABC-012"]">@makerItems</textarea>
-                            @* Maker search popup: Views/Shared/_MakerSearchModal.cshtml *@
-                            <button type="button" class="lookup-btn" data-maker-search data-target="#MakerItems"
-                                    title="@L["Maker Search"]" aria-label="@L["Maker Search"]">
-                                <i class="bi bi-search"></i>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-
-            <div class="cic-search-actions">
-                <button type="button" id="btnSearch" class="cic-btn cic-btn-primary cic-search-btn">
-                    <i class="bi bi-search"></i> @L["Search"]
-                </button>
-                <button type="button" id="btnClear" class="cic-btn cic-btn-outline">
-                    <i class="bi bi-arrow-clockwise"></i> @L["Clear"]
-                </button>
-            </div>
-        </form>
-
-        <!-- SEARCH RESULT -->
-        <div class="cic-result">
-
-            <!-- Catalog number + counts | actions -->
-            <div class="cic-toolbar">
-                <div class="cic-toolbar-left">
-                    <table class="cic-info-table cic-info-inline">
+        <form asp-controller="ItemImport" asp-action="CatalogItemCheck" method="post" class="cic-search">
+            <div class="row col-md-12 col-sm-12">
+                <div class="col-md-3 col-sm-12">
+                    <table class="cic-info-table cic-info-brand">
                         <tr>
-                            <th scope="row"><label asp-for="@Model.CatalogNo">@L["Catalog No."]</label></th>
-                            <td class="cic-info-catalog">
-                                <input type="text" asp-for="@Model.CatalogNo" class="cic-info-input" value="@catalogNo" maxlength="50" />
+                            <th scope="col"><label asp-for="@Model.BrandCD">@L["Brand Code"] <span class="cic-required">*</span></label></th>
+                            <th scope="col"><label asp-for="@Model.BrandName">@L["Brand Name"]</label></th>
+                        </tr>
+                        <tr>
+                            <td class="cic-info-code">
+                                <div class="lookup-input">
+                                    <input type="text" id="BrandCD" asp-for="@Model.BrandCD" class="cic-info-input"
+                                           value="" maxlength="6" />
+
+                                    @* Brand search popup: Views/Shared/_BrandSearchModal.cshtml *@
+                                    <button type="button" class="lookup-btn" data-brand-search
+                                            data-target-code="#BrandCD" data-target-name="#BrandName" data-target-prefix="#BrandPrefix"
+                                            title="@L["Brand Search"]" aria-label="@L["Brand Search"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+
+                            </td>
+                            <td class="cic-info-ref cic-info-name">
+                                <input type="text" id="BrandName" asp-for="@Model.BrandName" class="cic-info-input" id="brandName" value="" readonly tabindex="-1" />
+                                <label id="BrandPrefix" class="d-none"></label>
                             </td>
                         </tr>
                     </table>
-
-                    <div class="cic-summary">
-                        <span class="cic-chip"><i class="bi bi-collection"></i> @L["Count"] <b>@rows.Count</b> @L["items"]</span>
-                        <span class="cic-chip cic-chip-warning"><i class="bi bi-x-lg"></i> @L["Not registered"] <b>@notFoundCount</b> @L["items"]</span>
-                    </div>
+                    <span asp-validation-for="BrandCD" class="text-danger"></span>
                 </div>
+                <div class="col-md-7 col-sm-12">
+                    <table class="cic-info-table cic-info-items">
+                        <tr>
+                            <th scope="row"><label asp-for="@Model.MakerItems">@L["Maker Item No."] <span class="cic-required">*</span></label></th>
+                            <td>
+                                <div class="lookup-input">
+                                    <textarea class="cic-info-input cic-info-textarea" asp-for="@Model.MakerItems" rows="3"
+                                              title="@L["Enter multiple values separated by commas or line breaks"]"
+                                              placeholder="@L["e.g. ABC-001,ABC-009,ABC-012"]"></textarea>
 
-                <div class="cic-actions">
-                    @* TODO: connect to ItemImportController actions *@
-                    @* Opens the 初期データ取込 popup (_InitialImportModal.cshtml) *@
-                    <button type="button" id="btnInitialImport" class="cic-btn cic-btn-outline">
-                        <i class="bi bi-download"></i> @L["Import Initial Data"]
-                    </button>
-                    <button type="button" class="cic-btn cic-btn-outline">
-                        <i class="bi bi-arrow-repeat"></i> @L["Search Again"]
-                    </button>
-                    @* Downloads the result table as an Excel (.xlsx) file *@
-                    <button type="button" id="btnExport" class="cic-btn cic-btn-outline">
-                        <i class="bi bi-file-earmark-spreadsheet"></i> @L["Export"]
-                    </button>
-                    <button type="submit" class="cic-btn cic-btn-primary" disabled>
-                        <i class="bi bi-diagram-3"></i> @L["Expand SKUs"]
-                    </button>
+                                    @* Maker search popup: Views/Shared/_MakerSearchModal.cshtml *@
+                                    <button type="button" class="lookup-btn" data-maker-search data-target="#MakerItems"
+                                            title="@L["Maker Search"]" aria-label="@L["Maker Search"]">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+
+                            </td>
+                        </tr>
+                    </table>
+                    <span asp-validation-for="MakerItems" class="text-danger"></span>
+
+                </div>
+                <div class="col-md-2 col-sm-12">
+                    <div class="cic-search-actions">
+                        <button type="button" id="btnSearch" class="cic-btn cic-btn-primary cic-search-btn">
+                            <i class="bi bi-search"></i> @L["Search"]
+                        </button>
+                        <button type="button" id="btnClear" class="cic-btn cic-btn-outline">
+                            <i class="bi bi-arrow-clockwise"></i> @L["Clear"]
+                        </button>
+                    </div>
                 </div>
             </div>
 
-        <!-- Result table -->
-        <div class="cic-table-wrap">
-            <table class="cic-table" id="tblMakerItem">
-                <thead>
-                    <tr>
-                        <th class="cic-col-no">No</th>
-                        <th>@L["Catalog"]<br />@L["Page"]</th>
-                        <th>@L["Maker Item No."]</th>
-                        <th>@L["Re-search"]<br />@L["Item No."]</th>
-                        <th class="cic-col-flag" title="@L["Not registered"]">
-                            <span class="visually-hidden">@L["Not registered"]</span>
-                        </th>
-                        <th>@L["Internal Item No."]</th>
-                        <th class="cic-col-name">@L["Product Name"]</th>
-                        <th class="text-end">@L["List Price (incl. tax)"]</th>
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Base Unit Code"]</span></th>
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Sales Unit Code"]</span></th>
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Tax Type"]</span></th>
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Year Type"]</span></th>                        
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Season Type"]</span></th>                       
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Sport Code"]</span></th>
-                        <th>@L["Sport Name"]</th>
-                        <th class="cic-col-edit"><span class="cic-vertical">@L["Category Code"]</span></th>
-                        <th>@L["Category Name"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                   
-                </tbody>
-            </table>
-        </div>
 
-        </div>
+            <!-- SEARCH RESULT -->
+            <div class="cic-result" style="width:100%">
+
+                <!-- Catalog number + counts | actions -->
+                <div class="cic-toolbar">
+                    <div class="cic-toolbar-left">
+                        <div class="row col-md-12">
+                            <div class="col-md-6 col-sm-12">
+                                <table class="cic-info-table cic-info-inline">
+                                    <tr>
+                                        <th scope="row"><label asp-for="@Model.CatalogNo">@L["Catalog No."]</label></th>
+                                        <td class="cic-info-catalog">
+                                            <input type="text" asp-for="@Model.CatalogNo" class="cic-info-input" value="" maxlength="50" />
+                                        </td>
+                                    </tr>
+                                </table>
+                                <span asp-validation-for="CatalogNo" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 col-sm-12">
+                                <div class="cic-summary">
+                                    <span class="cic-chip" id="totalCnt"><i class="bi bi-collection"></i> @L["Count"] <b>0</b> @L["items"]</span>
+                                    <span class="cic-chip cic-chip-warning" id="notFoundCnt"><i class="bi bi-x-lg"></i> @L["Not registered"] <b>0</b> @L["items"]</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cic-actions">
+                        @* TODO: connect to ItemImportController actions *@
+                        @* Opens the 初期データ取込 popup (_InitialImportModal.cshtml) *@
+                        <button type="button" id="btnInitialImport" class="cic-btn cic-btn-outline">
+                            <i class="bi bi-download"></i> @L["Import Initial Data"]
+                        </button>
+                        <button type="button" class="cic-btn cic-btn-outline">
+                            <i class="bi bi-arrow-repeat"></i> @L["Search Again"]
+                        </button>
+                        @* Downloads the result table as an Excel (.xlsx) file *@
+                        <button type="button" id="btnExport" class="cic-btn cic-btn-outline">
+                            <i class="bi bi-file-earmark-spreadsheet"></i> @L["Export"]
+                        </button>
+                        <button type="submit" id="btnSKU" class="cic-btn cic-btn-primary" disabled>
+                            <i class="bi bi-diagram-3"></i> @L["Expand SKUs"]
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Result table -->
+                <div class="cic-table-wrap">
+                    <table class="cic-table" id="tblMakerItem">
+                        <thead>
+                            <tr>
+                                <th class="cic-col-no">No</th>
+                                <th>@L["Catalog"]<br />@L["Page"]</th>
+                                <th>@L["Maker Item No."]</th>
+                                <th>@L["Re-search"]<br />@L["Item No."]</th>
+                                <th class="cic-col-flag" title="@L["Not registered"]">
+                                    <span class="visually-hidden">@L["Not registered"]</span>
+                                </th>
+                                <th>@L["Internal Item No."]</th>
+                                <th class="cic-col-name">@L["Product Name"]</th>
+                                <th class="text-end">@L["List Price (incl. tax)"]</th>
+                                <th class="cic-col-edit"><span class="cic-vertical">@L["Base Unit Code"]</span></th>
+                                <th class="cic-col-edit"><span class="cic-vertical">@L["Sales Unit Code"]</span></th>
+                                <th class="cic-col-edit"><span class="cic-vertical">@L["Tax Type"]</span></th>
+                                <th class="cic-col-edit"><span class="cic-vertical">@L["Year Type"]</span></th>
+                                <th class="cic-col-edit"><span class="cic-vertical">@L["Season Type"]</span></th>
+                                <th class="cic-col-edit"><span class="cic-vertical">@L["Sport Code"]</span></th>
+                                <th>@L["Sport Name"]</th>
+                                <th class="cic-col-edit"><span class="cic-vertical">@L["Category Code"]</span></th>
+                                <th>@L["Category Name"]</th>
+                                @*<th>@L["Error"]</th>*@
+                            </tr>
+                        </thead>
+                        <tbody>
+                        
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </form>
+
+
     </div>
 </div>
 
@@ -189,11 +210,13 @@
 
 
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script src="~/js/brand-search.js" asp-append-version="true"></script>
     <script src="~/js/maker-search.js" asp-append-version="true"></script>
     <script src="~/js/supplier-search.js" asp-append-version="true"></script>
     <script src="~/js/lookup-search.js" asp-append-version="true"></script>
     <script src="~/js/initial-import.js" asp-append-version="true"></script>
+    <script src="~/js/common-validation.js" asp-append-version="true"></script>
     <script>
         // Clear button: empties the search conditions (own script block, so it runs on its own)
         document.getElementById("btnClear").addEventListener("click", () => {
@@ -283,8 +306,8 @@
         });
     </script>
     <script>
+       
         $(document).ready(function () {
-          
              $("#BrandCD").on("keydown", function (e) {
                 if (e.key === "Enter" || e.which === 13 || e.keyCode === 13) {
                     e.preventDefault();
@@ -314,8 +337,24 @@
 
 
              $("#btnSearch").on("click",function(e){
+
+                                     const isValid = validateRequiredFields([
+                        { selector: "#BrandCD", message: "Brand Code is required." },
+                        { selector: "#MakerItems", message: "Maker Item No. is required." }
+                    ]);
+
+                    if (!isValid) {
+                        return;
+                    }
+
+
+
+
                 var makeritem = $("#MakerItems").val();
                 var brandPrefix=$("#BrandPrefix").html();
+                var ItemExistFLG=true;
+                var totalCount=0;
+                var NotFoundCount=0;
                 if (!makeritem) {                   
                     return;
                 }
@@ -324,8 +363,16 @@
                     url: '@Url.Action("GetItemListByMakerItem", "ItemImportApi")?brandPrefix='+brandPrefix+'&makerItems='+makeritem,
                     type: 'GET',
                     success: function (response) {
-                        $("#tblMakerItem tbody").html();
+                        $("#tblMakerItem tbody").html('');
+                        $("#totalCnt").html('');
+                        $("#notFoundCnt").html('');
+                        totalCount =response.length;
                         $.each(response, function (index, item) {
+                            if(item.itemExistFLG == 0){
+                                 ItemExistFLG =false;
+                                 NotFoundCount =NotFoundCount +1;
+                            }
+
                              let yearTermOptions = '<option value=""></option>';
                                 $.each(@lastYearTermList, function (_, opt) {
                                     
@@ -339,57 +386,57 @@
                                     const isSelected = String(opt.seasonName) === String(item.lastSeason ?? '') ? 'selected' : '';
                                     seasonOptions += `<option value="${opt.seasonId}" ${isSelected}>${opt.seasonName}</option>`;
                                 });
-                            
-                            
-                            let row = `
+
+                               let row = `
                                 <tr>
-                                    <td class="cic-col-no">${item.no}</td>
-                                    <td><input type="text" class="cic-cell-input" value="${item.lastCatalogPage??''}" aria-label="カタログページ" /></td>
-                                    <td>${item.makerItem}</td>
-                                    <td><input type="text" class="cic-cell-input" value="${item.makerItemForSearch??''}" aria-label="再検索用品番" /></td>
+                                    <td class="cic-col-no">${item.no}<input type="hidden" name="MakerItemList[${index}].No" value="${item.no ?? ''}" /></td>
+                                    <td><input type="text" class="cic-cell-input" name="MakerItemList[${index}].LastCatalogPage" value="${item.lastCatalogPage??''}" aria-label="カタログページ" /></td>
+                                    <td>${item.makerItem}<input type="hidden" name="MakerItemList[${index}].MakerItem" value="${item.makerItem ?? ''}" /></td>
+                                    <td><input type="text" class="cic-cell-input" name="MakerItemList[${index}].MakerItemForSearch"  value="${item.makerItemForSearch??''}" aria-label="再検索用品番" /></td>
                                     <td class="cic-col-flag">
-                                        ${!item.itemCD ? '<span class="cic-flag" title="社内品番が見つかりません"><i class="bi bi-x-lg"></i></span>' : ''}                                       
+                                        ${!item.itemCD ? '<span class="cic-flag" title="社内品番が見つかりません"><i class="bi bi-x-lg"></i></span>' : ''}
                                     </td>
-                                    <td>r${item.itemCD??''}</td>
-                                    <td class="cic-col-name">${item.itemName??''}</td>
-                                    <td class="text-end">${item.priceWithTax != null && item.priceWithTax !== '' ? Number(item.priceWithTax).toLocaleString('en-US') : ''}</td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.baseUnitCode??''}" aria-label="基本単位コード" /></td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.saleUnitCode??''}" aria-label="販売単位コード" /></td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.taxRateFLG??''}" aria-label="税区分" /></td>
-                                    <td> 
-                                        <select class="cic-cell-input cic-cell-code" aria-label="年度区分">
+                                    <td>${item.itemCD??''}<input type="hidden" name="MakerItemList[${index}].ItemCD" value="${item.itemCD ?? ''}" /></td>
+                                    <td class="cic-col-name">${item.itemName??''}<input type="hidden" name="MakerItemList[${index}].ItemName" value="${item.itemName ?? ''}" /></td>
+                                    <td class="text-end">${item.priceWithTax != null && item.priceWithTax !== '' ? Number(item.priceWithTax).toLocaleString('en-US') : ''}<input type="hidden" name="MakerItemList[${index}].PriceWithTax" value="${item.priceWithTax ?? ''}" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" name="MakerItemList[${index}].BaseUnitCode" value="${item.baseUnitCode??''}" aria-label="基本単位コード" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" name="MakerItemList[${index}].SaleUnitCode" value="${item.saleUnitCode??''}" aria-label="販売単位コード" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" name="MakerItemList[${index}].TaxRateFLG" value="${item.taxRateFLG??''}" aria-label="税区分" /></td>
+                                    <td>
+                                        <select class="cic-cell-input cic-cell-code" name="MakerItemList[${index}].LastYearTerm" aria-label="年度区分">
                                             ${yearTermOptions}
                                         </select>
                                     </td>
                                     <td>
-                                        <select class="cic-cell-input cic-cell-code" aria-label="シーズン区分">
+                                        <select class="cic-cell-input cic-cell-code" name="MakerItemList[${index}].LastSeason" aria-label="シーズン区分">
                                             ${seasonOptions}
                                         </select>
                                     </td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.sportsCD??''}" aria-label="競技コード" onchange="onSportsCdChange(this)"/></td>
-                                    <td>${item.sportsName??''}</td>
-                                    <td><input type="text" class="cic-cell-input cic-cell-code" value="${item.segmentCD??''}" aria-label="分類コード" onchange="onSegmentCdChange(this)" /></td>
-                                    <td>${item.segmentName??''}</td>                                   
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" name="MakerItemList[${index}].SportsCD" value="${item.sportsCD??''}" aria-label="競技コード" onchange="onSportsCdChange(this)" required/> <span asp-validation-for="MakerItemList[${index}].SportsCD" class="text-danger"></span></td>
+                                    <td>${item.sportsName??''}<input type="hidden" name="MakerItemList[${index}].SportsName" value="${item.sportsName ?? ''}" /></td>
+                                    <td><input type="text" class="cic-cell-input cic-cell-code" name="MakerItemList[${index}].SegmentCD" value="${item.segmentCD??''}" aria-label="分類コード" onchange="onSegmentCdChange(this)" /></td>
+                                    <td>${item.segmentName??''}<input type="hidden" name="MakerItemList[${index}].SegmentName" value="${item.segmentName ?? ''}" /></td>
                                 </tr>
                             `;
-
                             $("#tblMakerItem tbody").append(row);
                         });
+                       
+                        let totalCnt=`<i class="bi bi-collection"></i> @L["Count"] <b>${totalCount}</b> @L["items"]`;
+                        let notFoundCnt=`<i class="bi bi-x-lg"></i> @L["Not registered"] <b>${NotFoundCount}</b> @L["items"]`;
+                        $("#totalCnt").append(totalCnt);
+                        $("#notFoundCnt").append(notFoundCnt);
+                        if(ItemExistFLG)
+                        {
+                            $("#btnSKU").prop('disabled',false);
+                        }
                     },
 
                     error: function (xhr) {
-                        alert("Error loading products");
                         console.log(xhr.responseText);
-                    },
-                    error: function (xhr) {
-                       
-                        // if (xhr.status === 404) {
-                        //     alert("Brand not found.");
-                        // } else {
-                        //     console.error("Error:", xhr.responseText);
-                        // }
                     }
                 });
+                 
+
              });
 
         });

@@ -24,6 +24,19 @@ namespace New_ShouhinKanri.Controllers
             return View();
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CatalogItemCheck(ItemManagementViewModel model)
+        {
+            // Check if all Data Annotations and custom errors passed
+            if (!ModelState.IsValid)
+            {
+                // Return the view with the current model so user inputs and error messages display
+                return View(model);
+            }
+
+            return RedirectToAction("ProductSkuDetails");
+        }
+
         // Step 2: SKU詳細設定（商品）
         public IActionResult ProductSkuDetails()
         {

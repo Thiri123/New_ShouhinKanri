@@ -10,30 +10,49 @@
 
     string StepClass(string action) =>
         isItemImport && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+
+    var steps = new[] { "CatalogItemCheck", "ProductSkuDetails", "SkuPricingDetails", "Confirmation" };
+    var activeIndex = isItemImport
+        ? Array.FindIndex(steps, s => string.Equals(s, currentAction, StringComparison.OrdinalIgnoreCase))
+        : -1;
+
+    string InactiveClass(string action)
+    {
+        if (!isItemImport || activeIndex < 0)
+            return ""; // On Dashboard: none are disabled
+
+        var index = Array.FindIndex(steps, s => string.Equals(s, action, StringComparison.OrdinalIgnoreCase));
+        var Inactive = index == activeIndex || index == activeIndex - 1;
+        if (index == 0)
+            return Inactive ? "" : "disabled";
+        else
+            return "";
+    }
+
 }
 
 <div class="row g-2" role="tablist" aria-label="@L["Workflow Steps"]">
     <div class="col-12 col-sm-6 col-lg-3">
         <a asp-controller="ItemImport" asp-action="CatalogItemCheck"
-           class="btn step-btn w-100 @StepClass("CatalogItemCheck")">
+           class="btn step-btn w-100 @StepClass("CatalogItemCheck") @InactiveClass("CatalogItemCheck")">
             @L["Catalog Item Number Check"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
         <a asp-controller="ItemImport" asp-action="ProductSkuDetails"
-           class="btn step-btn w-100 @StepClass("ProductSkuDetails")">
+           class="btn step-btn w-100 @StepClass("ProductSkuDetails") @InactiveClass("ProductSkuDetails")">
             @L["SKU Details (Product)"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
         <a asp-controller="ItemImport" asp-action="SkuPricingDetails"
-           class="btn step-btn w-100 @StepClass("SkuPricingDetails")">
+           class="btn step-btn w-100 @StepClass("SkuPricingDetails") @InactiveClass("SkuPricingDetails")">
             @L["SKU Details (Price)"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
         <a asp-controller="ItemImport" asp-action="Confirmation"
-           class="btn step-btn w-100 @StepClass("Confirmation")">
+           class="btn step-btn w-100 @StepClass("Confirmation") @InactiveClass("Confirmation")">
             @L["Confirm"]
         </a>
     </div>
