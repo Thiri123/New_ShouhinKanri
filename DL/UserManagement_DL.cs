@@ -40,10 +40,10 @@ namespace New_ShouhinKanri.DL
         public async Task<List<MUser>> GetUserList()
         {
             return await _context.MUsers
-                  .AsNoTracking()
-                  .Where(u => u.DeleteDateTime == null)
-                  .OrderBy(u => u.UserId)
-                  .ToListAsync();
+            .AsNoTracking()
+            .OrderBy(u => u.DeleteDateTime != null)
+            .ThenBy(u => u.UserId)
+            .ToListAsync();
         }
         //public async Task<List<MUser>> AllUserList(string userId)
         //{

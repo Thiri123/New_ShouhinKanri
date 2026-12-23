@@ -277,11 +277,15 @@ namespace New_ShouhinKanri.Admin.Controllers
             {
                 NextUserId = string.Empty,
 
+                //Users = ApplySort(query, sort, desc)
+                //    .Skip((page - 1) * PageSize)
+                //    .Take(PageSize)
+                //    .ToList(),
                 Users = ApplySort(query, sort, desc)
-                    .Skip((page - 1) * PageSize)
-                    .Take(PageSize)
-                    .ToList(),
-
+                      .OrderBy(u => u.DeleteDateTime != null)
+                      .Skip((page - 1) * PageSize)
+                      .Take(PageSize)
+                      .ToList(),
                 Search = search,
                 Sort = sort,
                 Dir = desc ? "desc" : "asc",
