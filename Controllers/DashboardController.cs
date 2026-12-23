@@ -60,6 +60,14 @@ namespace New_ShouhinKanri.Controllers
             });
         }
 
+        // Log popup of one import job (wwwroot/js/import-log.js): T_ImportLog rows as JSON, newest first
+        [HttpGet]
+        public async Task<IActionResult> ImportLog(int importId)
+        {
+            if (importId <= 0) return BadRequest();
+            return Json(await _service.GetImportLog(importId));
+        }
+
         // Longest range for the date filter (about one year)
         private const int MaxRangeDays = 366;
 

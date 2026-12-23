@@ -1,0 +1,67 @@
+﻿@*
+    Import log popup (T_ImportLog of one catalog job). Read only.
+    Opened by the log button of each 取込履歴 row: <button data-import-log="ImportID" data-catalog="..." data-brand="...">
+    Script: wwwroot/js/import-log.js   Data: GET /Dashboard/ImportLog?importId=
+    Look: same as the other popups (brand-search-* classes in Itemmanage.css) + import-log-* in dashboard.css
+*@
+<div class="modal fade brand-search-modal import-log-modal" id="importLogModal" tabindex="-1"
+     aria-labelledby="importLogTitle" aria-hidden="true"
+     data-url="@Url.Action("ImportLog", "Dashboard")">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="importLogTitle">
+                    <i class="bi bi-clock-history"></i> @L["Import log"]
+                    <span class="import-log-subtitle" id="importLogSubtitle"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+
+            <div class="modal-body">
+                <table class="brand-search-table import-log-table">
+                    <thead>
+                        <tr>
+                            <th class="import-log-col-date">@L["Date/Time"]</th>
+                            <th>@L["Action"]</th>
+                            <th class="text-center">@L["Step"]</th>
+                            <th>@L["User"]</th>
+                            <th class="text-center">@L["Result"]</th>
+                            <th>@L["Detail"]</th>
+                        </tr>
+                    </thead>
+                    <tbody id="importLogRows"></tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <span class="brand-search-count" id="importLogCount"></span>
+                <button type="button" class="btn brand-search-cancel" data-bs-dismiss="modal">@L["Close"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Texts for import-log.js, in the user's language *@
+<script type="application/json" id="importLogText">
+@Html.Raw(Json.Serialize(new Dictionary<string, string>
+{
+    ["loading"]  = L["Loading..."].Value,
+    ["empty"]    = L["No log yet."].Value,
+    ["error"]    = L["Could not load the log. Please try again."].Value,
+    ["count"]    = L["{0} entries"].Value,
+    ["rows"]     = L["{0} rows"].Value,
+    ["errors"]   = L["{0} errors"].Value,
+    ["version"]  = L["Ver. {0}"].Value,
+    ["ok"]       = L["OK"].Value,
+    ["warning"]  = L["With errors"].Value,
+    ["rejected"] = L["Rejected"].Value,
+    ["START"]     = L["Start"].Value,
+    ["EXPORT"]    = L["Export"].Value,
+    ["IMPORT"]    = L["Import"].Value,
+    ["NEXT_STEP"] = L["Next step"].Value,
+    ["BACK"]      = L["Back"].Value,
+    ["TAKEOVER"]  = L["Takeover"].Value,
+    ["CANCEL"]    = L["Cancelled"].Value,
+    ["COMPLETE"]  = L["Registration completed"].Value,
+}))
+</script>

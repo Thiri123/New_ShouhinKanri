@@ -7,6 +7,7 @@ namespace New_ShouhinKanri.DL
     public interface IDashboardRepository
     {
         Task<List<ImportHistoryRow>> GetImportHistory(DateTime fromDate, DateTime toExclusive);
+        Task<List<ImportLogRow>> GetImportLog(int importId);
     }
 
     // Dashboard: import history from T_Import
@@ -70,10 +71,49 @@ namespace New_ShouhinKanri.DL
             }
 
             // In progress first (newest start first), then completed (newest completion first)
+            // (the same order is kept for equal times: newest ImportID first)
             return rows
                 .OrderBy(r => r.IsCompleted)
                 .ThenByDescending(r => r.IsCompleted ? r.CountedAt : r.ImportedAt)
+                .ThenByDescending(r => r.ImportId)
                 .ToList();
+        }
+
+        // T_ImportLog of one job, newest first, with user names from M_User
+        public async Task<List<ImportLogRow>> GetImportLog(int importId)
+        {
+            var logs = await _context.TImportLogs.AsNoTracking()
+                .Where(l => l.ImportId == importId)
+                .OrderByDescending(l => l.LogDateTime)
+                .ThenByDescending(l => l.LogId)
+                .ToListAsync();
+
+            var ids = logs.Select(l => l.UserId)
+                .Concat(logs.Where(l => l.FromUserId != null).Select(l => l.FromUserId!))
+                .Distinct()
+                .ToList();
+            var names = await _context.MUsers.AsNoTracking()
+                .Where(u => ids.Contains(u.UserId))
+                .ToDictionaryAsync(u => u.UserId, u => u.UserName);
+
+            string Name(string? id) =>
+                id == null ? "" : names.TryGetValue(id, out var name) && !string.IsNullOrWhiteSpace(name) ? name : id;
+
+            return logs.Select(l => new ImportLogRow
+            {
+                LogDateTime = l.LogDateTime,
+                Action = l.Action,
+                Step = l.Step,
+                ToStep = l.ToStep,
+                Result = l.Result,
+                UserName = Name(l.UserId),
+                FromUserName = l.FromUserId == null ? null : Name(l.FromUserId),
+                FileName = l.FileName,
+                FileVersion = l.FileVersion,
+                RowCount = l.RowCount,
+                ErrorCount = l.ErrorCount,
+                Detail = l.Detail,
+            }).ToList();
         }
     }
 }

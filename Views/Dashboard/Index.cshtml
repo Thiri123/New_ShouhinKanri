@@ -170,13 +170,14 @@
                             <th data-sort="number">SKU</th>
                             <th data-sort="number">@L["Status"]</th>
                             <th data-sort="text" class="dsb-col-operator">@L["Operator"]</th>
+                            <th class="dsb-col-log">@L["Log"]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (vm.History.Count == 0)
                         {
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">@L["No imports in this period"]</td>
+                                <td colspan="8" class="text-center text-muted py-4">@L["No imports in this period"]</td>
                             </tr>
                         }
                         @foreach (var h in vm.History)
@@ -227,6 +228,14 @@
                                         </div>
                                     }
                                 </td>
+                                @* Opens the import log popup (_ImportLogModal.cshtml, wwwroot/js/import-log.js) *@
+                                <td class="dsb-col-log">
+                                    <button type="button" class="dsb-log-btn" data-import-log="@h.ImportId"
+                                            data-catalog="@h.CatalogNo" data-brand="@h.BrandName"
+                                            title="@L["Import log"]" aria-label="@L["Import log"]: @h.CatalogNo">
+                                        <i class="bi bi-clock-history"></i>
+                                    </button>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -237,6 +246,9 @@
     </div>
 </div>
 
+<partial name="_ImportLogModal" />
+
 @section Scripts {
     <script src="~/js/table-sort.js" asp-append-version="true"></script>
+    <script src="~/js/import-log.js" asp-append-version="true"></script>
 }

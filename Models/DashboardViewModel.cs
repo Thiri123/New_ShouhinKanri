@@ -50,6 +50,31 @@ namespace New_ShouhinKanri.Models
         public const byte Completed = 1;    // 完了
     }
 
+    // T_ImportLog.Result
+    public static class LogResult
+    {
+        public const byte Ok = 0;         // worked
+        public const byte Warning = 1;    // worked, some rows have errors
+        public const byte Rejected = 9;   // refused, nothing changed
+    }
+
+    // One T_ImportLog row in the Dashboard log popup (sent as JSON)
+    public class ImportLogRow
+    {
+        public DateTime LogDateTime { get; set; }
+        public string Action { get; set; } = "";        // START / EXPORT / IMPORT / NEXT_STEP / BACK / TAKEOVER / COMPLETE ...
+        public byte Step { get; set; }
+        public byte? ToStep { get; set; }
+        public byte Result { get; set; }                // LogResult
+        public string UserName { get; set; } = "";      // M_User.UserName (or the ID)
+        public string? FromUserName { get; set; }       // TAKEOVER: previous editor
+        public string? FileName { get; set; }
+        public int? FileVersion { get; set; }
+        public int? RowCount { get; set; }
+        public int? ErrorCount { get; set; }
+        public string? Detail { get; set; }
+    }
+
     // One T_Import row on the Dashboard
     public class ImportHistoryRow
     {
