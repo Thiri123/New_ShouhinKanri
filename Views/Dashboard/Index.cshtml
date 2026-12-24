@@ -113,8 +113,9 @@
                 <table class="cic-table dsb-table">
                     <thead>
                         <tr>
-                            <th>@L["Date"]</th>
-                            <th>@L["Catalog"]</th>
+                            @* Click to sort (wwwroot/js/table-sort.js). The list starts newest date first. *@
+                            <th data-sort="text" data-sort-state="desc">@L["Date"]</th>
+                            <th data-sort="number">@L["Catalog"]</th>
                             <th>@L["Item No."]</th>
                             <th>SKU</th>
                         </tr>
@@ -123,7 +124,7 @@
                         @foreach (var d in vm.Daily)
                         {
                             <tr class="@(d.CatalogCount == 0 ? "dsb-row-zero" : "") @(d.Date == today ? "dsb-row-today" : "")">
-                                <td>
+                                <td data-sort-value="@d.Date.ToString("yyyy-MM-dd")">
                                     @Day(d.Date)
                                     @if (d.Date == today)
                                     {
@@ -161,52 +162,79 @@
                 <table class="cic-table dsb-table">
                     <thead>
                         <tr>
-                            <th>@L["Imported at"]</th>
-                            <th>@L["Catalog No."]</th>
-                            <th>@L["Brand"]</th>
-                            <th>@L["Item No."]</th>
-                            <th>SKU</th>
-                            <th>@L["Status"]</th>
+                            @* Click to sort (wwwroot/js/table-sort.js) *@
+                            <th data-sort="text">@L["Imported at"]</th>
+                            <th data-sort="text">@L["Catalog No."]</th>
+                            <th data-sort="text">@L["Brand"]</th>
+                            <th data-sort="number">@L["Item No."]</th>
+                            <th data-sort="number">SKU</th>
+                            <th data-sort="number">@L["Status"]</th>
+                            <th data-sort="text" class="dsb-col-operator">@L["Operator"]</th>
+                            <th class="dsb-col-log">@L["Log"]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (vm.History.Count == 0)
                         {
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-4">@L["No imports in this period"]</td>
+                                <td colspan="8" class="text-center text-muted py-4">@L["No imports in this period"]</td>
                             </tr>
                         }
                         @foreach (var h in vm.History)
                         {
                             <tr>
-                                <td>@h.ImportedAt.ToString("yyyy/MM/dd HH:mm")</td>
+                                <td data-sort-value="@h.ImportedAt?.ToString("yyyyMMddHHmmss")">@h.ImportedAt?.ToString("yyyy/MM/dd HH:mm")</td>
                                 <td>@h.CatalogNo</td>
                                 <td>@h.BrandName</td>
                                 <td class="dsb-num">@h.ItemCount</td>
                                 <td class="dsb-num">@h.SkuCount</td>
-                                <td>
+                                @* Status order: 作業中 Step1..4, then 完了 *@
+                                <td data-sort-value="@(h.IsCompleted ? 5 : h.SafeStep)">
                                     @if (h.IsCompleted)
                                     {
                                         <span class="dsb-status dsb-status-done"><i class="bi bi-check-circle-fill"></i> @L["Completed"]</span>
+                                        @if (h.CompletedAt.HasValue)
+                                        {
+                                            <span class="dsb-completed-at" title="@L["Completed at"]">@h.CompletedAt.Value.ToString("yyyy/MM/dd HH:mm")</span>
+                                        }
                                     }
                                     else
                                     {
                                         if (canItemImport)
                                         {
                                             @* TODO: open this import (catalog number) at the step where it stopped *@
-                                            <a asp-controller="ItemImport" asp-action="@stepActions[h.Step]"
+                                            <a asp-controller="ItemImport" asp-action="@stepActions[h.SafeStep]"
                                                class="dsb-status dsb-status-progress" title="@L["Continue working"]">
-                                                <i class="bi bi-hourglass-split"></i> @L["In progress Step{0}: {1}", h.Step, stepNames[h.Step]]
+                                                <i class="bi bi-hourglass-split"></i> @L["In progress Step{0}: {1}", h.SafeStep, stepNames[h.SafeStep]]
                                                 <i class="bi bi-chevron-right"></i>
                                             </a>
                                         }
                                         else
                                         {
                                             <span class="dsb-status dsb-status-progress">
-                                                <i class="bi bi-hourglass-split"></i> @L["In progress Step{0}: {1}", h.Step, stepNames[h.Step]]
+                                                <i class="bi bi-hourglass-split"></i> @L["In progress Step{0}: {1}", h.SafeStep, stepNames[h.SafeStep]]
                                             </span>
                                         }
                                     }
+                                </td>
+                                @* 作業者: in progress = who saved it last / completed = who did the final save *@
+                                @* Long names are cut with "…"; the full name shows as a tooltip (ellipsis-title.js) *@
+                                <td class="dsb-col-operator" data-sort-value="@h.OperatorName">
+                                    @if (!string.IsNullOrEmpty(h.OperatorName))
+                                    {
+                                        <div class="dsb-operator">
+                                            <i class="bi bi-person"></i>
+                                            <span class="dsb-operator-name">@h.OperatorName</span>
+                                        </div>
+                                    }
+                                </td>
+                                @* Opens the import log popup (_ImportLogModal.cshtml, wwwroot/js/import-log.js) *@
+                                <td class="dsb-col-log">
+                                    <button type="button" class="dsb-log-btn" data-import-log="@h.ImportId"
+                                            data-catalog="@h.CatalogNo" data-brand="@h.BrandName"
+                                            title="@L["Import log"]" aria-label="@L["Import log"]: @h.CatalogNo">
+                                        <i class="bi bi-clock-history"></i>
+                                    </button>
                                 </td>
                             </tr>
                         }
@@ -217,3 +245,10 @@
 
     </div>
 </div>
+
+<partial name="_ImportLogModal" />
+
+@section Scripts {
+    <script src="~/js/table-sort.js" asp-append-version="true"></script>
+    <script src="~/js/import-log.js" asp-append-version="true"></script>
+}

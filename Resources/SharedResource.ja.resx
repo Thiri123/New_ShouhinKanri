@@ -1348,4 +1348,73 @@
   <data name="MakerItemsMaxLength" xml:space="preserve">
     <value>メーカー項目は2000文字以内で入力してください。</value>
   </data>
+  <data name="Operator" xml:space="preserve">
+    <value>作業者</value>
+  </data>
+  <data name="Completed at" xml:space="preserve">
+    <value>完了日時</value>
+  </data>
+  <data name="Import log" xml:space="preserve">
+    <value>取込ログ</value>
+  </data>
+  <data name="Log" xml:space="preserve">
+    <value>ログ</value>
+  </data>
+  <data name="Date/Time" xml:space="preserve">
+    <value>日時</value>
+  </data>
+  <data name="Step" xml:space="preserve">
+    <value>ステップ</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>結果</value>
+  </data>
+  <data name="Detail" xml:space="preserve">
+    <value>内容</value>
+  </data>
+  <data name="No log yet." xml:space="preserve">
+    <value>ログはまだありません。</value>
+  </data>
+  <data name="Could not load the log. Please try again." xml:space="preserve">
+    <value>ログを読み込めませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="{0} entries" xml:space="preserve">
+    <value>{0}件</value>
+  </data>
+  <data name="{0} rows" xml:space="preserve">
+    <value>{0}行</value>
+  </data>
+  <data name="{0} errors" xml:space="preserve">
+    <value>エラー{0}件</value>
+  </data>
+  <data name="Ver. {0}" xml:space="preserve">
+    <value>Ver.{0}</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="With errors" xml:space="preserve">
+    <value>エラーあり</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>拒否</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>開始</value>
+  </data>
+  <data name="Next step" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Takeover" xml:space="preserve">
+    <value>引継ぎ</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Registration completed" xml:space="preserve">
+    <value>登録完了</value>
+  </data>
 </root>

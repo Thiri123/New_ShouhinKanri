@@ -263,3 +263,131 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* 完了: completion date/time next to the badge */
+.dsb-completed-at {
+    margin-left: 6px;
+    color: #6b7780;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 作業者 (operator) in the history table: fixed width, long names cut with "…" */
+/* (a table cell ignores max-width, so the box inside has the fixed width) */
+.dsb-table th.dsb-col-operator {
+    width: 160px;
+}
+
+.dsb-operator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 160px;
+    color: #3d4a52;
+}
+
+    .dsb-operator .bi {
+        flex: 0 0 auto;
+        color: #8a959d;
+    }
+
+.dsb-operator-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- Import log (button in 取込履歴 + popup _ImportLogModal.cshtml) ---------- */
+
+.dsb-table th.dsb-col-log,
+.dsb-table td.dsb-col-log {
+    width: 1%;
+    text-align: center;
+}
+
+.dsb-log-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #d5dce6;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: var(--brand-green-dark);
+    font-size: 14px;
+}
+
+    .dsb-log-btn:hover,
+    .dsb-log-btn:focus-visible {
+        background-color: var(--brand-green);
+        border-color: var(--brand-green);
+        color: var(--brand-on-green);
+        outline: none;
+    }
+
+/* Popup: wider than the search popups, height follows the screen */
+.import-log-modal .modal-dialog {
+    max-width: min(920px, calc(100vw - 2rem));
+}
+
+/* Space above the table as a border, not padding: with top padding the rows would
+   scroll through the gap above the sticky header (same reason as the search popups) */
+.import-log-modal .modal-body {
+    max-height: 60vh;
+    border-top: 14px solid #ffffff;
+}
+
+.import-log-subtitle {
+    margin-left: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.import-log-table tbody tr {
+    cursor: default;
+}
+
+.import-log-table td {
+    white-space: nowrap;
+}
+
+.import-log-table .import-log-col-date {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 内容: cut with "…", full text as tooltip (ellipsis-title.js) */
+.import-log-detail {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Action badges */
+.import-log-action {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    background-color: #eef1f4;
+    color: #4f5a61;
+}
+
+    .import-log-action.is-start    { background-color: #e4f0fb; color: #1f5f96; }
+    .import-log-action.is-file     { background-color: #eef1f4; color: #3d4a52; }
+    .import-log-action.is-step     { background-color: #f1ecfb; color: #5b3f99; }
+    .import-log-action.is-takeover { background-color: #fdf1dc; color: #9a5b00; }
+    .import-log-action.is-cancel   { background-color: #fdecec; color: #c62828; }
+    .import-log-action.is-complete { background-color: var(--brand-green-light); color: var(--brand-green-dark); }
+
+/* Result icons */
+.import-log-result { font-size: 15px; }
+    .import-log-result.is-ok       { color: var(--brand-green); }
+    .import-log-result.is-warning  { color: #e0a640; }
+    .import-log-result.is-rejected { color: #d32f2f; }

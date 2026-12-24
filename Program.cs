@@ -56,6 +56,10 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<FormAccessCacheReset>();
 builder.Services.AddScoped<IFormAccessChecker, FormAccessChecker>();
 
+// Dashboard (T_Import history) DL + Service
+builder.Services.AddScoped<IDashboardRepository, Dashboard_DL>();
+builder.Services.AddScoped<New_ShouhinKanri.Services.Dashboard.IDashboardService, New_ShouhinKanri.Services.Dashboard.DashboardService>();
+
 // Master Data Management (M_CommonBrand, M_Season, M_Supplier_C/T, M_Year, M_Maker)
 builder.Services.AddScoped<IMasterRepository, Master_DL>();
 builder.Services.AddScoped<New_ShouhinKanri.Services.Master.IMasterService, New_ShouhinKanri.Services.Master.MasterService>();
