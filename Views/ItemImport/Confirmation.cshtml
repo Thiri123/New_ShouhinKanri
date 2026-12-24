@@ -30,16 +30,24 @@
         </div>
 
         <div class="cic-info-wrap">
-            <table class="cic-info-table">
+            <table class="cic-info-table cic-info-fit">
+                @* Same read-only boxes as Steps 2 and 3, so the columns keep the same fixed widths
+                   (cic-info-catalog / cic-info-code / cic-info-name in catalogitemcheck.css) *@
                 <tr>
-                    <th scope="col">@L["Catalog No."]</th>
-                    <th scope="col">@L["Brand Code"]</th>
-                    <th scope="col">@L["Brand Name"]</th>
+                    <th scope="col"><label for="catalogNo">@L["Catalog No."]</label></th>
+                    <th scope="col"><label for="brandCode">@L["Brand Code"]</label></th>
+                    <th scope="col"><label for="brandName">@L["Brand Name"]</label></th>
                 </tr>
                 <tr>
-                    <td class="cic-info-ref cic-info-catalog"><span class="cnf-val">@vm.CatalogNo</span></td>
-                    <td class="cic-info-ref cic-info-code"><span class="cnf-val">@vm.BrandCd</span></td>
-                    <td class="cic-info-ref cic-info-name"><span class="cnf-val">@vm.BrandName</span></td>
+                    <td class="cic-info-ref cic-info-catalog">
+                        <input type="text" class="cic-info-input" id="catalogNo" value="@vm.CatalogNo" readonly tabindex="-1" />
+                    </td>
+                    <td class="cic-info-ref cic-info-code">
+                        <input type="text" class="cic-info-input" id="brandCode" value="@vm.BrandCd" readonly tabindex="-1" />
+                    </td>
+                    <td class="cic-info-ref cic-info-name">
+                        <input type="text" class="cic-info-input" id="brandName" value="@vm.BrandName" readonly tabindex="-1" />
+                    </td>
                 </tr>
             </table>
         </div>
