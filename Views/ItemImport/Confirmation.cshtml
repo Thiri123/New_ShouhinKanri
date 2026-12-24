@@ -16,8 +16,18 @@
 
 <div class="cic-page mt-3">
 
+    @if (vm.NotFound)
+    {
+        @* No ?importId=, or no such job in T_Import *@
+        <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            @L["Import data not found. Please open the catalog from the Dashboard."]
+        </div>
+    }
+
     @* TODO: add a POST action for 登録 *@
     <form id="confirmForm" method="post">
+        <input type="hidden" name="ImportId" value="@vm.ImportId" />
 
     <div class="cic-card">
 
@@ -63,7 +73,7 @@
                     <span class="cnf-hint"><i class="bi bi-arrows-move"></i> @L["Drag sizes (rows) and colors (columns) to reorder them"]</span>
                 </div>
                 <div class="cic-actions">
-                    <button type="button" class="cic-btn cic-btn-primary" id="registerBtn">
+                    <button type="button" class="cic-btn cic-btn-primary" id="registerBtn" disabled="@(vm.NotFound || vm.Items.Count == 0)">
                         <i class="bi bi-check2-circle"></i> @L["Register"]
                     </button>
                 </div>

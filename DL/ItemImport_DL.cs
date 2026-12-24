@@ -18,6 +18,7 @@ namespace New_ShouhinKanri.DL
         Task<List<LookupItem>> SearchLookup(string type, string? keyword, int maxRows);
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
+        Task<ConfirmationViewModel?> GetConfirmation(int importId);
 
     }
 
@@ -153,6 +154,105 @@ namespace New_ShouhinKanri.DL
         public async Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD)
         {
             return await _context.MSegments.Where(x => x.SegmentCd == SegmentCD).SingleOrDefaultAsync();
+        }
+
+        // ==================================
+        // Step 4 (確認): one import job from T_Import / T_ImportItem / T_ImportSku.
+        // null when the job does not exist.
+        // SKUs belong to an item by ItemCD (or MakerItem while the item has no ItemCD yet).
+        // ==================================
+        public async Task<ConfirmationViewModel?> GetConfirmation(int importId)
+        {
+            var job = await _context.TImports.AsNoTracking()
+                .Where(i => i.ImportId == importId)
+                .Select(i => new { i.ImportId, i.CatalogNo, i.BrandCd })
+                .FirstOrDefaultAsync();
+            if (job == null) return null;
+
+            var items = await _context.TImportItems.AsNoTracking()
+                .Where(i => i.ImportId == importId)
+                .OrderBy(i => i.RowNo)
+                .ToListAsync();
+            var skus = await _context.TImportSkus.AsNoTracking()
+                .Where(s => s.ImportId == importId)
+                .OrderBy(s => s.RowNo)
+                .ToListAsync();
+
+            // Names from the masters (one query each, only the codes used)
+            var brandCds = items.Select(i => i.BrandCd).Append(job.BrandCd).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+            var yearIds = items.Select(i => i.LastYearTerm).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+            var seasonIds = items.Select(i => i.LastSeason).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+            var sportCds = items.Select(i => i.SportsCd).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+            var segmentCds = items.Select(i => i.SegmentCd).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+
+            var brands = await _context.MCommonBrands.AsNoTracking().Where(b => brandCds.Contains(b.BrandCd))
+                .ToDictionaryAsync(b => b.BrandCd, b => b.BrandName);
+            var years = await _context.MYears.AsNoTracking().Where(y => yearIds.Contains(y.Id))
+                .ToDictionaryAsync(y => y.Id, y => (string?)y.Year);
+            var seasons = await _context.MSeasons.AsNoTracking().Where(s => seasonIds.Contains(s.SeasonId))
+                .ToDictionaryAsync(s => s.SeasonId, s => s.SeasonName);
+            var sports = await _context.MSports.AsNoTracking().Where(s => sportCds.Contains(s.SportCd))
+                .ToDictionaryAsync(s => s.SportCd, s => s.SportName);
+            var segments = await _context.MSegments.AsNoTracking().Where(s => segmentCds.Contains(s.SegmentCd))
+                .ToDictionaryAsync(s => s.SegmentCd, s => s.SegmentName);
+
+            // Code -> name; the code itself when the master has no name for it
+            static string Name(Dictionary<string, string?> names, string? code) =>
+                string.IsNullOrEmpty(code) ? "" : names.TryGetValue(code, out var name) && !string.IsNullOrEmpty(name) ? name : code;
+
+            // Key that links an item and its SKUs
+            static string ItemKey(string? itemCd, string? makerItem) =>
+                !string.IsNullOrEmpty(itemCd) ? "I:" + itemCd : "M:" + (makerItem ?? "");
+
+            var skusByItem = skus.GroupBy(s => ItemKey(s.ItemCd, s.MakerItem)).ToDictionary(g => g.Key, g => g.ToList());
+
+            var model = new ConfirmationViewModel
+            {
+                ImportId = job.ImportId,
+                CatalogNo = job.CatalogNo,
+                BrandCd = job.BrandCd,
+                BrandName = Name(brands, job.BrandCd),
+            };
+
+            // One block per item, in catalog page order (then row order)
+            foreach (var item in items.OrderBy(i => i.LastCatalogPage ?? "").ThenBy(i => i.RowNo))
+            {
+                var block = new ConfirmationItem
+                {
+                    CatalogPage = item.LastCatalogPage ?? "",
+                    ItemCd = item.ItemCd ?? "",
+                    ItemName = item.ItemName ?? "",
+                    BrandName = Name(brands, item.BrandCd ?? job.BrandCd),
+                    YearName = Name(years, item.LastYearTerm),
+                    SeasonName = Name(seasons, item.LastSeason),
+                    SportsName = Name(sports, item.SportsCd),
+                    SegmentName = Name(segments, item.SegmentCd),
+                    PriceWithTax = item.PriceWithTax,
+                };
+
+                if (skusByItem.TryGetValue(ItemKey(item.ItemCd, item.MakerItem), out var itemSkus))
+                {
+                    // Matrix order: SizeNO / ColorNO, then the first row they appear in
+                    block.Sizes = itemSkus
+                        .GroupBy(s => s.SizeName ?? "")
+                        .OrderBy(g => g.Min(s => s.SizeNo ?? int.MaxValue)).ThenBy(g => g.Min(s => s.RowNo))
+                        .Select(g => g.Key).ToList();
+                    block.Colors = itemSkus
+                        .GroupBy(s => s.ColorName ?? "")
+                        .OrderBy(g => g.Min(s => s.ColorNo ?? int.MaxValue)).ThenBy(g => g.Min(s => s.RowNo))
+                        .Select(g => g.Key).ToList();
+
+                    foreach (var sku in itemSkus)
+                    {
+                        // One JAN per size + color (the first row wins if there are duplicates)
+                        block.Jans.TryAdd((sku.SizeName ?? "", sku.ColorName ?? ""), sku.JanCd ?? "");
+                    }
+                }
+
+                model.Items.Add(block);
+            }
+
+            return model;
         }
 
     }

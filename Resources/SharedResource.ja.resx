@@ -1417,4 +1417,7 @@
   <data name="Registration completed" xml:space="preserve">
     <value>登録完了</value>
   </data>
+  <data name="Import data not found. Please open the catalog from the Dashboard." xml:space="preserve">
+    <value>取込データが見つかりません。ダッシュボードから作業中のカタログを開いてください。</value>
+  </data>
 </root>

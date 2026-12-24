@@ -3,6 +3,12 @@ namespace New_ShouhinKanri.Models.ItemImport
     // Step 4: 確認 & 登録
     public class ConfirmationViewModel
     {
+        // T_Import.ImportID of the job shown (from ?importId=); null = no job chosen
+        public int? ImportId { get; set; }
+
+        // The job was not found in T_Import (or no importId was given)
+        public bool NotFound { get; set; }
+
         public string CatalogNo { get; set; } = "";
         public string BrandCd { get; set; } = "";
         public string BrandName { get; set; } = "";

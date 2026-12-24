@@ -20,6 +20,7 @@ namespace New_ShouhinKanri.Services.Admin
         Task<List<LookupItem>> SearchLookup(string? type, string? keyword);
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
+        Task<ConfirmationViewModel?> GetConfirmation(int importId);
     }
 
     public class CatalogCheckService : ICatalogCheckService
@@ -121,6 +122,14 @@ namespace New_ShouhinKanri.Services.Admin
         public async Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD)
         {
             return await _repo.GetSegmentNameBySegmentCD(SegmentCD);
+        }
+
+        // ==================================
+        // Step 4 (確認): one import job (null when not found)
+        // ==================================
+        public Task<ConfirmationViewModel?> GetConfirmation(int importId)
+        {
+            return _repo.GetConfirmation(importId);
         }
 
 

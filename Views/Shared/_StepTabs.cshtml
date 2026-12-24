@@ -11,6 +11,10 @@
     string StepClass(string action) =>
         isItemImport && string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 
+    // The import job being worked on (?importId=): every tab keeps it, so the steps show the same job
+    var importId = Context.Request.Query["importId"].ToString();
+    if (string.IsNullOrEmpty(importId)) importId = null;
+
     // Every step can be opened from any step for now (going back to Step 1 from Step 3 / 4 too).
     // Later the server should decide which steps are allowed, from T_Import.CurrentStep / Status.
 
@@ -18,25 +22,25 @@
 
 <div class="row g-2" role="tablist" aria-label="@L["Workflow Steps"]">
     <div class="col-12 col-sm-6 col-lg-3">
-        <a asp-controller="ItemImport" asp-action="CatalogItemCheck"
+        <a asp-controller="ItemImport" asp-action="CatalogItemCheck" asp-route-importId="@importId"
            class="btn step-btn w-100 @StepClass("CatalogItemCheck")">
             @L["Catalog Item Number Check"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
-        <a asp-controller="ItemImport" asp-action="ProductSkuDetails"
+        <a asp-controller="ItemImport" asp-action="ProductSkuDetails" asp-route-importId="@importId"
            class="btn step-btn w-100 @StepClass("ProductSkuDetails")">
             @L["SKU Details (Product)"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
-        <a asp-controller="ItemImport" asp-action="SkuPricingDetails"
+        <a asp-controller="ItemImport" asp-action="SkuPricingDetails" asp-route-importId="@importId"
            class="btn step-btn w-100 @StepClass("SkuPricingDetails")">
             @L["SKU Details (Price)"]
         </a>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
-        <a asp-controller="ItemImport" asp-action="Confirmation"
+        <a asp-controller="ItemImport" asp-action="Confirmation" asp-route-importId="@importId"
            class="btn step-btn w-100 @StepClass("Confirmation")">
             @L["Confirm"]
         </a>
