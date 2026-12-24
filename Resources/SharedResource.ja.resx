@@ -1,1194 +1,1351 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
-    <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-    <resheader name="version"><value>2.0</value></resheader>
-    <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-    <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-    <!-- Japanese. Key = English text, value = Japanese. -->
-    <data name="({0} days)" xml:space="preserve">
-    <value>（{0}日間）</value>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="MasterCodeAlreadyExists" type="System.Resources.ResXNullRef, System.Windows.Forms">
+    <value />
   </data>
-    <data name="({0})" xml:space="preserve">
-    <value>（{0}）</value>
+  <data name="MasterCodeCheckFailed" type="System.Resources.ResXNullRef, System.Windows.Forms">
+    <value />
   </data>
-    <data name="Action" xml:space="preserve">
-    <value>操作</value>
+  <data name="FormIdAlreadyExists" xml:space="preserve">
+    <value>このフォームIDは既に存在します。別のフォームIDを入力してください。</value>
   </data>
-    <data name="Added" xml:space="preserve">
-    <value>追加</value>
+  <data name="FormIdCheckFailed" xml:space="preserve">
+    <value>フォームIDを確認できませんでした。もう一度お試しください。</value>
   </data>
-    <data name="Added Catalog Info" xml:space="preserve">
-    <value>追加カタログ情報</value>
-  </data>
-    <data name="Added This Time" xml:space="preserve">
-    <value>今回追加</value>
-  </data>
-    <data name="Admin" xml:space="preserve">
-    <value>管理者</value>
-  </data>
-    <data name="Admin Menu" xml:space="preserve">
+  <data name="Admin Menu" xml:space="preserve">
     <value>システム管理</value>
   </data>
-    <data name="Administrator" xml:space="preserve">
-    <value>管理者</value>
-  </data>
-    <data name="After Change" xml:space="preserve">
-    <value>変更後</value>
-  </data>
-    <data name="All" xml:space="preserve">
-    <value>すべて</value>
-  </data>
-    <data name="Allowed" xml:space="preserve">
-    <value>許可</value>
-  </data>
-    <data name="An error occurred while deleting the form." xml:space="preserve">
-    <value>フォームの削除中にエラーが発生しました。</value>
-  </data>
-    <data name="An error occurred while deleting the {0}." xml:space="preserve">
-    <value>{0}の削除中にエラーが発生しました。</value>
-  </data>
-    <data name="An error occurred while processing your request." xml:space="preserve">
-    <value>リクエストの処理中にエラーが発生しました。</value>
-  </data>
-    <data name="An error occurred while saving form access." xml:space="preserve">
-    <value>フォーム権限の保存中にエラーが発生しました。</value>
-  </data>
-    <data name="An error occurred while saving form information." xml:space="preserve">
-    <value>フォーム情報の保存中にエラーが発生しました。</value>
-  </data>
-    <data name="An error occurred while saving the {0}." xml:space="preserve">
-    <value>{0}の保存中にエラーが発生しました。</value>
-  </data>
-    <data name="An error occurred while saving user information." xml:space="preserve">
-    <value>ユーザー情報の保存中にエラーが発生しました。</value>
-  </data>
-    <data name="Approval Date" xml:space="preserve">
-    <value>承認日付</value>
-  </data>
-    <data name="Auto calculated" xml:space="preserve">
-    <value>自動計算</value>
-  </data>
-    <data name="Base Admin" xml:space="preserve">
-    <value>基本管理</value>
-  </data>
-    <data name="Base Unit Code" xml:space="preserve">
-    <value>基本単位コード</value>
-  </data>
-    <data name="Basic Information" xml:space="preserve">
-    <value>基本情報</value>
-  </data>
-    <data name="Brand" xml:space="preserve">
-    <value>ブランド</value>
-  </data>
-    <data name="Brand Code" xml:space="preserve">
-    <value>ブランドコード</value>
-  </data>
-    <data name="Brand Code is required." xml:space="preserve">
-    <value>ブランドコードは必須です。</value>
-  </data>
-    <data name="Brand Master" xml:space="preserve">
-    <value>ブランドマスタ</value>
-  </data>
-    <data name="Brand Name" xml:space="preserve">
-    <value>ブランド名</value>
-  </data>
-    <data name="Cancel" xml:space="preserve">
-    <value>キャンセル</value>
-  </data>
-    <data name="Capital" xml:space="preserve">
-    <value>キャピタル</value>
-  </data>
-    <data name="Capital Supplier" xml:space="preserve">
-    <value>キャピタル仕入先</value>
-  </data>
-    <data name="Catalog" xml:space="preserve">
-    <value>カタログ</value>
-  </data>
-    <data name="Catalog Info" xml:space="preserve">
-    <value>カタログ情報</value>
-  </data>
-    <data name="Catalog Info After Change" xml:space="preserve">
-    <value>変更後カタログ情報</value>
-  </data>
-    <data name="Catalog Item Number Check" xml:space="preserve">
-    <value>カタログ品番存在チェック</value>
-  </data>
-    <data name="Catalog No." xml:space="preserve">
-    <value>カタログ番号</value>
-  </data>
-    <data name="Catalog No. is required." xml:space="preserve">
-    <value>カタログ番号は必須です。</value>
-  </data>
-    <data name="Catalog Page" xml:space="preserve">
-    <value>カタログページ</value>
-  </data>
-    <data name="Catalogs finished through registration" xml:space="preserve">
-    <value>登録まで終わったカタログ</value>
-  </data>
-    <data name="Catalogs in progress" xml:space="preserve">
-    <value>作業中のカタログ</value>
-  </data>
-    <data name="Catalogs not registered yet" xml:space="preserve">
-    <value>まだ登録していないカタログ</value>
-  </data>
-    <data name="Category" xml:space="preserve">
-    <value>分類</value>
-  </data>
-    <data name="Category Code" xml:space="preserve">
-    <value>分類コード</value>
-  </data>
-    <data name="Category Name" xml:space="preserve">
-    <value>分類名</value>
-  </data>
-    <data name="Clear" xml:space="preserve">
-    <value>クリア</value>
-  </data>
-    <data name="Close" xml:space="preserve">
-    <value>閉じる</value>
-  </data>
-    <data name="Code" xml:space="preserve">
-    <value>コード</value>
-  </data>
-    <data name="Color Name" xml:space="preserve">
-    <value>カラー名</value>
-  </data>
-    <data name="Completed" xml:space="preserve">
-    <value>完了</value>
-  </data>
-    <data name="Completed catalogs" xml:space="preserve">
-    <value>完了したカタログ</value>
-  </data>
-    <data name="Completed per day" xml:space="preserve">
-    <value>日別の完了件数</value>
-  </data>
-    <data name="Confirm" xml:space="preserve">
-    <value>確認</value>
-  </data>
-    <data name="Confirm &amp; Register" xml:space="preserve">
-    <value>確認 &amp; 登録</value>
-  </data>
-    <data name="Continue working" xml:space="preserve">
-    <value>続きから作業する</value>
-  </data>
-    <data name="Cost" xml:space="preserve">
-    <value>原価</value>
-  </data>
-    <data name="Cost (excl. tax)" xml:space="preserve">
-    <value>原価（税抜）</value>
-  </data>
-    <data name="Cost After Change" xml:space="preserve">
-    <value>変更後原価</value>
-  </data>
-    <data name="Cost not set" xml:space="preserve">
-    <value>原価未設定</value>
-  </data>
-    <data name="Cost Rate" xml:space="preserve">
-    <value>原価率</value>
-  </data>
-    <data name="Cost Rate (%)" xml:space="preserve">
-    <value>原価率（%）</value>
-  </data>
-    <data name="Could not load form access." xml:space="preserve">
-    <value>フォーム権限を読み込めませんでした。</value>
-  </data>
-    <data name="Could not load forms." xml:space="preserve">
-    <value>フォームを読み込めませんでした。</value>
-  </data>
-    <data name="Could not save form access." xml:space="preserve">
-    <value>フォーム権限を保存できませんでした。</value>
-  </data>
-    <data name="Count" xml:space="preserve">
-    <value>件数</value>
-  </data>
-    <data name="Created Date" xml:space="preserve">
-    <value>作成日時</value>
-  </data>
-    <data name="Dashboard" xml:space="preserve">
-    <value>ダッシュボード</value>
-  </data>
-    <data name="Date" xml:space="preserve">
-    <value>日付</value>
-  </data>
-    <data name="Date range" xml:space="preserve">
-    <value>期間指定</value>
-  </data>
-    <data name="Delete" xml:space="preserve">
-    <value>削除</value>
-  </data>
-    <data name="Delete form {0} ({1})? Users who have this form in Form Access will lose it." xml:space="preserve">
-    <value>フォーム {0}（{1}）を削除しますか？このフォームのフォーム権限を持つユーザーからも権限が削除されます。</value>
-  </data>
-    <data name="Delete user {0}?" xml:space="preserve">
-    <value>ユーザー {0} を削除しますか？</value>
-  </data>
-    <data name="Delete {0}" xml:space="preserve">
-    <value>{0} を削除</value>
-  </data>
-    <data name="Delete {0} {1} ({2})?" xml:space="preserve">
-    <value>{0} {1}（{2}）を削除しますか？</value>
-  </data>
-    <data name="Development Mode" xml:space="preserve">
-    <value>開発モード</value>
-  </data>
-    <data name="Discount Rate" xml:space="preserve">
-    <value>割引率</value>
-  </data>
-    <data name="Discount Rate (%)" xml:space="preserve">
-    <value>割引率（%）</value>
-  </data>
-    <data name="Display Name" xml:space="preserve">
-    <value>表示名</value>
-  </data>
-    <data name="Display Name is required." xml:space="preserve">
-    <value>表示名は必須です。</value>
-  </data>
-    <data name="Display Name must be 100 characters or less." xml:space="preserve">
-    <value>表示名は100文字以内で入力してください。</value>
-  </data>
-    <data name="Drag a size or color and drop it where you want it" xml:space="preserve">
-    <value>サイズ・カラーをドラッグして、移動したい位置で離してください</value>
-  </data>
-    <data name="Drag sizes (rows) and colors (columns) to reorder them" xml:space="preserve">
-    <value>サイズ（行）・カラー（列）はドラッグで並び替えできます</value>
-  </data>
-    <data name="Drag to reorder (you can also use Alt + ←→)" xml:space="preserve">
-    <value>ドラッグで並び替え（Alt + ←→ でも移動できます）</value>
-  </data>
-    <data name="Drag to reorder (you can also use Alt + ↑↓)" xml:space="preserve">
-    <value>ドラッグで並び替え（Alt + ↑↓ でも移動できます）</value>
-  </data>
-    <data name="e.g. 2026" xml:space="preserve">
-    <value>例: 2026</value>
-  </data>
-    <data name="e.g. ABC-001,ABC-009,ABC-012" xml:space="preserve">
-    <value>例）ABC-001,ABC-009,ABC-012</value>
-  </data>
-    <data name="e.g. {0}" xml:space="preserve">
-    <value>例: {0}</value>
-  </data>
-    <data name="Edit" xml:space="preserve">
-    <value>編集</value>
-  </data>
-    <data name="Edit {0}" xml:space="preserve">
-    <value>{0} を編集</value>
-  </data>
-    <data name="Editing Form ID {0}." xml:space="preserve">
-    <value>フォームID {0} を編集中です。</value>
-  </data>
-    <data name="Editing {0} {1}. {0} cannot be changed." xml:space="preserve">
-    <value>{0} {1} を編集中です。{0}は変更できません。</value>
-  </data>
-    <data name="End date" xml:space="preserve">
-    <value>終了日</value>
-  </data>
-    <data name="Enter 4 characters" xml:space="preserve">
-    <value>4文字で入力してください</value>
-  </data>
-    <data name="Enter multiple values separated by commas or line breaks" xml:space="preserve">
-    <value>カンマ区切り、または改行で複数入力できます</value>
-  </data>
-    <data name="Enter password" xml:space="preserve">
-    <value>パスワードを入力してください</value>
-  </data>
-    <data name="Enter user name" xml:space="preserve">
-    <value>ユーザー名を入力してください</value>
-  </data>
-    <data name="Enter your user ID and password." xml:space="preserve">
-    <value>ユーザーIDとパスワードを入力してください</value>
-  </data>
-    <data name="Error" xml:space="preserve">
-    <value>エラー</value>
-  </data>
-    <data name="Error." xml:space="preserve">
-    <value>エラー。</value>
-  </data>
-    <data name="Excl. tax" xml:space="preserve">
-    <value>税抜</value>
-  </data>
-    <data name="Expand SKUs" xml:space="preserve">
-    <value>SKU展開</value>
-  </data>
-    <data name="Export" xml:space="preserve">
-    <value>出力</value>
-  </data>
-    <data name="Flag" xml:space="preserve">
-    <value>フラグ</value>
-  </data>
-    <data name="For local debugging, enable the &lt;strong&gt;Development&lt;/strong&gt; environment by setting the &lt;strong&gt;ASPNETCORE_ENVIRONMENT&lt;/strong&gt; environment variable to &lt;strong&gt;Development&lt;/strong&gt; and restarting the app." xml:space="preserve">
-    <value>ローカルでデバッグする場合は、環境変数 &lt;strong&gt;ASPNETCORE_ENVIRONMENT&lt;/strong&gt; を &lt;strong&gt;Development&lt;/strong&gt; に設定してアプリを再起動し、&lt;strong&gt;Development&lt;/strong&gt; 環境を有効にしてください。</value>
-  </data>
-    <data name="Form Access" xml:space="preserve">
-    <value>フォーム権限</value>
-  </data>
-    <data name="Form access for user {0} saved ({1} form)." xml:space="preserve">
-    <value>ユーザー {0} のフォーム権限を保存しました（{1} 件）。</value>
-  </data>
-    <data name="Form access for user {0} saved ({1} forms)." xml:space="preserve">
-    <value>ユーザー {0} のフォーム権限を保存しました（{1} 件）。</value>
-  </data>
-    <data name="Form access saved." xml:space="preserve">
-    <value>フォーム権限を保存しました。</value>
-  </data>
-    <data name="Form Edit" xml:space="preserve">
-    <value>フォーム編集</value>
-  </data>
-    <data name="Form Entry" xml:space="preserve">
-    <value>フォーム登録</value>
-  </data>
-    <data name="Form ID" xml:space="preserve">
-    <value>フォームID</value>
-  </data>
-    <data name="Form ID cannot be changed." xml:space="preserve">
-    <value>フォームIDは変更できません。</value>
-  </data>
-    <data name="Form ID is required." xml:space="preserve">
-    <value>フォームIDは必須です。</value>
-  </data>
-    <data name="Form ID must be a number from 1 to 999." xml:space="preserve">
-    <value>フォームIDは1～999の数値で入力してください。</value>
-  </data>
-    <data name="Form ID {0} already exists. Please enter a different Form ID." xml:space="preserve">
-    <value>フォームID {0} は既に存在します。別のフォームIDを入力してください。</value>
-  </data>
-    <data name="Form {0} deleted. Access was removed from {1} user." xml:space="preserve">
-    <value>フォーム {0} を削除しました。{1} 人のユーザーからフォーム権限を削除しました。</value>
-  </data>
-    <data name="Form {0} deleted. Access was removed from {1} users." xml:space="preserve">
-    <value>フォーム {0} を削除しました。{1} 人のユーザーからフォーム権限を削除しました。</value>
-  </data>
-    <data name="Form ID {0} was not found." xml:space="preserve">
-    <value>フォームID {0} が見つかりません。</value>
-  </data>
-    <data name="Form insertion failed." xml:space="preserve">
-    <value>フォームの登録に失敗しました。</value>
-  </data>
-    <data name="Form List" xml:space="preserve">
-    <value>フォーム一覧</value>
-  </data>
-    <data name="Form list pages" xml:space="preserve">
-    <value>フォーム一覧のページ</value>
-  </data>
-    <data name="Form Name" xml:space="preserve">
-    <value>フォーム名</value>
-  </data>
-    <data name="Form Name is required." xml:space="preserve">
-    <value>フォーム名は必須です。</value>
-  </data>
-    <data name="Form Name must be 100 characters or less." xml:space="preserve">
-    <value>フォーム名は100文字以内で入力してください。</value>
-  </data>
-    <data name="Form update failed. Form ID {0} was not found." xml:space="preserve">
-    <value>フォームの更新に失敗しました。フォームID {0} が見つかりません。</value>
-  </data>
-    <data name="Form {0}" xml:space="preserve">
-    <value>フォーム {0}</value>
-  </data>
-    <data name="Form {0} deleted successfully." xml:space="preserve">
-    <value>フォーム {0} を削除しました。</value>
-  </data>
-    <data name="Form {0} inserted successfully!" xml:space="preserve">
-    <value>フォーム {0} を登録しました。</value>
-  </data>
-    <data name="Form {0} updated successfully!" xml:space="preserve">
-    <value>フォーム {0} を更新しました。</value>
-  </data>
-    <data name="Forms" xml:space="preserve">
-    <value>フォーム</value>
-  </data>
-    <data name="Fri" xml:space="preserve">
-    <value>金</value>
-  </data>
-    <data name="Gray items are display only (not editable)" xml:space="preserve">
-    <value>グレーの項目は表示のみ（入力不可）</value>
-  </data>
-    <data name="Gross Profit" xml:space="preserve">
-    <value>粗利額</value>
-  </data>
-    <data name="Gross Profit Rate" xml:space="preserve">
-    <value>粗利率</value>
-  </data>
-    <data name="Home" xml:space="preserve">
-    <value>ホーム</value>
-  </data>
-    <data name="ID" xml:space="preserve">
-    <value>ID</value>
-  </data>
-    <data name="Import" xml:space="preserve">
-    <value>取込</value>
-  </data>
-    <data name="Import history" xml:space="preserve">
-    <value>取込履歴</value>
-  </data>
-    <data name="Import Initial Data" xml:space="preserve">
-    <value>初期データ取込</value>
-  </data>
-    <data name="Imported at" xml:space="preserve">
-    <value>取込日時</value>
-  </data>
-    <data name="In progress Step{0}: {1}" xml:space="preserve">
-    <value>作業中 Step{0}：{1}</value>
-  </data>
-    <data name="Incl. tax" xml:space="preserve">
-    <value>税込</value>
-  </data>
-    <data name="Internal Item No." xml:space="preserve">
-    <value>社内品番</value>
-  </data>
-    <data name="Internal item number not found" xml:space="preserve">
-    <value>社内品番が見つかりません</value>
-  </data>
-    <data name="Invalid user role." xml:space="preserve">
-    <value>権限が正しくありません。</value>
-  </data>
-    <data name="It can result in displaying sensitive information from exceptions to end users." xml:space="preserve">
-    <value>例外の機密情報がエンドユーザーに表示される可能性があります。</value>
-  </data>
-    <data name="Item Count" xml:space="preserve">
-    <value>品番数</value>
-  </data>
-    <data name="Item No." xml:space="preserve">
-    <value>品番</value>
-  </data>
-    <data name="Item No. for re-search" xml:space="preserve">
-    <value>再検索用品番</value>
-  </data>
-    <data name="Item Number Check" xml:space="preserve">
-    <value>品番存在チェック</value>
-  </data>
-    <data name="Item numbers in completed catalogs" xml:space="preserve">
-    <value>完了したカタログの品番数</value>
-  </data>
-    <data name="items" xml:space="preserve">
-    <value>件</value>
-  </data>
-    <data name="Items in red can be entered or edited" xml:space="preserve">
-    <value>赤字の項目は入力・修正できます</value>
-  </data>
-    <data name="Keep me signed in" xml:space="preserve">
-    <value>ログイン状態を保持する</value>
-  </data>
-    <data name="Language" xml:space="preserve">
-    <value>言語</value>
-  </data>
-    <data name="Last Updated" xml:space="preserve">
-    <value>最終更新日時</value>
-  </data>
-    <data name="Leave blank to keep current password" xml:space="preserve">
-    <value>変更しない場合は空欄のままにしてください</value>
-  </data>
-    <data name="List Price" xml:space="preserve">
-    <value>定価</value>
-  </data>
-    <data name="List Price (excl. tax)" xml:space="preserve">
-    <value>税抜定価</value>
-  </data>
-    <data name="List Price (incl. tax)" xml:space="preserve">
-    <value>税込定価</value>
-  </data>
-    <data name="Loading forms..." xml:space="preserve">
-    <value>フォームを読み込み中...</value>
-  </data>
-    <data name="Loading..." xml:space="preserve">
-    <value>読み込み中...</value>
-  </data>
-    <data name="Login" xml:space="preserve">
-    <value>ログイン</value>
-  </data>
-    <data name="Logout" xml:space="preserve">
-    <value>ログアウト</value>
-  </data>
-    <data name="Maker" xml:space="preserve">
-    <value>メーカー</value>
-  </data>
-    <data name="Maker Code" xml:space="preserve">
-    <value>メーカーコード</value>
-  </data>
-    <data name="Maker Item No." xml:space="preserve">
-    <value>メーカー品番</value>
-  </data>
-    <data name="Maker Items is required." xml:space="preserve">
-    <value>メーカー品番は必須です。</value>
-  </data>
-    <data name="Maker Master" xml:space="preserve">
-    <value>メーカーマスタ</value>
-  </data>
-    <data name="Maker Name" xml:space="preserve">
-    <value>メーカー名</value>
-  </data>
-    <data name="Management" xml:space="preserve">
-    <value>管理</value>
-  </data>
-    <data name="Master Data" xml:space="preserve">
-    <value>マスタ管理</value>
-  </data>
-    <data name="Master Data Management" xml:space="preserve">
-    <value>マスタ管理</value>
-  </data>
-    <data name="Menu" xml:space="preserve">
-    <value>メニュー</value>
-  </data>
-    <data name="Method" xml:space="preserve">
-    <value>処理</value>
-  </data>
-    <data name="Mon" xml:space="preserve">
-    <value>月</value>
-  </data>
-    <data name="Name shown in the menu" xml:space="preserve">
-    <value>メニューに表示される名前</value>
-  </data>
-    <data name="Next" xml:space="preserve">
-    <value>次へ</value>
-  </data>
-    <data name="No data" xml:space="preserve">
-    <value>データがありません</value>
-  </data>
-    <data name="No forms found." xml:space="preserve">
-    <value>フォームが見つかりません。</value>
-  </data>
-    <data name="No forms match &quot;{0}&quot;." xml:space="preserve">
-    <value>「{0}」に一致するフォームがありません。</value>
-  </data>
-    <data name="No forms match." xml:space="preserve">
-    <value>一致するフォームがありません。</value>
-  </data>
-    <data name="No forms registered. Add forms in Form List first." xml:space="preserve">
-    <value>フォームが登録されていません。先にフォーム一覧でフォームを追加してください。</value>
-  </data>
-    <data name="No imports in this period" xml:space="preserve">
-    <value>この期間の取込はありません</value>
-  </data>
-    <data name="No users found." xml:space="preserve">
-    <value>ユーザーが見つかりません。</value>
-  </data>
-    <data name="No {0} data yet." xml:space="preserve">
-    <value>{0}のデータはまだありません。</value>
-  </data>
-    <data name="No {0} matches &quot;{1}&quot;." xml:space="preserve">
-    <value>「{1}」に一致する{0}はありません。</value>
-  </data>
-    <data name="Not allowed" xml:space="preserve">
-    <value>未許可</value>
-  </data>
-    <data name="Not registered" xml:space="preserve">
-    <value>未登録</value>
-  </data>
-    <data name="Notice Date" xml:space="preserve">
-    <value>掲示日付</value>
-  </data>
-    <data name="Notice No." xml:space="preserve">
-    <value>掲示番号</value>
-  </data>
-    <data name="Number of size × color combinations" xml:space="preserve">
-    <value>サイズ × カラーの件数</value>
-  </data>
-    <data name="Order changed" xml:space="preserve">
-    <value>並び順変更あり</value>
-  </data>
-    <data name="Original Cost" xml:space="preserve">
-    <value>元原価</value>
-  </data>
-    <data name="Original Sales Price" xml:space="preserve">
-    <value>元販売価格</value>
-  </data>
-    <data name="Other" xml:space="preserve">
-    <value>その他</value>
-  </data>
-    <data name="Page" xml:space="preserve">
-    <value>ページ</value>
-  </data>
-    <data name="Password" xml:space="preserve">
-    <value>パスワード</value>
-  </data>
-    <data name="Password is required." xml:space="preserve">
-    <value>パスワードは必須です。</value>
-  </data>
-    <data name="Path" xml:space="preserve">
-    <value>パス</value>
-  </data>
-    <data name="Path is required." xml:space="preserve">
-    <value>パスは必須です。</value>
-  </data>
-    <data name="Path must be 100 characters or less." xml:space="preserve">
-    <value>パスは100文字以内で入力してください。</value>
-  </data>
-    <data name="Path must start with &quot;/&quot; and contain no spaces (e.g. /Admin/FormList)." xml:space="preserve">
-    <value>パスは「/」で始め、空白を含めないでください（例: /Admin/FormList）。</value>
-  </data>
-    <data name="Path must start with &quot;/&quot;." xml:space="preserve">
-    <value>パスは「/」で始めてください。</value>
-  </data>
-    <data name="Period" xml:space="preserve">
-    <value>期間</value>
-  </data>
-    <data name="Prefix" xml:space="preserve">
-    <value>プレフィックス</value>
-  </data>
-    <data name="Previous" xml:space="preserve">
-    <value>前へ</value>
-  </data>
-    <data name="Price Ratio" xml:space="preserve">
-    <value>掛率</value>
-  </data>
-    <data name="Product Management" xml:space="preserve">
-    <value>商品管理</value>
-  </data>
-    <data name="Product Management System" xml:space="preserve">
-    <value>商品管理システム</value>
-  </data>
-    <data name="Product Name" xml:space="preserve">
-    <value>商品名</value>
-  </data>
-    <data name="Re-search" xml:space="preserve">
-    <value>再検索用</value>
-  </data>
-    <data name="Register" xml:space="preserve">
-    <value>登録</value>
-  </data>
-    <data name="Registered" xml:space="preserve">
-    <value>登録済み</value>
-  </data>
-    <data name="Registered item numbers" xml:space="preserve">
-    <value>登録した品番</value>
-  </data>
-    <data name="Registered Original" xml:space="preserve">
-    <value>登録済み元</value>
-  </data>
-    <data name="Registered SKUs" xml:space="preserve">
-    <value>登録したSKU</value>
-  </data>
-    <data name="Release Date" xml:space="preserve">
-    <value>発売開始日付</value>
-  </data>
-    <data name="Remarks" xml:space="preserve">
-    <value>備考</value>
-  </data>
-    <data name="Remarks Added This Time" xml:space="preserve">
-    <value>今回追加備考</value>
-  </data>
-    <data name="Remarks After Change" xml:space="preserve">
-    <value>変更後備考</value>
-  </data>
-    <data name="Request ID:" xml:space="preserve">
-    <value>リクエストID:</value>
-  </data>
-    <data name="Restore original order" xml:space="preserve">
-    <value>元の並び順に戻す</value>
-  </data>
-    <data name="Role" xml:space="preserve">
-    <value>権限</value>
-  </data>
-    <data name="Rounding" xml:space="preserve">
-    <value>端数</value>
-  </data>
-    <data name="Rounding Method" xml:space="preserve">
-    <value>端数処理</value>
-  </data>
-    <data name="Sales / Catalog Information" xml:space="preserve">
-    <value>販売・カタログ情報</value>
-  </data>
-    <data name="Sales Admin" xml:space="preserve">
-    <value>販売管理</value>
-  </data>
-    <data name="Sales Price" xml:space="preserve">
-    <value>販売価格</value>
-  </data>
-    <data name="Sales Price (incl. tax)" xml:space="preserve">
-    <value>販売価格（税込）</value>
-  </data>
-    <data name="Sales Price After Change" xml:space="preserve">
-    <value>変更後販売価格</value>
-  </data>
-    <data name="Sales price not set" xml:space="preserve">
-    <value>販売価格未設定</value>
-  </data>
-    <data name="Sales Start Date" xml:space="preserve">
-    <value>販売開始日付</value>
-  </data>
-    <data name="Sales Unit Code" xml:space="preserve">
-    <value>販売単位コード</value>
-  </data>
-    <data name="Sat" xml:space="preserve">
-    <value>土</value>
-  </data>
-    <data name="Save" xml:space="preserve">
-    <value>保存</value>
-  </data>
-    <data name="Saving..." xml:space="preserve">
-    <value>保存中...</value>
-  </data>
-    <data name="Search" xml:space="preserve">
-    <value>検索</value>
-  </data>
-    <data name="Search Again" xml:space="preserve">
-    <value>再検索</value>
-  </data>
-    <data name="Search Conditions" xml:space="preserve">
-    <value>検索条件</value>
-  </data>
-    <data name="Search failed. Please try again." xml:space="preserve">
-    <value>検索に失敗しました。もう一度お試しください。</value>
-  </data>
-    <data name="Search forms" xml:space="preserve">
-    <value>フォームを検索</value>
-  </data>
-    <data name="Search forms..." xml:space="preserve">
-    <value>フォームを検索...</value>
-  </data>
-    <data name="Search users" xml:space="preserve">
-    <value>ユーザーを検索</value>
-  </data>
-    <data name="Search users..." xml:space="preserve">
-    <value>ユーザーを検索...</value>
-  </data>
-    <data name="Search {0}" xml:space="preserve">
-    <value>{0}を検索</value>
-  </data>
-    <data name="Search {0}..." xml:space="preserve">
-    <value>{0}を検索...</value>
-  </data>
-    <data name="Season" xml:space="preserve">
-    <value>シーズン</value>
-  </data>
-    <data name="Season ID" xml:space="preserve">
-    <value>シーズンID</value>
-  </data>
-    <data name="Season Master" xml:space="preserve">
-    <value>シーズンマスタ</value>
-  </data>
-    <data name="Season Name" xml:space="preserve">
-    <value>シーズン名</value>
-  </data>
-    <data name="Season Type" xml:space="preserve">
-    <value>シーズン区分</value>
-  </data>
-    <data name="Select all" xml:space="preserve">
-    <value>すべて選択</value>
-  </data>
-    <data name="Show" xml:space="preserve">
-    <value>表示</value>
-  </data>
-    <data name="Show / hide password" xml:space="preserve">
-    <value>パスワードを表示 / 非表示</value>
-  </data>
-    <data name="Showing {0} to {1} of {2} entries" xml:space="preserve">
-    <value>全{2}件中 {0}～{1}件を表示</value>
-  </data>
-    <data name="Sport Master" xml:space="preserve">
+  <data name="Sport Master" xml:space="preserve">
     <value>競技マスタ</value>
   </data>
-   
-    <data name="Segment Master" xml:space="preserve">
+  <data name="Segment Master" xml:space="preserve">
     <value>商品分類マスタ</value>
   </data>
-    <data name="Segment" xml:space="preserve">
-    <value>商品分類</value>
-</data>
-    <data name="Segment Code" xml:space="preserve">
+  <data name="({0} days)" xml:space="preserve">
+    <value>（{0}日間）</value>
+  </data>
+  <data name="({0})" xml:space="preserve">
+    <value>（{0}）</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="Added Catalog Info" xml:space="preserve">
+    <value>追加カタログ情報</value>
+  </data>
+  <data name="Added This Time" xml:space="preserve">
+    <value>今回追加</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>管理者</value>
+  </data>
+  <data name="Administrator" xml:space="preserve">
+    <value>管理者</value>
+  </data>
+  <data name="After Change" xml:space="preserve">
+    <value>変更後</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Allowed" xml:space="preserve">
+    <value>許可</value>
+  </data>
+  <data name="An error occurred while deleting the form." xml:space="preserve">
+    <value>フォームの削除中にエラーが発生しました。</value>
+  </data>
+  <data name="An error occurred while deleting the {0}." xml:space="preserve">
+    <value>{0}の削除中にエラーが発生しました。</value>
+  </data>
+  <data name="An error occurred while processing your request." xml:space="preserve">
+    <value>リクエストの処理中にエラーが発生しました。</value>
+  </data>
+  <data name="An error occurred while saving form access." xml:space="preserve">
+    <value>フォーム権限の保存中にエラーが発生しました。</value>
+  </data>
+  <data name="An error occurred while saving form information." xml:space="preserve">
+    <value>フォーム情報の保存中にエラーが発生しました。</value>
+  </data>
+  <data name="An error occurred while saving the {0}." xml:space="preserve">
+    <value>{0}の保存中にエラーが発生しました。</value>
+  </data>
+  <data name="An error occurred while saving user information." xml:space="preserve">
+    <value>ユーザー情報の保存中にエラーが発生しました。</value>
+  </data>
+  <data name="Approval Date" xml:space="preserve">
+    <value>承認日付</value>
+  </data>
+  <data name="Auto calculated" xml:space="preserve">
+    <value>自動計算</value>
+  </data>
+  <data name="Base Admin" xml:space="preserve">
+    <value>基本管理</value>
+  </data>
+  <data name="Base Unit Code" xml:space="preserve">
+    <value>基本単位コード</value>
+  </data>
+  <data name="Basic Information" xml:space="preserve">
+    <value>基本情報</value>
+  </data>
+  <data name="Brand" xml:space="preserve">
+    <value>ブランド</value>
+  </data>
+  <data name="Brand Code" xml:space="preserve">
+    <value>ブランドコード</value>
+  </data>
+  <data name="Brand Code is required." xml:space="preserve">
+    <value>ブランドコードは必須です。</value>
+  </data>
+  <data name="Brand Master" xml:space="preserve">
+    <value>ブランドマスタ</value>
+  </data>
+  <data name="Brand Name" xml:space="preserve">
+    <value>ブランド名</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Capital" xml:space="preserve">
+    <value>キャピタル</value>
+  </data>
+  <data name="Capital Supplier" xml:space="preserve">
+    <value>キャピタル仕入先</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>カタログ</value>
+  </data>
+  <data name="Catalog Info" xml:space="preserve">
+    <value>カタログ情報</value>
+  </data>
+  <data name="Catalog Info After Change" xml:space="preserve">
+    <value>変更後カタログ情報</value>
+  </data>
+  <data name="Catalog Item Number Check" xml:space="preserve">
+    <value>カタログ品番存在チェック</value>
+  </data>
+  <data name="Catalog No." xml:space="preserve">
+    <value>カタログ番号</value>
+  </data>
+  <data name="Catalog No. is required." xml:space="preserve">
+    <value>カタログ番号は必須です。</value>
+  </data>
+  <data name="Catalog Page" xml:space="preserve">
+    <value>カタログページ</value>
+  </data>
+  <data name="Catalogs finished through registration" xml:space="preserve">
+    <value>登録まで終わったカタログ</value>
+  </data>
+  <data name="Catalogs in progress" xml:space="preserve">
+    <value>作業中のカタログ</value>
+  </data>
+  <data name="Catalogs not registered yet" xml:space="preserve">
+    <value>まだ登録していないカタログ</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>分類</value>
+  </data>
+  <data name="Category Code" xml:space="preserve">
     <value>分類コード</value>
-</data>
-    <data name="Segment Name" xml:space="preserve">
+  </data>
+  <data name="Category Name" xml:space="preserve">
     <value>分類名</value>
-</data>
-    <data name="Sidebar navigation" xml:space="preserve">
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>コード</value>
+  </data>
+  <data name="Color Name" xml:space="preserve">
+    <value>カラー名</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Completed catalogs" xml:space="preserve">
+    <value>完了したカタログ</value>
+  </data>
+  <data name="Completed per day" xml:space="preserve">
+    <value>日別の完了件数</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="Confirm &amp; Register" xml:space="preserve">
+    <value>確認 &amp; 登録</value>
+  </data>
+  <data name="Continue working" xml:space="preserve">
+    <value>続きから作業する</value>
+  </data>
+  <data name="Cost" xml:space="preserve">
+    <value>原価</value>
+  </data>
+  <data name="Cost (excl. tax)" xml:space="preserve">
+    <value>原価（税抜）</value>
+  </data>
+  <data name="Cost After Change" xml:space="preserve">
+    <value>変更後原価</value>
+  </data>
+  <data name="Cost not set" xml:space="preserve">
+    <value>原価未設定</value>
+  </data>
+  <data name="Cost Rate" xml:space="preserve">
+    <value>原価率</value>
+  </data>
+  <data name="Cost Rate (%)" xml:space="preserve">
+    <value>原価率（%）</value>
+  </data>
+  <data name="Could not load form access." xml:space="preserve">
+    <value>フォーム権限を読み込めませんでした。</value>
+  </data>
+  <data name="Could not load forms." xml:space="preserve">
+    <value>フォームを読み込めませんでした。</value>
+  </data>
+  <data name="Could not save form access." xml:space="preserve">
+    <value>フォーム権限を保存できませんでした。</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>件数</value>
+  </data>
+  <data name="Created Date" xml:space="preserve">
+    <value>作成日時</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>ダッシュボード</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>日付</value>
+  </data>
+  <data name="Date range" xml:space="preserve">
+    <value>期間指定</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Delete form {0} ({1})? Users who have this form in Form Access will lose it." xml:space="preserve">
+    <value>フォーム {0}（{1}）を削除しますか？このフォームのフォーム権限を持つユーザーからも権限が削除されます。</value>
+  </data>
+  <data name="Delete user {0}?" xml:space="preserve">
+    <value>ユーザー {0} を削除しますか？</value>
+  </data>
+  <data name="Delete {0}" xml:space="preserve">
+    <value>{0} を削除</value>
+  </data>
+  <data name="Delete {0} {1} ({2})?" xml:space="preserve">
+    <value>{0} {1}（{2}）を削除しますか？</value>
+  </data>
+  <data name="Development Mode" xml:space="preserve">
+    <value>開発モード</value>
+  </data>
+  <data name="Discount Rate" xml:space="preserve">
+    <value>割引率</value>
+  </data>
+  <data name="Discount Rate (%)" xml:space="preserve">
+    <value>割引率（%）</value>
+  </data>
+  <data name="Display Name" xml:space="preserve">
+    <value>表示名</value>
+  </data>
+  <data name="Display Name is required." xml:space="preserve">
+    <value>表示名は必須です。</value>
+  </data>
+  <data name="Display Name must be 100 characters or less." xml:space="preserve">
+    <value>表示名は100文字以内で入力してください。</value>
+  </data>
+  <data name="Drag a size or color and drop it where you want it" xml:space="preserve">
+    <value>サイズ・カラーをドラッグして、移動したい位置で離してください</value>
+  </data>
+  <data name="Drag sizes (rows) and colors (columns) to reorder them" xml:space="preserve">
+    <value>サイズ（行）・カラー（列）はドラッグで並び替えできます</value>
+  </data>
+  <data name="Drag to reorder (you can also use Alt + ←→)" xml:space="preserve">
+    <value>ドラッグで並び替え（Alt + ←→ でも移動できます）</value>
+  </data>
+  <data name="Drag to reorder (you can also use Alt + ↑↓)" xml:space="preserve">
+    <value>ドラッグで並び替え（Alt + ↑↓ でも移動できます）</value>
+  </data>
+  <data name="e.g. 2026" xml:space="preserve">
+    <value>例: 2026</value>
+  </data>
+  <data name="e.g. ABC-001,ABC-009,ABC-012" xml:space="preserve">
+    <value>例）ABC-001,ABC-009,ABC-012</value>
+  </data>
+  <data name="e.g. {0}" xml:space="preserve">
+    <value>例: {0}</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="Edit {0}" xml:space="preserve">
+    <value>{0} を編集</value>
+  </data>
+  <data name="Editing Form ID {0}." xml:space="preserve">
+    <value>フォームID {0} を編集中です。</value>
+  </data>
+  <data name="Editing {0} {1}. {0} cannot be changed." xml:space="preserve">
+    <value>{0} {1} を編集中です。{0}は変更できません。</value>
+  </data>
+  <data name="End date" xml:space="preserve">
+    <value>終了日</value>
+  </data>
+  <data name="Enter 4 characters" xml:space="preserve">
+    <value>4文字で入力してください</value>
+  </data>
+  <data name="Enter multiple values separated by commas or line breaks" xml:space="preserve">
+    <value>カンマ区切り、または改行で複数入力できます</value>
+  </data>
+  <data name="Enter password" xml:space="preserve">
+    <value>パスワードを入力してください</value>
+  </data>
+  <data name="Enter user name" xml:space="preserve">
+    <value>ユーザー名を入力してください</value>
+  </data>
+  <data name="Enter your user ID and password." xml:space="preserve">
+    <value>ユーザーIDとパスワードを入力してください</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="Error." xml:space="preserve">
+    <value>エラー。</value>
+  </data>
+  <data name="Excl. tax" xml:space="preserve">
+    <value>税抜</value>
+  </data>
+  <data name="Expand SKUs" xml:space="preserve">
+    <value>SKU展開</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>出力</value>
+  </data>
+  <data name="Flag" xml:space="preserve">
+    <value>フラグ</value>
+  </data>
+  <data name="For local debugging, enable the &lt;strong&gt;Development&lt;/strong&gt; environment by setting the &lt;strong&gt;ASPNETCORE_ENVIRONMENT&lt;/strong&gt; environment variable to &lt;strong&gt;Development&lt;/strong&gt; and restarting the app." xml:space="preserve">
+    <value>ローカルでデバッグする場合は、環境変数 &lt;strong&gt;ASPNETCORE_ENVIRONMENT&lt;/strong&gt; を &lt;strong&gt;Development&lt;/strong&gt; に設定してアプリを再起動し、&lt;strong&gt;Development&lt;/strong&gt; 環境を有効にしてください。</value>
+  </data>
+  <data name="Form Access" xml:space="preserve">
+    <value>フォーム権限</value>
+  </data>
+  <data name="Form access for user {0} saved ({1} form)." xml:space="preserve">
+    <value>ユーザー {0} のフォーム権限を保存しました（{1} 件）。</value>
+  </data>
+  <data name="Form access for user {0} saved ({1} forms)." xml:space="preserve">
+    <value>ユーザー {0} のフォーム権限を保存しました（{1} 件）。</value>
+  </data>
+  <data name="Form access saved." xml:space="preserve">
+    <value>フォーム権限を保存しました。</value>
+  </data>
+  <data name="Form Edit" xml:space="preserve">
+    <value>フォーム編集</value>
+  </data>
+  <data name="Form Entry" xml:space="preserve">
+    <value>フォーム登録</value>
+  </data>
+  <data name="Form ID" xml:space="preserve">
+    <value>フォームID</value>
+  </data>
+  <data name="Form ID cannot be changed." xml:space="preserve">
+    <value>フォームIDは変更できません。</value>
+  </data>
+  <data name="Form ID is required." xml:space="preserve">
+    <value>フォームIDは必須です。</value>
+  </data>
+  <data name="Form ID must be a number from 1 to 999." xml:space="preserve">
+    <value>フォームIDは1～999の数値で入力してください。</value>
+  </data>
+  <data name="Form ID {0} already exists. Please enter a different Form ID." xml:space="preserve">
+    <value>フォームID {0} は既に存在します。別のフォームIDを入力してください。</value>
+  </data>
+  <data name="Form {0} deleted. Access was removed from {1} user." xml:space="preserve">
+    <value>フォーム {0} を削除しました。{1} 人のユーザーからフォーム権限を削除しました。</value>
+  </data>
+  <data name="Form {0} deleted. Access was removed from {1} users." xml:space="preserve">
+    <value>フォーム {0} を削除しました。{1} 人のユーザーからフォーム権限を削除しました。</value>
+  </data>
+  <data name="Form ID {0} was not found." xml:space="preserve">
+    <value>フォームID {0} が見つかりません。</value>
+  </data>
+  <data name="Form insertion failed." xml:space="preserve">
+    <value>フォームの登録に失敗しました。</value>
+  </data>
+  <data name="Form List" xml:space="preserve">
+    <value>フォーム一覧</value>
+  </data>
+  <data name="Form list pages" xml:space="preserve">
+    <value>フォーム一覧のページ</value>
+  </data>
+  <data name="Form Name" xml:space="preserve">
+    <value>フォーム名</value>
+  </data>
+  <data name="Form Name is required." xml:space="preserve">
+    <value>フォーム名は必須です。</value>
+  </data>
+  <data name="Form Name must be 100 characters or less." xml:space="preserve">
+    <value>フォーム名は100文字以内で入力してください。</value>
+  </data>
+  <data name="Form update failed. Form ID {0} was not found." xml:space="preserve">
+    <value>フォームの更新に失敗しました。フォームID {0} が見つかりません。</value>
+  </data>
+  <data name="Form {0}" xml:space="preserve">
+    <value>フォーム {0}</value>
+  </data>
+  <data name="Form {0} deleted successfully." xml:space="preserve">
+    <value>フォーム {0} を削除しました。</value>
+  </data>
+  <data name="Form {0} inserted successfully!" xml:space="preserve">
+    <value>フォーム {0} を登録しました。</value>
+  </data>
+  <data name="Form {0} updated successfully!" xml:space="preserve">
+    <value>フォーム {0} を更新しました。</value>
+  </data>
+  <data name="Forms" xml:space="preserve">
+    <value>フォーム</value>
+  </data>
+  <data name="Fri" xml:space="preserve">
+    <value>金</value>
+  </data>
+  <data name="Gray items are display only (not editable)" xml:space="preserve">
+    <value>グレーの項目は表示のみ（入力不可）</value>
+  </data>
+  <data name="Gross Profit" xml:space="preserve">
+    <value>粗利額</value>
+  </data>
+  <data name="Gross Profit Rate" xml:space="preserve">
+    <value>粗利率</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>ホーム</value>
+  </data>
+  <data name="ID" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>取込</value>
+  </data>
+  <data name="Import history" xml:space="preserve">
+    <value>取込履歴</value>
+  </data>
+  <data name="Import Initial Data" xml:space="preserve">
+    <value>初期データ取込</value>
+  </data>
+  <data name="Imported at" xml:space="preserve">
+    <value>取込日時</value>
+  </data>
+  <data name="In progress Step{0}: {1}" xml:space="preserve">
+    <value>作業中 Step{0}：{1}</value>
+  </data>
+  <data name="Incl. tax" xml:space="preserve">
+    <value>税込</value>
+  </data>
+  <data name="Internal Item No." xml:space="preserve">
+    <value>社内品番</value>
+  </data>
+  <data name="Internal item number not found" xml:space="preserve">
+    <value>社内品番が見つかりません</value>
+  </data>
+  <data name="Invalid user role." xml:space="preserve">
+    <value>権限が正しくありません。</value>
+  </data>
+  <data name="It can result in displaying sensitive information from exceptions to end users." xml:space="preserve">
+    <value>例外の機密情報がエンドユーザーに表示される可能性があります。</value>
+  </data>
+  <data name="Item Count" xml:space="preserve">
+    <value>品番数</value>
+  </data>
+  <data name="Item No." xml:space="preserve">
+    <value>品番</value>
+  </data>
+  <data name="Item No. for re-search" xml:space="preserve">
+    <value>再検索用品番</value>
+  </data>
+  <data name="Item Number Check" xml:space="preserve">
+    <value>品番存在チェック</value>
+  </data>
+  <data name="Item numbers in completed catalogs" xml:space="preserve">
+    <value>完了したカタログの品番数</value>
+  </data>
+  <data name="items" xml:space="preserve">
+    <value>件</value>
+  </data>
+  <data name="Items in red can be entered or edited" xml:space="preserve">
+    <value>赤字の項目は入力・修正できます</value>
+  </data>
+  <data name="Keep me signed in" xml:space="preserve">
+    <value>ログイン状態を保持する</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="Last Updated" xml:space="preserve">
+    <value>最終更新日時</value>
+  </data>
+  <data name="Leave blank to keep current password" xml:space="preserve">
+    <value>変更しない場合は空欄のままにしてください</value>
+  </data>
+  <data name="List Price" xml:space="preserve">
+    <value>定価</value>
+  </data>
+  <data name="List Price (excl. tax)" xml:space="preserve">
+    <value>税抜定価</value>
+  </data>
+  <data name="List Price (incl. tax)" xml:space="preserve">
+    <value>税込定価</value>
+  </data>
+  <data name="Loading forms..." xml:space="preserve">
+    <value>フォームを読み込み中...</value>
+  </data>
+  <data name="Loading..." xml:space="preserve">
+    <value>読み込み中...</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>ログイン</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>ログアウト</value>
+  </data>
+  <data name="Maker" xml:space="preserve">
+    <value>メーカー</value>
+  </data>
+  <data name="Maker Code" xml:space="preserve">
+    <value>メーカーコード</value>
+  </data>
+  <data name="Maker Item No." xml:space="preserve">
+    <value>メーカー品番</value>
+  </data>
+  <data name="Maker Items is required." xml:space="preserve">
+    <value>メーカー品番は必須です。</value>
+  </data>
+  <data name="Maker Master" xml:space="preserve">
+    <value>メーカーマスタ</value>
+  </data>
+  <data name="Maker Name" xml:space="preserve">
+    <value>メーカー名</value>
+  </data>
+  <data name="Management" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="Master Data" xml:space="preserve">
+    <value>マスタ管理</value>
+  </data>
+  <data name="Master Data Management" xml:space="preserve">
+    <value>マスタ管理</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>メニュー</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>処理</value>
+  </data>
+  <data name="Mon" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="Name shown in the menu" xml:space="preserve">
+    <value>メニューに表示される名前</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="No data" xml:space="preserve">
+    <value>データがありません</value>
+  </data>
+  <data name="No forms found." xml:space="preserve">
+    <value>フォームが見つかりません。</value>
+  </data>
+  <data name="No forms match &quot;{0}&quot;." xml:space="preserve">
+    <value>「{0}」に一致するフォームがありません。</value>
+  </data>
+  <data name="No forms match." xml:space="preserve">
+    <value>一致するフォームがありません。</value>
+  </data>
+  <data name="No forms registered. Add forms in Form List first." xml:space="preserve">
+    <value>フォームが登録されていません。先にフォーム一覧でフォームを追加してください。</value>
+  </data>
+  <data name="No imports in this period" xml:space="preserve">
+    <value>この期間の取込はありません</value>
+  </data>
+  <data name="No users found." xml:space="preserve">
+    <value>ユーザーが見つかりません。</value>
+  </data>
+  <data name="No {0} data yet." xml:space="preserve">
+    <value>{0}のデータはまだありません。</value>
+  </data>
+  <data name="No {0} matches &quot;{1}&quot;." xml:space="preserve">
+    <value>「{1}」に一致する{0}はありません。</value>
+  </data>
+  <data name="Not allowed" xml:space="preserve">
+    <value>未許可</value>
+  </data>
+  <data name="Not registered" xml:space="preserve">
+    <value>未登録</value>
+  </data>
+  <data name="Notice Date" xml:space="preserve">
+    <value>掲示日付</value>
+  </data>
+  <data name="Notice No." xml:space="preserve">
+    <value>掲示番号</value>
+  </data>
+  <data name="Number of size × color combinations" xml:space="preserve">
+    <value>サイズ × カラーの件数</value>
+  </data>
+  <data name="Order changed" xml:space="preserve">
+    <value>並び順変更あり</value>
+  </data>
+  <data name="Original Cost" xml:space="preserve">
+    <value>元原価</value>
+  </data>
+  <data name="Original Sales Price" xml:space="preserve">
+    <value>元販売価格</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Page" xml:space="preserve">
+    <value>ページ</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="Password is required." xml:space="preserve">
+    <value>パスワードは必須です。</value>
+  </data>
+  <data name="Path" xml:space="preserve">
+    <value>パス</value>
+  </data>
+  <data name="Path is required." xml:space="preserve">
+    <value>パスは必須です。</value>
+  </data>
+  <data name="Path must be 100 characters or less." xml:space="preserve">
+    <value>パスは100文字以内で入力してください。</value>
+  </data>
+  <data name="Path must start with &quot;/&quot; and contain no spaces (e.g. /Admin/FormList)." xml:space="preserve">
+    <value>パスは「/」で始め、空白を含めないでください（例: /Admin/FormList）。</value>
+  </data>
+  <data name="Path must start with &quot;/&quot;." xml:space="preserve">
+    <value>パスは「/」で始めてください。</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>期間</value>
+  </data>
+  <data name="Prefix" xml:space="preserve">
+    <value>プレフィックス</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>前へ</value>
+  </data>
+  <data name="Price Ratio" xml:space="preserve">
+    <value>掛率</value>
+  </data>
+  <data name="Product Management" xml:space="preserve">
+    <value>商品管理</value>
+  </data>
+  <data name="Product Management System" xml:space="preserve">
+    <value>商品管理システム</value>
+  </data>
+  <data name="Product Name" xml:space="preserve">
+    <value>商品名</value>
+  </data>
+  <data name="Re-search" xml:space="preserve">
+    <value>再検索用</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>登録</value>
+  </data>
+  <data name="Registered" xml:space="preserve">
+    <value>登録済み</value>
+  </data>
+  <data name="Registered item numbers" xml:space="preserve">
+    <value>登録した品番</value>
+  </data>
+  <data name="Registered Original" xml:space="preserve">
+    <value>登録済み元</value>
+  </data>
+  <data name="Registered SKUs" xml:space="preserve">
+    <value>登録したSKU</value>
+  </data>
+  <data name="Release Date" xml:space="preserve">
+    <value>発売開始日付</value>
+  </data>
+  <data name="Remarks" xml:space="preserve">
+    <value>備考</value>
+  </data>
+  <data name="Remarks Added This Time" xml:space="preserve">
+    <value>今回追加備考</value>
+  </data>
+  <data name="Remarks After Change" xml:space="preserve">
+    <value>変更後備考</value>
+  </data>
+  <data name="Request ID:" xml:space="preserve">
+    <value>リクエストID:</value>
+  </data>
+  <data name="Restore original order" xml:space="preserve">
+    <value>元の並び順に戻す</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>権限</value>
+  </data>
+  <data name="Rounding" xml:space="preserve">
+    <value>端数</value>
+  </data>
+  <data name="Rounding Method" xml:space="preserve">
+    <value>端数処理</value>
+  </data>
+  <data name="Sales / Catalog Information" xml:space="preserve">
+    <value>販売・カタログ情報</value>
+  </data>
+  <data name="Sales Admin" xml:space="preserve">
+    <value>販売管理</value>
+  </data>
+  <data name="Sales Price" xml:space="preserve">
+    <value>販売価格</value>
+  </data>
+  <data name="Sales Price (incl. tax)" xml:space="preserve">
+    <value>販売価格（税込）</value>
+  </data>
+  <data name="Sales Price After Change" xml:space="preserve">
+    <value>変更後販売価格</value>
+  </data>
+  <data name="Sales price not set" xml:space="preserve">
+    <value>販売価格未設定</value>
+  </data>
+  <data name="Sales Start Date" xml:space="preserve">
+    <value>販売開始日付</value>
+  </data>
+  <data name="Sales Unit Code" xml:space="preserve">
+    <value>販売単位コード</value>
+  </data>
+  <data name="Sat" xml:space="preserve">
+    <value>土</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Saving..." xml:space="preserve">
+    <value>保存中...</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="Search Again" xml:space="preserve">
+    <value>再検索</value>
+  </data>
+  <data name="Search Conditions" xml:space="preserve">
+    <value>検索条件</value>
+  </data>
+  <data name="Search failed. Please try again." xml:space="preserve">
+    <value>検索に失敗しました。もう一度お試しください。</value>
+  </data>
+  <data name="Search forms" xml:space="preserve">
+    <value>フォームを検索</value>
+  </data>
+  <data name="Search forms..." xml:space="preserve">
+    <value>フォームを検索...</value>
+  </data>
+  <data name="Search users" xml:space="preserve">
+    <value>ユーザーを検索</value>
+  </data>
+  <data name="Search users..." xml:space="preserve">
+    <value>ユーザーを検索...</value>
+  </data>
+  <data name="Search {0}" xml:space="preserve">
+    <value>{0}を検索</value>
+  </data>
+  <data name="Search {0}..." xml:space="preserve">
+    <value>{0}を検索...</value>
+  </data>
+  <data name="Season" xml:space="preserve">
+    <value>シーズン</value>
+  </data>
+  <data name="Season ID" xml:space="preserve">
+    <value>シーズンID</value>
+  </data>
+  <data name="Season Master" xml:space="preserve">
+    <value>シーズンマスタ</value>
+  </data>
+  <data name="Season Name" xml:space="preserve">
+    <value>シーズン名</value>
+  </data>
+  <data name="Season Type" xml:space="preserve">
+    <value>シーズン区分</value>
+  </data>
+  <data name="Select all" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="Show / hide password" xml:space="preserve">
+    <value>パスワードを表示 / 非表示</value>
+  </data>
+  <data name="Showing {0} to {1} of {2} entries" xml:space="preserve">
+    <value>全{2}件中 {0}～{1}件を表示</value>
+  </data>
+  <data name="Segment" xml:space="preserve">
+    <value>商品分類</value>
+  </data>
+  <data name="Segment Code" xml:space="preserve">
+    <value>分類コード</value>
+  </data>
+  <data name="Segment Name" xml:space="preserve">
+    <value>分類名</value>
+  </data>
+  <data name="Sidebar navigation" xml:space="preserve">
     <value>サイドバーナビゲーション</value>
   </data>
-    <data name="Sign In" xml:space="preserve">
+  <data name="Sign In" xml:space="preserve">
     <value>サインイン</value>
   </data>
-    <data name="Size \ Color" xml:space="preserve">
+  <data name="Size \ Color" xml:space="preserve">
     <value>サイズ ＼ カラー</value>
   </data>
-    <data name="Size Name" xml:space="preserve">
+  <data name="Size Name" xml:space="preserve">
     <value>サイズ名</value>
   </data>
-    <data name="SKU Count" xml:space="preserve">
+  <data name="SKU Count" xml:space="preserve">
     <value>SKU件数</value>
   </data>
-    <data name="SKU Details (Price)" xml:space="preserve">
+  <data name="SKU Details (Price)" xml:space="preserve">
     <value>SKU詳細設定（金額）</value>
   </data>
-    <data name="SKU Details (Product)" xml:space="preserve">
+  <data name="SKU Details (Product)" xml:space="preserve">
     <value>SKU詳細設定（商品）</value>
   </data>
-    <data name="SKU Information" xml:space="preserve">
+  <data name="SKU Information" xml:space="preserve">
     <value>SKU情報</value>
   </data>
-    <data name="Sport" xml:space="preserve">
+  <data name="Sport" xml:space="preserve">
     <value>競技</value>
   </data>
-    <data name="Sport Code" xml:space="preserve">
+  <data name="Sport Code" xml:space="preserve">
     <value>競技コード</value>
   </data>
-    <data name="Sport Name" xml:space="preserve">
+  <data name="Sport Name" xml:space="preserve">
     <value>競技名</value>
   </data>
-    <data name="Staff No." xml:space="preserve">
+  <data name="Staff No." xml:space="preserve">
     <value>担当者番号</value>
   </data>
-    <data name="Start date" xml:space="preserve">
+  <data name="Start date" xml:space="preserve">
     <value>開始日</value>
   </data>
-    <data name="Status" xml:space="preserve">
+  <data name="Status" xml:space="preserve">
     <value>状態</value>
   </data>
-    <data name="Sun" xml:space="preserve">
+  <data name="Sun" xml:space="preserve">
     <value>日</value>
   </data>
-    <data name="Supplier" xml:space="preserve">
+  <data name="Supplier" xml:space="preserve">
     <value>仕入先</value>
   </data>
-    <data name="Supplier Code" xml:space="preserve">
+  <data name="Supplier Code" xml:space="preserve">
     <value>仕入先コード</value>
   </data>
-    <data name="Supplier Name" xml:space="preserve">
+  <data name="Supplier Name" xml:space="preserve">
     <value>仕入先名</value>
   </data>
-    <data name="Swapping to &lt;strong&gt;Development&lt;/strong&gt; environment will display more detailed information about the error that occurred." xml:space="preserve">
+  <data name="Swapping to &lt;strong&gt;Development&lt;/strong&gt; environment will display more detailed information about the error that occurred." xml:space="preserve">
     <value>&lt;strong&gt;Development&lt;/strong&gt; 環境に切り替えると、発生したエラーの詳細情報が表示されます。</value>
   </data>
-    <data name="Tax Type" xml:space="preserve">
+  <data name="Tax Type" xml:space="preserve">
     <value>税区分</value>
   </data>
-    <data name="Temporary JAN" xml:space="preserve">
+  <data name="Temporary JAN" xml:space="preserve">
     <value>仮JAN</value>
   </data>
-    <data name="Tennic Supplier" xml:space="preserve">
+  <data name="Tennic Supplier" xml:space="preserve">
     <value>テニック仕入先</value>
   </data>
-    <data name="The Development environment shouldn't be enabled for deployed applications." xml:space="preserve">
+  <data name="The Development environment shouldn't be enabled for deployed applications." xml:space="preserve">
     <value>Development 環境は、公開中のアプリケーションでは有効にしないでください。</value>
   </data>
-    <data name="The {0} could not be saved. Please check the values (they may be too long)." xml:space="preserve">
+  <data name="The {0} could not be saved. Please check the values (they may be too long)." xml:space="preserve">
     <value>{0}を保存できませんでした。入力値を確認してください（文字数が長すぎる可能性があります）。</value>
   </data>
-    <data name="This User ID already exists. Please enter a different User ID." xml:space="preserve">
+  <data name="This User ID already exists. Please enter a different User ID." xml:space="preserve">
     <value>このユーザーIDは既に存在します。別のユーザーIDを入力してください。</value>
   </data>
-    <data name="Thu" xml:space="preserve">
+  <data name="Thu" xml:space="preserve">
     <value>木</value>
   </data>
-    <data name="Today" xml:space="preserve">
+  <data name="Today" xml:space="preserve">
     <value>今日</value>
   </data>
-    <data name="Toggle navigation" xml:space="preserve">
+  <data name="Toggle navigation" xml:space="preserve">
     <value>メニューの開閉</value>
   </data>
-    <data name="Too many forms selected." xml:space="preserve">
+  <data name="Too many forms selected." xml:space="preserve">
     <value>選択されたフォームが多すぎます。</value>
   </data>
-    <data name="Total ({0})" xml:space="preserve">
+  <data name="Total ({0})" xml:space="preserve">
     <value>合計（{0}）</value>
   </data>
-    <data name="Tue" xml:space="preserve">
+  <data name="Tue" xml:space="preserve">
     <value>火</value>
   </data>
-    <data name="Up to 13 characters" xml:space="preserve">
+  <data name="Up to 13 characters" xml:space="preserve">
     <value>13文字以内</value>
   </data>
-    <data name="Up to 2" xml:space="preserve">
+  <data name="Up to 2" xml:space="preserve">
     <value>2文字以内</value>
   </data>
-    <data name="Up to 3" xml:space="preserve">
+  <data name="Up to 3" xml:space="preserve">
     <value>3文字以内</value>
   </data>
-    <data name="Up to 6 characters" xml:space="preserve">
+  <data name="Up to 6 characters" xml:space="preserve">
     <value>6文字以内</value>
   </data>
-    <data name="Up to {0} characters" xml:space="preserve">
+  <data name="Up to {0} characters" xml:space="preserve">
     <value>{0}文字以内</value>
   </data>
-    <data name="Update" xml:space="preserve">
+  <data name="Update" xml:space="preserve">
     <value>更新</value>
   </data>
-    <data name="User" xml:space="preserve">
+  <data name="User" xml:space="preserve">
     <value>ユーザー</value>
   </data>
-    <data name="User Edit" xml:space="preserve">
+  <data name="User Edit" xml:space="preserve">
     <value>ユーザー編集</value>
   </data>
-    <data name="User Entry" xml:space="preserve">
+  <data name="User Entry" xml:space="preserve">
     <value>ユーザー登録</value>
   </data>
-    <data name="User ID" xml:space="preserve">
+  <data name="User ID" xml:space="preserve">
     <value>ユーザーID</value>
   </data>
-    <data name="User ID is required." xml:space="preserve">
+  <data name="User ID is required." xml:space="preserve">
     <value>ユーザーIDは必須です。</value>
   </data>
-    <data name="User ID must be exactly 4 characters and contain only letters (A-Z) or numbers (0-9)." xml:space="preserve">
+  <data name="User ID must be exactly 4 characters and contain only letters (A-Z) or numbers (0-9)." xml:space="preserve">
     <value>ユーザーIDは英字（A-Z）または数字（0-9）のみの4文字で入力してください。</value>
   </data>
-    <data name="User ID must be exactly 4 characters and contain only letters or numbers." xml:space="preserve">
+  <data name="User ID must be exactly 4 characters and contain only letters or numbers." xml:space="preserve">
     <value>ユーザーIDは英数字のみの4文字で入力してください。</value>
   </data>
-    <data name="User ID must contain exactly 4 letters or numbers." xml:space="preserve">
+  <data name="User ID must contain exactly 4 letters or numbers." xml:space="preserve">
     <value>ユーザーIDは英数字4文字で入力してください。</value>
   </data>
-    <data name="User inserted successfully!" xml:space="preserve">
+  <data name="User inserted successfully!" xml:space="preserve">
     <value>ユーザーを登録しました。</value>
   </data>
-    <data name="User insertion failed." xml:space="preserve">
+  <data name="User insertion failed." xml:space="preserve">
     <value>ユーザーの登録に失敗しました。</value>
   </data>
-    <data name="User List" xml:space="preserve">
+  <data name="User List" xml:space="preserve">
     <value>ユーザー一覧</value>
   </data>
-    <data name="User list pages" xml:space="preserve">
+  <data name="User list pages" xml:space="preserve">
     <value>ユーザー一覧のページ</value>
   </data>
-    <data name="User Management" xml:space="preserve">
+  <data name="User Management" xml:space="preserve">
     <value>ユーザー管理</value>
   </data>
-    <data name="User Name" xml:space="preserve">
+  <data name="User Name" xml:space="preserve">
     <value>ユーザー名</value>
   </data>
-    <data name="User Name is required." xml:space="preserve">
+  <data name="User Name is required." xml:space="preserve">
     <value>ユーザー名は必須です。</value>
   </data>
-    <data name="User update failed. User ID was not found." xml:space="preserve">
+  <data name="User update failed. User ID was not found." xml:space="preserve">
     <value>ユーザーの更新に失敗しました。ユーザーIDが見つかりません。</value>
   </data>
-    <data name="User updated successfully!" xml:space="preserve">
+  <data name="User updated successfully!" xml:space="preserve">
     <value>ユーザーを更新しました。</value>
   </data>
-    <data name="User {0} deleted successfully." xml:space="preserve">
+  <data name="User {0} deleted successfully." xml:space="preserve">
     <value>ユーザー {0} を削除しました。</value>
   </data>
-    <data name="User {0} was not found." xml:space="preserve">
+  <data name="User {0} was not found." xml:space="preserve">
     <value>ユーザー {0} が見つかりません。</value>
   </data>
-    <data name="Validation Error!" xml:space="preserve">
+  <data name="Validation Error!" xml:space="preserve">
     <value>入力エラー</value>
   </data>
-    <data name="Web Product Name" xml:space="preserve">
+  <data name="Web Product Name" xml:space="preserve">
     <value>Web販売商品名</value>
   </data>
-    <data name="Web Sales" xml:space="preserve">
+  <data name="Web Sales" xml:space="preserve">
     <value>Web販売</value>
   </data>
-    <data name="Wed" xml:space="preserve">
+  <data name="Wed" xml:space="preserve">
     <value>水</value>
   </data>
-    <data name="Workflow Steps" xml:space="preserve">
+  <data name="Workflow Steps" xml:space="preserve">
     <value>作業ステップ</value>
   </data>
-    <data name="Year" xml:space="preserve">
+  <data name="Year" xml:space="preserve">
     <value>年度</value>
   </data>
-    <data name="Year Master" xml:space="preserve">
+  <data name="Year Master" xml:space="preserve">
     <value>年度マスタ</value>
   </data>
-    <data name="Year Name" xml:space="preserve">
+  <data name="Year Name" xml:space="preserve">
     <value>年度名</value>
   </data>
-    <data name="Year Type" xml:space="preserve">
+  <data name="Year Type" xml:space="preserve">
     <value>年度区分</value>
   </data>
-    <data name="{0} can contain only letters, numbers, &quot;-&quot; and &quot;_&quot;." xml:space="preserve">
+  <data name="{0} can contain only letters, numbers, &quot;-&quot; and &quot;_&quot;." xml:space="preserve">
     <value>{0}には英数字、「-」、「_」のみ使用できます。</value>
   </data>
-    <data name="{0} Edit" xml:space="preserve">
+  <data name="{0} Edit" xml:space="preserve">
     <value>{0}編集</value>
   </data>
-    <data name="{0} Entry" xml:space="preserve">
+  <data name="{0} Entry" xml:space="preserve">
     <value>{0}登録</value>
   </data>
-    <data name="{0} is required." xml:space="preserve">
+  <data name="{0} is required." xml:space="preserve">
     <value>{0}は必須です。</value>
   </data>
-    <data name="{0} List" xml:space="preserve">
+  <data name="{0} List" xml:space="preserve">
     <value>{0}一覧</value>
   </data>
-    <data name="{0} must be {1} characters or less." xml:space="preserve">
+  <data name="{0} must be {1} characters or less." xml:space="preserve">
     <value>{0}は{1}文字以内で入力してください。</value>
   </data>
-    <data name="{0} pages" xml:space="preserve">
+  <data name="{0} pages" xml:space="preserve">
     <value>{0}のページ</value>
   </data>
-    <data name="{0} unsaved change" xml:space="preserve">
+  <data name="{0} unsaved change" xml:space="preserve">
     <value>未保存の変更 {0} 件</value>
   </data>
-    <data name="{0} unsaved changes" xml:space="preserve">
+  <data name="{0} unsaved changes" xml:space="preserve">
     <value>未保存の変更 {0} 件</value>
   </data>
-    <data name="{0} {1} already exists. Please enter a different {0}." xml:space="preserve">
+  <data name="{0} {1} already exists. Please enter a different {0}." xml:space="preserve">
     <value>{0} {1} は既に存在します。別の{0}を入力してください。</value>
   </data>
-    <data name="{0} {1} cannot be deleted because it is in use." xml:space="preserve">
+  <data name="{0} {1} cannot be deleted because it is in use." xml:space="preserve">
     <value>{0} {1} は使用中のため削除できません。</value>
   </data>
-    <data name="{0} {1} deleted successfully." xml:space="preserve">
+  <data name="{0} {1} deleted successfully." xml:space="preserve">
     <value>{0} {1} を削除しました。</value>
   </data>
-    <data name="{0} {1} inserted successfully!" xml:space="preserve">
+  <data name="{0} {1} inserted successfully!" xml:space="preserve">
     <value>{0} {1} を登録しました。</value>
   </data>
-    <data name="{0} {1} updated successfully!" xml:space="preserve">
+  <data name="{0} {1} updated successfully!" xml:space="preserve">
     <value>{0} {1} を更新しました。</value>
   </data>
-    <data name="{0} {1} was not found." xml:space="preserve">
+  <data name="{0} {1} was not found." xml:space="preserve">
     <value>{0} {1} が見つかりません。</value>
   </data>
-    <data name="Capital Supplier Master" xml:space="preserve">
+  <data name="Capital Supplier Master" xml:space="preserve">
     <value>キャピタル仕入先マスタ</value>
   </data>
-    <data name="Tennic Supplier Master" xml:space="preserve">
+  <data name="Tennic Supplier Master" xml:space="preserve">
     <value>テニック仕入先マスタ</value>
   </data>
-    <data name="Confirm Delete" xml:space="preserve">
+  <data name="Confirm Delete" xml:space="preserve">
     <value>削除の確認</value>
   </data>
-    <data name="Brand Search" xml:space="preserve">
+  <data name="Brand Search" xml:space="preserve">
     <value>ブランド検索</value>
   </data>
-    <data name="Search by brand code or name" xml:space="preserve">
+  <data name="Search by brand code or name" xml:space="preserve">
     <value>ブランドコード・ブランド名で検索</value>
   </data>
-    <data name="No matching brands." xml:space="preserve">
+  <data name="No matching brands." xml:space="preserve">
     <value>該当するブランドがありません。</value>
   </data>
-    <data name="Apply" xml:space="preserve">
+  <data name="Apply" xml:space="preserve">
     <value>確定</value>
   </data>
-    <data name="Select" xml:space="preserve">
+  <data name="Select" xml:space="preserve">
     <value>選択</value>
   </data>
-    <data name="Maker Search" xml:space="preserve">
+  <data name="Maker Search" xml:space="preserve">
     <value>メーカー検索</value>
   </data>
-    <data name="Search by maker code or name" xml:space="preserve">
+  <data name="Search by maker code or name" xml:space="preserve">
     <value>メーカーコード・メーカー名で検索</value>
   </data>
-    <data name="No matching makers." xml:space="preserve">
+  <data name="No matching makers." xml:space="preserve">
     <value>該当するメーカーがありません。</value>
   </data>
-    <data name="{0} selected" xml:space="preserve">
+  <data name="{0} selected" xml:space="preserve">
     <value>{0} 件選択</value>
   </data>
-    <data name="Access Denied" xml:space="preserve">
+  <data name="Access Denied" xml:space="preserve">
     <value>アクセス権限がありません</value>
   </data>
-    <data name="You do not have permission to view this page." xml:space="preserve">
+  <data name="You do not have permission to view this page." xml:space="preserve">
     <value>このページを表示する権限がありません。</value>
   </data>
-    <data name="Back to Dashboard" xml:space="preserve">
+  <data name="Back to Dashboard" xml:space="preserve">
     <value>ダッシュボードへ戻る</value>
   </data>
-    <data name="There is no data to export." xml:space="preserve">
+  <data name="There is no data to export." xml:space="preserve">
     <value>出力するデータがありません。</value>
   </data>
-    <data name="The export failed. Please try again." xml:space="preserve">
+  <data name="The export failed. Please try again." xml:space="preserve">
     <value>出力に失敗しました。もう一度お試しください。</value>
   </data>
-    <data name="User Access" xml:space="preserve">
+  <data name="User Access" xml:space="preserve">
     <value>ユーザー権限</value>
   </data>
-    <data name="Admin role only" xml:space="preserve">
+  <data name="Admin role only" xml:space="preserve">
     <value>管理者ロールのみ</value>
   </data>
-    <data name="Users" xml:space="preserve">
+  <data name="Users" xml:space="preserve">
     <value>ユーザー</value>
   </data>
-    <data name="No users match." xml:space="preserve">
+  <data name="No users match." xml:space="preserve">
     <value>一致するユーザーがありません。</value>
   </data>
-    <data name="Loading users..." xml:space="preserve">
+  <data name="Loading users..." xml:space="preserve">
     <value>ユーザーを読み込み中...</value>
   </data>
-    <data name="Could not load users." xml:space="preserve">
+  <data name="Could not load users." xml:space="preserve">
     <value>ユーザーを読み込めませんでした。</value>
   </data>
-    <data name="Could not save user access." xml:space="preserve">
+  <data name="Could not save user access." xml:space="preserve">
     <value>ユーザー権限を保存できませんでした。</value>
   </data>
-    <data name="User access saved." xml:space="preserve">
+  <data name="User access saved." xml:space="preserve">
     <value>ユーザー権限を保存しました。</value>
   </data>
-    <data name="No users registered." xml:space="preserve">
+  <data name="No users registered." xml:space="preserve">
     <value>登録されているユーザーがありません。</value>
   </data>
-    <data name="Admin: all forms" xml:space="preserve">
+  <data name="Admin: all forms" xml:space="preserve">
     <value>管理者：全フォーム</value>
   </data>
-    <data name="User access for form {0} saved ({1} user)." xml:space="preserve">
+  <data name="User access for form {0} saved ({1} user)." xml:space="preserve">
     <value>フォーム {0} のユーザー権限を保存しました（{1} 人）。</value>
   </data>
-    <data name="User access for form {0} saved ({1} users)." xml:space="preserve">
+  <data name="User access for form {0} saved ({1} users)." xml:space="preserve">
     <value>フォーム {0} のユーザー権限を保存しました（{1} 人）。</value>
   </data>
-    <data name="Too many users selected." xml:space="preserve">
+  <data name="Too many users selected." xml:space="preserve">
     <value>選択されたユーザーが多すぎます。</value>
   </data>
-    <data name="An error occurred while saving user access." xml:space="preserve">
+  <data name="An error occurred while saving user access." xml:space="preserve">
     <value>ユーザー権限の保存中にエラーが発生しました。</value>
   </data>
-    <data name="{0}: up to {1} half-width characters (full-width counts as 2)." xml:space="preserve">
+  <data name="{0}: up to {1} half-width characters (full-width counts as 2)." xml:space="preserve">
     <value>{0}は半角{1}文字以内で入力してください（全角は2文字分）。</value>
   </data>
-    <data name="Import File" xml:space="preserve">
+  <data name="Import File" xml:space="preserve">
     <value>取込ファイル</value>
   </data>
-    <data name="Select a file (.xlsx / .xls)" xml:space="preserve">
+  <data name="Select a file (.xlsx / .xls)" xml:space="preserve">
     <value>ファイルを選択してください（.xlsx / .xls）</value>
   </data>
-    <data name="Browse" xml:space="preserve">
+  <data name="Browse" xml:space="preserve">
     <value>参照</value>
   </data>
-    <data name="Items set for all rows" xml:space="preserve">
+  <data name="Items set for all rows" xml:space="preserve">
     <value>一括設定項目</value>
   </data>
-    <data name="Blank items are not changed." xml:space="preserve">
+  <data name="Blank items are not changed." xml:space="preserve">
     <value>空欄の項目は変更されません。</value>
   </data>
-    <data name="Supplier C" xml:space="preserve">
+  <data name="Supplier C" xml:space="preserve">
     <value>仕入先C</value>
   </data>
-    <data name="Supplier T" xml:space="preserve">
+  <data name="Supplier T" xml:space="preserve">
     <value>仕入先T</value>
   </data>
-    <data name="Please select a file to import." xml:space="preserve">
+  <data name="Please select a file to import." xml:space="preserve">
     <value>取込ファイルを選択してください。</value>
   </data>
-    <data name="Only Excel files (.xlsx / .xls) can be imported." xml:space="preserve">
+  <data name="Only Excel files (.xlsx / .xls) can be imported." xml:space="preserve">
     <value>Excelファイル（.xlsx / .xls）のみ取込できます。</value>
   </data>
-    <data name="Name" xml:space="preserve">
+  <data name="Name" xml:space="preserve">
     <value>名称</value>
   </data>
-    <data name="Year Search" xml:space="preserve">
+  <data name="Year Search" xml:space="preserve">
     <value>年度検索</value>
   </data>
-    <data name="Season Search" xml:space="preserve">
+  <data name="Season Search" xml:space="preserve">
     <value>シーズン検索</value>
   </data>
-    <data name="Sport Search" xml:space="preserve">
+  <data name="Sport Search" xml:space="preserve">
     <value>競技検索</value>
   </data>
-    <data name="Category Search" xml:space="preserve">
+  <data name="Category Search" xml:space="preserve">
     <value>分類検索</value>
   </data>
-    <data name="Search by code or name" xml:space="preserve">
+  <data name="Search by code or name" xml:space="preserve">
     <value>コード・名称で検索</value>
   </data>
-    <data name="No matching data." xml:space="preserve">
+  <data name="No matching data." xml:space="preserve">
     <value>該当するデータがありません。</value>
   </data>
-    <data name="Tennic" xml:space="preserve">
+  <data name="Forms cannot be edited or deleted." xml:space="preserve">
+    <value>フォームは編集・削除できません。</value>
+  </data>
+  <data name="Tennic" xml:space="preserve">
     <value>テニック</value>
   </data>
-    <data name="Supplier Search (Capital)" xml:space="preserve">
+  <data name="Supplier Search (Capital)" xml:space="preserve">
     <value>仕入先検索（キャピタル）</value>
   </data>
-    <data name="Supplier Search (Tennic)" xml:space="preserve">
+  <data name="Supplier Search (Tennic)" xml:space="preserve">
     <value>仕入先検索（テニック）</value>
   </data>
-    <data name="Search by supplier code or name" xml:space="preserve">
+  <data name="Search by supplier code or name" xml:space="preserve">
     <value>仕入先コード・仕入先名で検索</value>
   </data>
-    <data name="No matching suppliers." xml:space="preserve">
+  <data name="No matching suppliers." xml:space="preserve">
     <value>該当する仕入先がありません。</value>
   </data>
-    <data name="Up to {0} half-width / {1} full-width characters" xml:space="preserve">
+  <data name="Up to {0} half-width / {1} full-width characters" xml:space="preserve">
     <value>半角{0}文字／全角{1}文字以内</value>
+  </data>
+  <data name="Enter half-width digits only." xml:space="preserve">
+    <value>半角数字で入力してください。</value>
+  </data>
+  <data name="JANCD must be 8 or 13 digits." xml:space="preserve">
+    <value>JANCDは8桁または13桁で入力してください。</value>
+  </data>
+  <data name="Enter half-width letters and digits only." xml:space="preserve">
+    <value>半角英数字で入力してください。</value>
+  </data>
+  <data name="Enter up to {0} characters." xml:space="preserve">
+    <value>{0}文字以内で入力してください。</value>
+  </data>
+  <data name="Enter half-width characters only." xml:space="preserve">
+    <value>半角文字で入力してください。</value>
+  </data>
+  <data name="Enter a valid date." xml:space="preserve">
+    <value>正しい日付を入力してください。</value>
+  </data>
+  <data name="Enter the amount in half-width digits." xml:space="preserve">
+    <value>金額は半角数字で入力してください。</value>
+  </data>
+  <data name="Enter a number from 0 to 100 (up to 1 decimal place)." xml:space="preserve">
+    <value>0～100の数値（小数点以下1桁まで）で入力してください。</value>
+  </data>
+  <data name="Too long. Up to {0} bytes (full-width characters count as 2)." xml:space="preserve">
+    <value>{0}バイト以内で入力してください（全角は2バイト）。</value>
+  </data>
+  <data name="MakerItemsMaxLength" xml:space="preserve">
+    <value>メーカー項目は2000文字以内で入力してください。</value>
   </data>
 </root>

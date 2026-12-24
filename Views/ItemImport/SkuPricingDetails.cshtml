@@ -104,7 +104,7 @@
             </div>
 
             <div class="cic-table-wrap psd-table-wrap">
-                <table class="cic-table psd-table spd-table">
+                <table class="cic-table psd-table spd-table" data-sku-check>
                     <thead>
                         <!-- Column groups -->
                         <tr class="psd-group-row">
@@ -177,13 +177,13 @@
                                 <td class="psd-col-ref">@row.ColorName</td>
 
                                 <!-- 定価 -->
-                                <td class="spd-col-list"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.ListPriceWithTax)" inputmode="numeric" aria-label="@L["List Price (incl. tax)"]" /></td>
-                                <td class="spd-col-list"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.ListPrice)" inputmode="numeric" aria-label="@L["List Price (excl. tax)"]" /></td>
+                                <td class="spd-col-list"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.ListPriceWithTax)" inputmode="numeric" maxlength="13" data-check="price" aria-label="@L["List Price (incl. tax)"]" /></td>
+                                <td class="spd-col-list"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.ListPrice)" inputmode="numeric" maxlength="13" data-check="price" aria-label="@L["List Price (excl. tax)"]" /></td>
 
                                 <!-- 販売価格 -->
                                 <td class="psd-col-ref spd-num">@Yen(row.OriginalSalesPrice)</td>
-                                <td><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.SalesPrice)" inputmode="numeric" aria-label="@L["Sales Price (incl. tax)"]" /></td>
-                                <td><input type="text" class="cic-cell-input spd-cell-rate" value="@Pct(row.DiscountRate)" inputmode="decimal" aria-label="@L["Discount Rate (%)"]" /></td>
+                                <td><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.SalesPrice)" inputmode="numeric" maxlength="13" data-check="price" aria-label="@L["Sales Price (incl. tax)"]" /></td>
+                                <td><input type="text" class="cic-cell-input spd-cell-rate" value="@Pct(row.DiscountRate)" inputmode="decimal" maxlength="5" data-check="rate" aria-label="@L["Discount Rate (%)"]" /></td>
                                 <td>
                                     <select class="cic-cell-input spd-cell-round" aria-label="@L["Rounding Method"]">
                                         @foreach (var unit in SkuPricingDetailsViewModel.TruncateUnits)
@@ -192,14 +192,14 @@
                                         }
                                     </select>
                                 </td>
-                                <td class="spd-col-result"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.NewSalesPrice)" inputmode="numeric" aria-label="@L["Sales Price After Change"]" /></td>
+                                <td class="spd-col-result"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.NewSalesPrice)" inputmode="numeric" maxlength="13" data-check="price" aria-label="@L["Sales Price After Change"]" /></td>
                                 <td class="spd-calc">@Rate(row.SalesRate)</td>
 
                                 <!-- 原価 -->
                                 <td class="psd-col-ref spd-num">@Yen(row.OriginalCost)</td>
-                                <td><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.Cost)" inputmode="numeric" aria-label="@L["Cost (excl. tax)"]" /></td>
-                                <td><input type="text" class="cic-cell-input spd-cell-rate" value="@Pct(row.CostRateInput)" inputmode="decimal" aria-label="@L["Cost Rate (%)"]" /></td>
-                                <td class="spd-col-result"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.NewCost)" inputmode="numeric" aria-label="@L["Cost After Change"]" /></td>
+                                <td><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.Cost)" inputmode="numeric" maxlength="13" data-check="price" aria-label="@L["Cost (excl. tax)"]" /></td>
+                                <td><input type="text" class="cic-cell-input spd-cell-rate" value="@Pct(row.CostRateInput)" inputmode="decimal" maxlength="5" data-check="rate" aria-label="@L["Cost Rate (%)"]" /></td>
+                                <td class="spd-col-result"><input type="text" class="cic-cell-input spd-cell-num" value="@Yen(row.NewCost)" inputmode="numeric" maxlength="13" data-check="price" aria-label="@L["Cost After Change"]" /></td>
                                 <td class="spd-calc">@Rate(row.CostRate)</td>
                                 <td class="spd-calc @(row.GrossProfit < 0 ? "spd-minus" : "")">@Yen(row.GrossProfit)</td>
                                 <td class="spd-calc @(row.GrossProfitRate < 0 ? "spd-minus" : "")">@Rate(row.GrossProfitRate)</td>
@@ -231,7 +231,9 @@
 </div>
 
 <partial name="_SupplierSearchModal" />
+<partial name="_SkuCellMessages" />
 
 @section Scripts {
     <script src="~/js/supplier-search.js" asp-append-version="true"></script>
+    <script src="~/js/sku-cell-check.js" asp-append-version="true"></script>
 }

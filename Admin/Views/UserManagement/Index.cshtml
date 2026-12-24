@@ -80,13 +80,14 @@
         <div class="section-title">
             <div class="form-tab">
                 <i class="bi bi-person-plus-fill"></i>
-                <span>@(Model.Entry.IsEdit ? L["User Edit"] : L["User Entry"])</span>
+                <span>@(Model.Entry.IsEdit? L["User Edit"] : L["User Entry"])</span>
             </div>
         </div>
         <form asp-action="Save"
               method="post"
               autocomplete="off"
-              data-no-enter-submit>
+              data-no-enter-submit
+              data-check-userid-url="@Url.Action("CheckUserId")">
 
             @Html.AntiForgeryToken()
 
@@ -106,7 +107,6 @@
                                type="text"
                                class="form-control"
                                maxlength="4"
-                               data-max-bytes="4"
                                placeholder="@L["Enter 4 characters"]"
                                readonly="@Model.Entry.IsEdit" />
                     </div>
@@ -126,11 +126,9 @@
                             <i class="bi bi-person-fill"></i>
                         </span>
 
-                        @* M_User.UserName is varchar(200): full-width characters take 2 bytes *@
                         <input asp-for="Entry.UserName"
                                class="form-control"
                                maxlength="200"
-                               data-max-bytes="200"
                                placeholder="@L["Enter user name"]" />
                     </div>
 
@@ -158,7 +156,7 @@
                                class="form-control"
                                maxlength="300"
                                autocomplete="new-password"
-                               placeholder="@(Model.Entry.IsEdit  ? L["Leave blank to keep current password"] : L["Enter password"])" />
+                               placeholder="@(Model.Entry.IsEdit? L["Leave blank to keep current password"] : L["Enter password"])" />
 
                         <span class="input-group-text password-toggle"
                               title="@L["Show / hide password"]">
@@ -210,7 +208,7 @@
 
                     <button type="submit" class="btn btn-save">
                         <i class="bi bi-floppy-fill me-1"></i>
-                        @(Model.Entry.IsEdit ? L["Update"] : L["Save"])
+                        @(Model.Entry.IsEdit? L["Update"] : L["Save"])
                     </button>
 
                     <a asp-action="Index" class="btn btn-clear">
@@ -262,166 +260,175 @@
         <div id="userListResults" class="um-list-results">
             <div class="user-table-wrap">
 
-        @* <div class="table-responsive user-table-wrap"> *@
-            <table class="table user-table align-middle mb-0">
+                @* <div class="table-responsive user-table-wrap"> *@
+                <table class="table user-table align-middle mb-0">
 
-                <thead>
-                    <tr>
-                        <th aria-sort="@AriaSort("userId")">
-                            <a class="sort-link @(Model.Sort == "userId" ? "is-active" : "")" href="@SortUrl("userId")">
-                                @L["User ID"] <i class="bi @SortIcon("userId") sort-icon"></i>
-                            </a>
-                        </th>
-                        <th aria-sort="@AriaSort("userName")">
-                            <a class="sort-link @(Model.Sort == "userName" ? "is-active" : "")" href="@SortUrl("userName")">
-                                @L["User Name"] <i class="bi @SortIcon("userName") sort-icon"></i>
-                            </a>
-                        </th>
-                        <th class="text-center" aria-sort="@AriaSort("role")">
-                            <a class="sort-link @(Model.Sort == "role" ? "is-active" : "")" href="@SortUrl("role")">
-                                @L["Role"] <i class="bi @SortIcon("role") sort-icon"></i>
-                            </a>
-                        </th>
-                        <th class="text-center" aria-sort="@AriaSort("created")">
-                            <a class="sort-link @(Model.Sort == "created" ? "is-active" : "")" href="@SortUrl("created")">
-                                @L["Created Date"] <i class="bi @SortIcon("created") sort-icon"></i>
-                            </a>
-                        </th>
-                        <th class="text-center">@L["Action"]</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    @if (Model.Users.Count == 0)
-                    {
+                    <thead>
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-4">
-                                @L["No users found."]
-                            </td>
+                            <th aria-sort="@AriaSort("userId")">
+                                <a class="sort-link @(Model.Sort == "userId" ? "is-active" : "")" href="@SortUrl("userId")">
+                                    @L["User ID"] <i class="bi @SortIcon("userId") sort-icon"></i>
+                                </a>
+                            </th>
+                            <th aria-sort="@AriaSort("userName")">
+                                <a class="sort-link @(Model.Sort == "userName" ? "is-active" : "")" href="@SortUrl("userName")">
+                                    @L["User Name"] <i class="bi @SortIcon("userName") sort-icon"></i>
+                                </a>
+                            </th>
+                            <th class="text-center" aria-sort="@AriaSort("role")">
+                                <a class="sort-link @(Model.Sort == "role" ? "is-active" : "")" href="@SortUrl("role")">
+                                    @L["Role"] <i class="bi @SortIcon("role") sort-icon"></i>
+                                </a>
+                            </th>
+                            <th class="text-center" aria-sort="@AriaSort("created")">
+                                <a class="sort-link @(Model.Sort == "created" ? "is-active" : "")" href="@SortUrl("created")">
+                                    @L["Created Date"] <i class="bi @SortIcon("created") sort-icon"></i>
+                                </a>
+                            </th>
+                            <th class="text-center">@L["Action"]</th>
                         </tr>
-                    }
+                    </thead>
 
-                    @foreach (var user in Model.Users)
-                    {
-                        <tr class="@(Model.Entry.UserId == user.UserId ? "editing" : "")">
+                    <tbody>
 
-                            <!-- UserID is now string -->
-                            <td class="fw-bold">@user.UserId</td>
+                        @if (Model.Users.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    @L["No users found."]
+                                </td>
+                            </tr>
+                        }
 
-                            <td>@user.UserName</td>
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr class="@(Model.Entry.UserId == user.UserId ? "editing" : "")">
 
-                            <td class="text-center">
-                                @L[UserRoles.GetName(user.Role)]
-                            </td>
+                                <!-- UserID is now string -->
+                                <td class="fw-bold">@user.UserId</td>
 
-                            <td class="text-center">
-                                @user.CreatedDateTime?.ToString("yyyy-MM-dd")
-                            </td>
+                                <td>@user.UserName</td>
 
-                            <td class="text-center">
-                                <div class="table-actions">
+                                <td class="text-center">
+                                    @L[UserRoles.GetName(user.Role)]
+                                </td>
 
-                                    <!-- Opens the Form Access popup (script below) -->
-                                    <button type="button"
-                                            class="action-btn action-access"
-                                            data-access-user-id="@user.UserId"
-                                            data-access-user-name="@user.UserName"
-                                            data-access-user-role="@L[UserRoles.GetName(user.Role)]"
-                                            title="@L["Form Access"]">
-                                        <i class="bi bi-file-lock"></i>
-                                    </button>
+                                <td class="text-center">
+                                    @user.CreatedDateTime?.ToString("yyyy-MM-dd")
+                                </td>
 
-                                    <a asp-action="Index"
-                                       asp-route-editId="@user.UserId"
-                                       asp-route-search="@Model.Search"
-                                       asp-route-page="@Model.Page"
-                                       asp-route-sort="@Model.Sort"
-                                       asp-route-dir="@Model.Dir"
-                                       class="action-btn action-edit"
-                                       title="@L["Edit"]">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </a>
+                                <td class="text-center">
+                                    <div class="table-actions">
 
-                                    <form asp-action="Delete"
-                                          asp-route-id="@user.UserId"
-                                          method="post"
-                                          class="d-inline"
-                                          data-confirm="@L["Delete user {0}?", user.UserId ?? ""]">
+                                        @if (user.Role == UserRoles.Admin)
+                                        {
+                                            @* An admin opens every form, so Form Access has nothing to set.
+                                               An empty slot keeps Edit / Delete in line with the other rows *@
+                                            <span class="action-btn action-placeholder" aria-hidden="true"></span>
+                                        }
+                                        else
+                                        {
+                                            <!-- Opens the Form Access popup (script below) -->
+                                            <button type="button"
+                                                    class="action-btn action-access"
+                                                    data-access-user-id="@user.UserId"
+                                                    data-access-user-name="@user.UserName"
+                                                    data-access-user-role="@L[UserRoles.GetName(user.Role)]"
+                                                    title="@L["Form Access"]">
+                                                <i class="bi bi-file-lock"></i>
+                                            </button>
+                                        }
 
-                                        <button type="submit"
-                                                class="action-btn action-delete"
-                                                title="@L["Delete"]">
-                                            <i class="bi bi-trash3-fill"></i>
-                                        </button>
+                                        <a asp-action="Index"
+                                           asp-route-editId="@user.UserId"
+                                           asp-route-search="@Model.Search"
+                                           asp-route-page="@Model.Page"
+                                           asp-route-sort="@Model.Sort"
+                                           asp-route-dir="@Model.Dir"
+                                           class="action-btn action-edit"
+                                           title="@L["Edit"]">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
 
-                                    </form>
+                                        <form asp-action="Delete"
+                                              asp-route-id="@user.UserId"
+                                              method="post"
+                                              class="d-inline"
+                                              data-confirm="@L["Delete user {0}?", user.UserId ?? ""]">
 
-                                </div>
-                            </td>
+                                            <button type="submit"
+                                                    class="action-btn action-delete"
+                                                    title="@L["Delete"]">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
 
-                        </tr>
-                    }
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
                         @for (int i = Model.Users.Count; i < 8; i++)
                         {
                             <tr class="empty-row">
                                 <td colspan="5">&nbsp;</td>
                             </tr>
                         }
-                </tbody>
-            </table>
-        </div>
-
-        <!-- PAGINATION -->
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
-
-            <div class="list-summary">
-                @L["Showing {0} to {1} of {2} entries", Model.FirstItem, Model.LastItem, Model.TotalCount]
+                    </tbody>
+                </table>
             </div>
 
-            <nav aria-label="@L["User list pages"]">
-                <ul class="pagination user-pagination mb-0">
+            <!-- PAGINATION -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
 
-                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                        <a class="page-link"
-                           asp-action="Index"
-                           asp-route-page="@(Model.Page - 1)"
-                           asp-route-search="@Model.Search"
-                           asp-route-sort="@Model.Sort"
-                           asp-route-dir="@Model.Dir"
-                           aria-label="@L["Previous"]">
-                            <i class="bi bi-chevron-left"></i>
-                        </a>
-                    </li>
+                <div class="list-summary">
+                    @L["Showing {0} to {1} of {2} entries", Model.FirstItem, Model.LastItem, Model.TotalCount]
+                </div>
 
-                    @for (var p = 1; p <= Model.TotalPages; p++)
-                    {
-                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                <nav aria-label="@L["User list pages"]">
+                    <ul class="pagination user-pagination mb-0">
+
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
                             <a class="page-link"
                                asp-action="Index"
-                               asp-route-page="@p"
+                               asp-route-page="@(Model.Page - 1)"
                                asp-route-search="@Model.Search"
                                asp-route-sort="@Model.Sort"
-                               asp-route-dir="@Model.Dir">@p</a>
+                               asp-route-dir="@Model.Dir"
+                               aria-label="@L["Previous"]">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
                         </li>
-                    }
 
-                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                        <a class="page-link"
-                           asp-action="Index"
-                           asp-route-page="@(Model.Page + 1)"
-                           asp-route-search="@Model.Search"
-                           asp-route-sort="@Model.Sort"
-                           asp-route-dir="@Model.Dir"
-                           aria-label="@L["Next"]">
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
-                    </li>
+                        @for (var p = 1; p <= Model.TotalPages; p++)
+                        {
+                            <li class="page-item @(p == Model.Page ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@p"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-sort="@Model.Sort"
+                                   asp-route-dir="@Model.Dir">@p</a>
+                            </li>
+                        }
 
-                </ul>
-            </nav>
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(Model.Page + 1)"
+                               asp-route-search="@Model.Search"
+                               asp-route-sort="@Model.Sort"
+                               asp-route-dir="@Model.Dir"
+                               aria-label="@L["Next"]">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
 
-        </div>
+                    </ul>
+                </nav>
+
+            </div>
         </div>
 
         <div id="userSearchError"
@@ -517,37 +524,37 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-        <script>
+    <script>
             // UI texts in the current language (Resources/SharedResource.*.resx)
             const T = @Json.Serialize(new
             {
-                searchFailed = L["Search failed. Please try again."].Value,
-                loadingForms = L["Loading forms..."].Value,
-                couldNotLoadForms = L["Could not load forms."].Value,
-                couldNotLoadAccess = L["Could not load form access."].Value,
-                couldNotSaveAccess = L["Could not save form access."].Value,
-                accessSaved = L["Form access saved."].Value,
-                saving = L["Saving..."].Value,
-                noFormsRegistered = L["No forms registered. Add forms in Form List first."].Value,
-                formFallback = L["Form {0}"].Value,
-                unsavedOne = L["{0} unsaved change"].Value,
-                unsavedMany = L["{0} unsaved changes"].Value,
-                close = L["Close"].Value
+                        searchFailed = L["Search failed. Please try again."].Value,
+                        loadingForms = L["Loading forms..."].Value,
+                        couldNotLoadForms = L["Could not load forms."].Value,
+                        couldNotLoadAccess = L["Could not load form access."].Value,
+                        couldNotSaveAccess = L["Could not save form access."].Value,
+                        accessSaved = L["Form access saved."].Value,
+                        saving = L["Saving..."].Value,
+                        noFormsRegistered = L["No forms registered. Add forms in Form List first."].Value,
+                        formFallback = L["Form {0}"].Value,
+                        unsavedOne = L["{0} unsaved change"].Value,
+                        unsavedMany = L["{0} unsaved changes"].Value,
+                        close = L["Close"].Value
             });
 
-            // Password is required only for a new user (not when editing).
-            // Added after jquery.validate.unobtrusive has set up the form on document ready.
-            @if (!Model.Entry.IsEdit)
+    // Password is required only for a new user (not when editing).
+    // Added after jquery.validate.unobtrusive has set up the form on document ready.
+    @if (!Model.Entry.IsEdit)
             {
-                <text>
-                $(function () {
-                    $("#Entry_Password").rules("add", {
-                        required: true,
-                        normalizer: v => $.trim(v),
-                        messages: { required: @Json.Serialize(L["Password is required."].Value) }
-                    });
-                });
-                </text>
+                        <text>
+                        $(function () {
+                            $("#Entry_Password").rules("add", {
+                                required: true,
+                                normalizer: v => $.trim(v),
+                                messages: { required: @Json.Serialize(L["Password is required."].Value) }
+                            });
+                        });
+                        </text>
             }
 
             // Delete buttons: confirm dialog is shared (wwwroot/js/confirm-dialog.js, text from data-confirm)
@@ -947,5 +954,300 @@
                     if (request) request.abort();
                 });
             })();
-        </script>
+
+
+        // =====================================================
+        // ENTER KEY NAVIGATION + USER ID DATABASE VALIDATION
+        // =====================================================
+        (() => {
+            const entryForm = document.querySelector('form[data-no-enter-submit]');
+            if (!entryForm) return;
+
+            const userIdInput = document.getElementById("UserID");
+            const userNameInput = document.getElementById("Entry_UserName");
+            const passwordInput = document.getElementById("Entry_Password");
+            const roleUserInput = document.getElementById("roleUser");
+            const checkUserIdUrl = entryForm.dataset.checkUseridUrl;
+
+            const userIdRequiredMessage = @Json.Serialize(L["User ID is required."].Value);
+            const userIdFormatMessage = @Json.Serialize(L["User ID must be exactly 4 characters and contain only letters (A-Z) or numbers (0-9)."].Value);
+            const duplicateUserIdMessage = @Json.Serialize(L["This User ID already exists. Please enter a different User ID."].Value);
+            const checkFailedMessage = @Json.Serialize(L["Unable to check User ID. Please try again."].Value);
+
+            let checkingUserId = false;
+            let lastCheckedUserId = null;
+            let lastCheckResult = null;
+
+            function getValidator() {
+                const $form = $(entryForm);
+                let validator = $form.data("validator");
+
+                if (!validator) {
+                    $.validator.unobtrusive.parse(entryForm);
+                    validator = $form.validate();
+                }
+                return validator;
+            }
+
+            function showUserIdError(message) {
+                const validator = getValidator();
+                validator.showErrors({ "Entry.UserId": message });
+                userIdInput.classList.add("input-validation-error");
+            }
+
+            function clearUserIdError() {
+                const validator = getValidator();
+                validator.showErrors({ "Entry.UserId": "" });
+                userIdInput.classList.remove("input-validation-error");
+            }
+
+            async function checkUserId() {
+                const value = userIdInput.value.trim();
+
+                if (!value) {
+                    showUserIdError(userIdRequiredMessage);
+                    userIdInput.focus();
+                    return false;
+                }
+
+                if (!/^[A-Za-z0-9]{4}$/.test(value)) {
+                    showUserIdError(userIdFormatMessage);
+                    userIdInput.focus();
+                    return false;
+                }
+
+                // User ID cannot be changed during edit, so skip duplicate check.
+                if (userIdInput.readOnly) {
+                    clearUserIdError();
+                    return true;
+                }
+
+                if (checkingUserId) return false;
+
+                // Reuse the result if the same ID was already checked and unchanged.
+                if (lastCheckedUserId === value && lastCheckResult !== null) {
+                    if (lastCheckResult) {
+                        showUserIdError(duplicateUserIdMessage);
+                        userIdInput.focus();
+                        return false;
+                    }
+                    clearUserIdError();
+                    return true;
+                }
+
+                checkingUserId = true;
+
+                try {
+                    const url = new URL(checkUserIdUrl, window.location.origin);
+                    url.searchParams.set("userId", value);
+
+                    const response = await fetch(url.toString(), {
+                        method: "GET",
+                        headers: { "Accept": "application/json" },
+                        cache: "no-store"
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("User ID check request failed.");
+                    }
+
+                    const result = await response.json();
+
+                    // Ignore a result if the user changed the textbox while waiting.
+                    if (userIdInput.value.trim() !== value) return false;
+
+                    lastCheckedUserId = value;
+                    lastCheckResult = !!result.exists;
+
+                    if (result.exists) {
+                        showUserIdError(result.message || duplicateUserIdMessage);
+                        userIdInput.focus();
+                        return false;
+                    }
+
+                    clearUserIdError();
+                    return true;
+                }
+                catch (error) {
+                    console.error(error);
+                    showUserIdError(checkFailedMessage);
+                    userIdInput.focus();
+                    return false;
+                }
+                finally {
+                    checkingUserId = false;
+                }
+            }
+
+            // If the user changes the ID, the previous database result is no longer valid.
+            userIdInput.addEventListener("input", () => {
+                lastCheckedUserId = null;
+                lastCheckResult = null;
+                clearUserIdError();
+            });
+
+            entryForm.addEventListener("keydown", async event => {
+                if (event.key !== "Enter") return;
+
+                const current = event.target;
+
+                // User ID: validate format and check duplicate ID in the database.
+                if (current === userIdInput) {
+                    event.preventDefault();
+                    if (checkingUserId) return;
+
+                    const isAvailable = await checkUserId();
+                    if (isAvailable) userNameInput.focus();
+                    return;
+                }
+
+                // User Name: validate before moving to Password.
+                if (current === userNameInput) {
+                    event.preventDefault();
+                    if (getValidator().element(userNameInput)) {
+                        passwordInput.focus();
+                    } else {
+                        userNameInput.focus();
+                    }
+                    return;
+                }
+
+                // Password: required for new users; optional when editing.
+                if (current === passwordInput) {
+                    event.preventDefault();
+                    if (getValidator().element(passwordInput)) {
+                        roleUserInput.focus();
+                    } else {
+                        passwordInput.focus();
+                    }
+                    return;
+                }
+
+                // Pressing Enter on either role validates the whole form and submits.
+                if (current.classList.contains("role-radio")) {
+                    event.preventDefault();
+
+                    const validator = getValidator();
+                    if (validator.form()) {
+                        entryForm.requestSubmit();
+                    } else {
+                        const firstInvalid = entryForm.querySelector(
+                            ".input-validation-error"
+                        );
+                        if (firstInvalid) firstInvalid.focus();
+                    }
+                }
+            });
+        })();
+            // ==========================================
+        // EDIT MODE: USER NAME AUTO FOCUS + VALIDATION
+        // ==========================================
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const isEdit = @Json.Serialize(Model.Entry.IsEdit);
+
+            const userName = document.getElementById("Entry_UserName");
+
+            const userNameError = document.querySelector(
+                '[data-valmsg-for="Entry.UserName"]'
+            );
+
+            const form = userName?.closest("form");
+
+            const errorMessage = @Json.Serialize(
+                                                    L["User Name is required."].Value
+                                    );
+
+    if (!userName || !isEdit) return;
+
+            // Show validation message
+            function showUserNameError() {
+
+                if (userNameError) {
+                    userNameError.textContent = errorMessage;
+                    userNameError.classList.remove(
+                        "field-validation-valid"
+                    );
+                    userNameError.classList.add(
+                        "field-validation-error"
+                    );
+                }
+
+                userName.classList.add("input-validation-error");
+            }
+
+            // Clear validation message
+            function clearUserNameError() {
+
+                if (userNameError) {
+                    userNameError.textContent = "";
+
+                    userNameError.classList.remove(
+                        "field-validation-error"
+                    );
+
+                    userNameError.classList.add(
+                        "field-validation-valid"
+                    );
+                }
+
+                userName.classList.remove("input-validation-error");
+            }
+
+            // Check User Name when editing page loads
+            if (userName.value.trim() === "") {
+
+                showUserNameError();
+
+            } else {
+
+                clearUserNameError();
+
+            }
+
+            // Automatically focus User Name
+            userName.focus();
+
+            // Check when leaving User Name textbox
+            userName.addEventListener("blur", function () {
+
+                if (userName.value.trim() === "") {
+                    showUserNameError();
+                } else {
+                    clearUserNameError();
+                }
+
+            });
+
+            // Clear error when valid text is entered
+            userName.addEventListener("input", function () {
+
+                if (userName.value.trim() !== "") {
+                    clearUserNameError();
+                }
+
+            });
+
+            // Validate before submitting Update
+            if (form) {
+
+                form.addEventListener("submit", function (event) {
+
+                    if (userName.value.trim() === "") {
+
+                        event.preventDefault();
+
+                        showUserNameError();
+
+                        userName.focus();
+
+                    }
+
+                });
+
+            }
+
+        });
+    </script>
 }

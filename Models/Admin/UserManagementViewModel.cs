@@ -46,10 +46,11 @@ public class UserEntryViewModel
 public class UserManagementViewModel
 {
     public UserEntryViewModel Entry { get; set; } = new();
+    public List<MUser> Users { get; set; } = new();
 
     public string NextUserId { get; set; } = string.Empty;
 
-    public List<UserListModel> Users { get; set; } = new();
+    //public List<UserListModel> Users { get; set; } = new();
 
     public string? Search { get; set; }
 

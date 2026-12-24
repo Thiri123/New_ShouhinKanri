@@ -1,0 +1,18 @@
+﻿@*
+    Messages for wwwroot/js/sku-cell-check.js (input checks of the SKU table cells),
+    in the user's language. Include it once on a page that uses that script.
+*@
+<script type="application/json" id="skuCellMessages">
+@Html.Raw(Json.Serialize(new Dictionary<string, string>
+{
+    ["digits"]  = L["Enter half-width digits only."].Value,
+    ["jan"]     = L["JANCD must be 8 or 13 digits."].Value,
+    ["alnum"]   = L["Enter half-width letters and digits only."].Value,
+    ["length"]  = L["Enter up to {0} characters."].Value,
+    ["hankaku"] = L["Enter half-width characters only."].Value,
+    ["date"]    = L["Enter a valid date."].Value,
+    ["price"]   = L["Enter the amount in half-width digits."].Value,
+    ["rate"]    = L["Enter a number from 0 to 100 (up to 1 decimal place)."].Value,
+    ["bytes"]   = L["Too long. Up to {0} bytes (full-width characters count as 2)."].Value,
+}))
+</script>

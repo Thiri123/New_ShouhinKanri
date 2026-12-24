@@ -162,6 +162,37 @@
                     </div>
                 </div>
 
+        <!-- Result table -->
+        <div class="cic-table-wrap">
+            <table class="cic-table" id="tblMakerItem" data-sku-check>
+                <thead>
+                    <tr>
+                        <th class="cic-col-no">No</th>
+                        <th>@L["Catalog"]<br />@L["Page"]</th>
+                        <th>@L["Maker Item No."]</th>
+                        <th>@L["Re-search"]<br />@L["Item No."]</th>
+                        <th class="cic-col-flag" title="@L["Not registered"]">
+                            <span class="visually-hidden">@L["Not registered"]</span>
+                        </th>
+                        <th>@L["Internal Item No."]</th>
+                        <th class="cic-col-name">@L["Product Name"]</th>
+                        <th class="text-end">@L["List Price (incl. tax)"]</th>
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Base Unit Code"]</span></th>
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Sales Unit Code"]</span></th>
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Tax Type"]</span></th>
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Year Type"]</span></th>                        
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Season Type"]</span></th>                       
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Sport Code"]</span></th>
+                        <th>@L["Sport Name"]</th>
+                        <th class="cic-col-edit"><span class="cic-vertical">@L["Category Code"]</span></th>
+                        <th>@L["Category Name"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                   
+                </tbody>
+            </table>
+        </div>
                 <!-- Result table -->
                 <div class="cic-table-wrap">
                     <table class="cic-table" id="tblMakerItem">
@@ -207,6 +238,7 @@
 <partial name="_SupplierSearchModal" />
 <partial name="_LookupSearchModal" />
 <partial name="_InitialImportModal" />
+<partial name="_SkuCellMessages" />
 
 
 @section Scripts {
@@ -216,6 +248,7 @@
     <script src="~/js/supplier-search.js" asp-append-version="true"></script>
     <script src="~/js/lookup-search.js" asp-append-version="true"></script>
     <script src="~/js/initial-import.js" asp-append-version="true"></script>
+    <script src="~/js/sku-cell-check.js" asp-append-version="true"></script>
     <script src="~/js/common-validation.js" asp-append-version="true"></script>
     <script>
         // Clear button: empties the search conditions (own script block, so it runs on its own)
@@ -420,6 +453,8 @@
                             `;
                             $("#tblMakerItem tbody").append(row);
                         });
+                        // Mark values from the database that break the input rules (sku-cell-check.js)
+                        SkuCellCheck.markAll(document.getElementById("tblMakerItem"));
                        
                         let totalCnt=`<i class="bi bi-collection"></i> @L["Count"] <b>${totalCount}</b> @L["items"]`;
                         let notFoundCnt=`<i class="bi bi-x-lg"></i> @L["Not registered"] <b>${NotFoundCount}</b> @L["items"]`;
