@@ -557,14 +557,14 @@ text.form-control{
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .cic-search-actions {
         width: 100%;
     }
 
-        .cic-search-actions .cic-btn {
-            flex: 1 1 0;
-        }
+    .cic-search-actions .cic-btn {
+       flex: 1 1 0;
+    }
 
     .cic-search-btn {
         width: 100%;
@@ -579,7 +579,12 @@ text.form-control{
     .cic-actions .cic-btn {
         flex: 1;
     }
-
+    .col-md-6 {
+        width: 100% !important;
+    }
+    .cic-toolbar-left {
+        width: 100% !important;
+    }
 }
 
 @media screen and (min-width: 768px) and (max-width: 1032px) {
@@ -587,10 +592,15 @@ text.form-control{
     .col-md-3 {
         width: 50% !important;
     }
-
+    .col-md-6 {
+        width: 50% !important;
+    }
 
     .col-md-7 {
         width: 50% !important;
+    }
+    .cic-toolbar-left{
+        width:100%!important;
     }
 }
 
