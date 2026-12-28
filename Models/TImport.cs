@@ -31,8 +31,6 @@ public partial class TImport
 
     public DateTime? UpdateDateTime { get; set; }
 
-    public virtual ICollection<TImportItem> TImportItems { get; set; } = new List<TImportItem>();
-
     public virtual ICollection<TImportLog> TImportLogs { get; set; } = new List<TImportLog>();
 
     public virtual ICollection<TImportSku> TImportSkus { get; set; } = new List<TImportSku>();

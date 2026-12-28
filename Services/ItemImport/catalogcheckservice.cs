@@ -4,6 +4,7 @@ using New_ShouhinKanri.Data;
 using New_ShouhinKanri.DL;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.ItemImport;
+using System.Data;
 using System.Security.Cryptography.X509Certificates;
 
 namespace New_ShouhinKanri.Services.Admin
@@ -20,6 +21,8 @@ namespace New_ShouhinKanri.Services.Admin
         Task<List<LookupItem>> SearchLookup(string? type, string? keyword);
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
+        Task<bool> IsExistImportItem(string BrandCd, string CatalogNo);
+        Task<List<MakerItemList>> SaveImportExcelData(DataTable dtimportdata, string BrandCD, string CatalogNo);
     }
 
     public class CatalogCheckService : ICatalogCheckService
@@ -123,6 +126,24 @@ namespace New_ShouhinKanri.Services.Admin
             return await _repo.GetSegmentNameBySegmentCD(SegmentCD);
         }
 
+        public async Task<bool> IsExistImportItem(string BrandCd, string CatalogNo)
+        {
+            return await _repo.IsExistImportItem(BrandCd, CatalogNo);
+        }
 
+        public async Task<List<MakerItemList>> SaveImportExcelData(DataTable dtimportitem,string BrandCD,string CatalogNo)
+        {
+            string importitem = DataTableToXml(dtimportitem);
+            return await _repo.SaveImportExcelData(importitem, BrandCD, CatalogNo);
+        }
+
+        public string DataTableToXml(DataTable dt)
+        {
+            if (string.IsNullOrWhiteSpace(dt.TableName)) dt.TableName = "test";
+
+            using var sw = new StringWriter();
+            dt.WriteXml(sw);
+            return sw.ToString();
+        }
     }
 }

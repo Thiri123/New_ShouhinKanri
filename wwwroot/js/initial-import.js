@@ -17,14 +17,33 @@
     const fileError = $("iimFileError");
 
     // ---------- Open ----------
-    openBtn.addEventListener("click", () => {
-        // ブランド: starts as the brand of the search conditions (🔍 changes it)
-        $("iimBrandCd").value = ($("BrandCD")?.value || "").trim();
-        $("iimBrand").value = ($("BrandName")?.value || "").trim();
-        $("iimBrand").removeAttribute("title");
-        $("iimBrand").dispatchEvent(new Event("change"));   // shows / hides its × button
-        showFileError("");
-        modal.show();
+    openBtn.addEventListener("click",async () => {
+
+        const response = await fetch("/api/ItemImportApi/IsExistImportItem?BrandCD=" + ($("BrandCD")?.value || "").trim() + "&CatalogNo=" + ($("CatalogNo")?.value || "").trim(), {
+            method: "GET",
+        });
+
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(errText || `Check Import Item failed (${response.status})`);
+        }
+
+        // Expected JSON: { rows: [ ... ] } or [ ... ]
+        const data = await response.json();
+        if (data == false) {
+            //ブランド: starts as the brand of the search conditions (🔍 changes it)
+            $("iimBrandCd").value = ($("BrandCD")?.value || "").trim();
+            $("iimBrand").value = ($("BrandName")?.value || "").trim();
+            $("iimBrand").removeAttribute("title");
+            $("iimBrand").dispatchEvent(new Event("change"));   // shows / hides its × button
+            showFileError("");
+            modal.show();
+        }
+        else {
+
+        }
+
+       
     });
 
     // data-bs-focus="false" (see the partial), so move focus in ourselves
@@ -51,7 +70,7 @@
     }
 
     // ---------- 取込 ----------
-    $("iimOk").addEventListener("click", () => {
+    $("iimOk").addEventListener("click", async () => {        
         const file = fileInput.files[0];
         if (!file) {
             showFileError(modalEl.dataset.textNoFile);
@@ -61,7 +80,7 @@
             showFileError(modalEl.dataset.textBadFile);
             return;
         }
-
+       
         // TODO: send the file (and the codes #iimBrandCd / #iimSupplierCCd / #iimSupplierTCd)
         // to the server and fill the table from it. For now only the bulk values are applied.
         applyToRows({
@@ -70,6 +89,52 @@
             sport: $("iimSportCd").value,
             segment: $("iimSegmentCd").value
         });
+
+        const btn = $("iimOk");
+        btn.disabled = true;
+
+        try {
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("brandCd", document.getElementById("iimBrandCd").value);
+            formData.append("supplierCCd", document.getElementById("iimSupplierCCd").value);
+            formData.append("supplierTCd", document.getElementById("iimSupplierTCd").value);
+            formData.append("catalogNo", document.getElementById("CatalogNo").value);
+            const response = await fetch("/api/ItemImportApi/ImportMakerItems", {
+                method: "POST",
+                body: formData,
+                headers: {
+                    // If using MVC anti-forgery token on POST:
+                    // "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? ""
+                }
+            });
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(errText || `Import failed (${response.status})`);
+            }
+
+            // Expected JSON: { rows: [ ... ] } or [ ... ]
+            const data = await response.json();
+            const rows = Array.isArray(data) ? data : (data.rows ?? []);
+
+            fillTableFromImport(rows);
+
+            applyToRows({
+                year: $("iimYearCd").value,
+                season: $("iimSeasonCd").value,
+                sport: $("iimSportCd").value,
+                segment: $("iimSegmentCd").value
+            });
+
+            modal.hide();
+        } catch (err) {
+            console.error(err);
+            showFileError(err.message || modalEl.dataset.textBadFile);
+        } finally {
+            btn.disabled = false;
+        }
+
         modal.hide();
     });
 

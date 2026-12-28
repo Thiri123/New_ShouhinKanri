@@ -9,8 +9,6 @@ public partial class TImportSku
 
     public int RowNo { get; set; }
 
-    public byte RowStatus { get; set; }
-
     public byte? Flag { get; set; }
 
     public int? AdminNo { get; set; }

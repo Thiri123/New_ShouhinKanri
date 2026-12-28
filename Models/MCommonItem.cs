@@ -95,6 +95,14 @@ public partial class MCommonItem
 
     public string? SkunameForSearch { get; set; }
 
+    public int? BaseUnitCode { get; set; }
+
+    public int? SaleUnitCode { get; set; }
+
+    public string? SupplierC { get; set; }
+
+    public string? SupplierT { get; set; }
+
     public byte? DeleteFlg { get; set; }
 
     public string? InsertOperator { get; set; }
