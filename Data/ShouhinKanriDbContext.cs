@@ -842,7 +842,6 @@ public partial class ShouhinKanriDbContext : DbContext
             entity.Property(e => e.PriceWithTax)
                 .HasDefaultValue(0m)
                 .HasColumnType("money");
-            entity.Property(e => e.RowStatus).HasDefaultValue((byte)3);
             entity.Property(e => e.SampleKbn)
                 .HasDefaultValue((byte)0)
                 .HasColumnName("SampleKBN");

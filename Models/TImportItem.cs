@@ -9,8 +9,6 @@ public partial class TImportItem
 
     public int RowNo { get; set; }
 
-    public byte RowStatus { get; set; }
-
     public string? ItemCd { get; set; }
 
     public DateOnly? ChangeDate { get; set; }
