@@ -49,10 +49,11 @@ namespace New_ShouhinKanri.Controllers
             return View();
         }
 
-        // Step 4: 確認
-        public IActionResult Confirmation()
+        // Step 4: 確認 — the import job ?importId= (T_Import / T_ImportItem / T_ImportSku)
+        public async Task<IActionResult> Confirmation(int? importId)
         {
-            return View();
+            var model = importId > 0 ? await _service.GetConfirmation(importId.Value) : null;
+            return View(model ?? new ConfirmationViewModel { ImportId = importId, NotFound = true });
         }
 
         // =====================================================
@@ -74,58 +75,6 @@ namespace New_ShouhinKanri.Controllers
             {
                 ViewData.Model = BuildSkuPricingDetailsSample();
             }
-            else if (string.Equals(action, nameof(Confirmation), StringComparison.OrdinalIgnoreCase))
-            {
-                ViewData.Model = BuildConfirmationSample();
-            }
-        }
-
-        // Step 4 sample: the Step 3 SKUs grouped by item as a size x color matrix
-        private static ConfirmationViewModel BuildConfirmationSample()
-        {
-            var step3 = BuildSkuPricingDetailsSample();
-            var model = new ConfirmationViewModel
-            {
-                CatalogNo = step3.CatalogNo,
-                BrandCd = step3.BrandCd,
-                BrandName = step3.BrandName,
-            };
-
-            // JAN codes come from the Step 2 sample
-            var step2Jans = BuildProductSkuDetailsSample().Rows.ToDictionary(r => r.SalesAdminCd, r => r.JanCd);
-
-            // Initial size order; sizes not listed here go to the end
-            var sizeOrder = new List<string> { "XS", "S", "M", "L", "XL", "Free" };
-
-            foreach (var group in step3.Rows.GroupBy(r => r.ItemCd))
-            {
-                var first = group.First();
-                var item = new ConfirmationItem
-                {
-                    CatalogPage = first.CatalogPage,
-                    ItemCd = first.ItemCd,
-                    ItemName = first.ItemName,
-                    BrandName = step3.BrandName,
-                    YearName = "2025",
-                    SeasonName = "SS",
-                    SportsName = first.SportsName,
-                    SegmentName = first.SegmentName,
-                    PriceWithTax = first.ListPriceWithTax,
-                    Sizes = group.Select(r => r.SizeName).Distinct()
-                                 .OrderBy(s => sizeOrder.IndexOf(s) is var i && i >= 0 ? i : int.MaxValue)
-                                 .ToList(),
-                    Colors = group.Select(r => r.ColorName).Distinct().ToList(),
-                };
-
-                foreach (var sku in group)
-                {
-                    item.Jans[(sku.SizeName, sku.ColorName)] = step2Jans[sku.SalesAdminCd];
-                }
-
-                model.Items.Add(item);
-            }
-
-            return model;
         }
 
         // Step 3 sample: the Step 2 SKUs with prices.

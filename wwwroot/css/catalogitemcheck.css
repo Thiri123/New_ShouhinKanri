@@ -213,6 +213,13 @@ text.form-control{
         min-width: 200px;
     }
 
+    /* A table with only fixed-width columns (Step 4 確認: カタログ番号 / ブランドコード / ブランド名).
+       With width:100% the browser would spread the extra space over these columns;
+       on Steps 2-3 the 仕入先 columns take that space instead */
+    .cic-info-table.cic-info-fit {
+        width: auto;
+    }
+
 /* Input that fills its cell */
 .cic-info-input {
     width: 100%;

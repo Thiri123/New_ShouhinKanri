@@ -203,7 +203,7 @@
                                         if (canItemImport)
                                         {
                                             @* TODO: open this import (catalog number) at the step where it stopped *@
-                                            <a asp-controller="ItemImport" asp-action="@stepActions[h.SafeStep]"
+                                            <a asp-controller="ItemImport" asp-action="@stepActions[h.SafeStep]" asp-route-importId="@h.ImportId"
                                                class="dsb-status dsb-status-progress" title="@L["Continue working"]">
                                                 <i class="bi bi-hourglass-split"></i> @L["In progress Step{0}: {1}", h.SafeStep, stepNames[h.SafeStep]]
                                                 <i class="bi bi-chevron-right"></i>
