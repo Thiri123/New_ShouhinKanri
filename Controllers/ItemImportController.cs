@@ -53,10 +53,28 @@ namespace New_ShouhinKanri.Controllers
         }
 
         // Step 3: SKU詳細設定（金額）
-        public IActionResult SkuPricingDetails()
+        [HttpGet]
+        public async Task<IActionResult> SkuPricingDetails(int? importId)
         {
-            return View();
+            var model = importId.HasValue && importId.Value > 0
+                ? await _service.GetSkuPricingDetails(importId.Value)
+                : null;
+
+            if (model == null)
+            {
+                model = new SkuPricingDetailsViewModel
+                {
+                    ImportId = importId,
+                    NotFound = true
+                };
+            }
+
+            return View(model);
         }
+        //public IActionResult SkuPricingDetails()
+        //{
+        //    return View();
+        //}
 
         // Step 4: 確認 — the import job ?importId= (T_Import / T_ImportItem / T_ImportSku)
         public async Task<IActionResult> Confirmation(int? importId)

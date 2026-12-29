@@ -25,6 +25,8 @@ namespace New_ShouhinKanri.Services.Admin
         Task<bool> IsExistImportItem(string BrandCd, string CatalogNo);
         Task<List<MakerItemList>> SaveImportExcelData(DataTable dtimportdata, string BrandCD, string CatalogNo);
         Task<ProductSkuDetailsViewModel> GetProductSkuDetailsData(int importId);
+
+        Task<SkuPricingDetailsViewModel?> GetSkuPricingDetails(int importId);
     }
 
     public class CatalogCheckService : ICatalogCheckService
@@ -139,7 +141,10 @@ namespace New_ShouhinKanri.Services.Admin
         {
             return _repo.GetProductSkuDetailsData(importId);
         }
-
+        public async Task<SkuPricingDetailsViewModel?> GetSkuPricingDetails(int importId)
+        {
+            return await _repo.GetSkuPricingDetails(importId);
+        }
         public async Task<bool> IsExistImportItem(string BrandCd, string CatalogNo)
         {
             return await _repo.IsExistImportItem(BrandCd, CatalogNo);

@@ -20,6 +20,10 @@ namespace New_ShouhinKanri.Models.ItemImport
         // SKU lines
         public List<SkuPricingRow> Rows { get; set; } = new();
 
+        public int? ImportId { get; set; }
+
+        public bool NotFound { get; set; }
+
         // 消費税端数処理 / 原価端数処理
         public static readonly IReadOnlyList<KeyValuePair<int, string>> RoundingModes = new List<KeyValuePair<int, string>>
         {
@@ -71,6 +75,8 @@ namespace New_ShouhinKanri.Models.ItemImport
         public string SegmentName { get; set; } = "";      // 分類名
         public string Note { get; set; } = "";             // 備考
         public string StaffCd { get; set; } = "";          // 担当者番号
+
+        public string? JanCD { get; set; }
 
         // ---- Calculated (display only) ----
 
