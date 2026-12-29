@@ -38,16 +38,43 @@ namespace New_ShouhinKanri.Controllers
         }
 
         // Step 2: SKU詳細設定（商品）
-        public IActionResult ProductSkuDetails()
+        public async Task<IActionResult> ProductSkuDetails(int? importId)
         {
-            return View();
+            importId = 6;
+            var model = importId > 0
+                ? await _service.GetProductSkuDetailsData(importId.Value)
+                : null;
+
+            return View(model ?? new ProductSkuDetailsViewModel
+            {
+                ImportId = importId,
+                NotFound = true
+            });
         }
 
         // Step 3: SKU詳細設定（金額）
-        public IActionResult SkuPricingDetails()
+        [HttpGet]
+        public async Task<IActionResult> SkuPricingDetails(int? importId)
         {
-            return View();
+            var model = importId.HasValue && importId.Value > 0
+                ? await _service.GetSkuPricingDetails(importId.Value)
+                : null;
+
+            if (model == null)
+            {
+                model = new SkuPricingDetailsViewModel
+                {
+                    ImportId = importId,
+                    NotFound = true
+                };
+            }
+
+            return View(model);
         }
+        //public IActionResult SkuPricingDetails()
+        //{
+        //    return View();
+        //}
 
         // Step 4: 確認 — the import job ?importId= (T_Import / T_ImportItem / T_ImportSku)
         public async Task<IActionResult> Confirmation(int? importId)
@@ -56,26 +83,26 @@ namespace New_ShouhinKanri.Controllers
             return View(model ?? new ConfirmationViewModel { ImportId = importId, NotFound = true });
         }
 
-        // =====================================================
-        // DESIGN SAMPLE DATA
-        // TODO: remove when the actions load real data.
-        // View() with no argument renders ViewData.Model, so the sample
-        // is set here and the actions above stay unchanged.
-        // =====================================================
-        public override void OnActionExecuting(ActionExecutingContext context)
-        {
-            base.OnActionExecuting(context);
+        //// =====================================================
+        //// DESIGN SAMPLE DATA
+        //// TODO: remove when the actions load real data.
+        //// View() with no argument renders ViewData.Model, so the sample
+        //// is set here and the actions above stay unchanged.
+        //// =====================================================
+        //public override void OnActionExecuting(ActionExecutingContext context)
+        //{
+        //    base.OnActionExecuting(context);
 
-            var action = context.RouteData.Values["action"]?.ToString();
-            if (string.Equals(action, nameof(ProductSkuDetails), StringComparison.OrdinalIgnoreCase))
-            {
-                ViewData.Model = BuildProductSkuDetailsSample();
-            }
-            else if (string.Equals(action, nameof(SkuPricingDetails), StringComparison.OrdinalIgnoreCase))
-            {
-                ViewData.Model = BuildSkuPricingDetailsSample();
-            }
-        }
+        //    var action = context.RouteData.Values["action"]?.ToString();
+        //    if (string.Equals(action, nameof(ProductSkuDetails), StringComparison.OrdinalIgnoreCase))
+        //    {
+        //        ViewData.Model = BuildProductSkuDetailsSample();
+        //    }
+        //    else if (string.Equals(action, nameof(SkuPricingDetails), StringComparison.OrdinalIgnoreCase))
+        //    {
+        //        ViewData.Model = BuildSkuPricingDetailsSample();
+        //    }
+        //}
 
         // Step 3 sample: the Step 2 SKUs with prices.
         // ABC-009 and ABC-015 are priced; ABC-012 is not priced yet.
@@ -149,7 +176,8 @@ namespace New_ShouhinKanri.Controllers
                 CapitalCd = "テニック",
                 CapitalName = "オースクリエイト",
                 CapitalLongName = "【テニック】オースクリエイト",
-            };
+            }
+            ;
 
             var items = new[]
             {

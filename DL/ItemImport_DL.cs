@@ -23,6 +23,8 @@ namespace New_ShouhinKanri.DL
         Task<ConfirmationViewModel?> GetConfirmation(int importId);
         Task<bool> IsExistImportItem(string BrandCd, string CatalogNo);
         Task<List<MakerItemList>> SaveImportExcelData(string dtimportdata, string BrandCd, string CatalogNo);
+        Task<ProductSkuDetailsViewModel> GetProductSkuDetailsData(int importId);
+        Task<SkuPricingDetailsViewModel?> GetSkuPricingDetails(int importId);
 
     }
 
@@ -292,5 +294,450 @@ namespace New_ShouhinKanri.DL
             return model;
         }
 
+
+        public async Task<ProductSkuDetailsViewModel?> GetProductSkuDetailsData(int importId)
+        {
+            // =============================================
+            // 1. Import information
+            // =============================================
+            var job = await _context.TImports.AsNoTracking()
+                .Where(i => i.ImportId == importId)
+                .Select(i => new
+                {
+                    i.ImportId,
+                    i.CatalogNo,
+                    i.BrandCd
+                })
+                .FirstOrDefaultAsync();
+
+            if (job == null) return null;
+
+            // =============================================
+            // 2. Brand master
+            // =============================================
+            var brand = await _context.MCommonBrands.AsNoTracking()
+                .Where(b => b.BrandCd == job.BrandCd)
+                .Select(b => new
+                {
+                    b.BrandCd,
+                    b.BrandName
+                })
+                .FirstOrDefaultAsync();
+
+            // =============================================
+            // 3. Item master
+            // =============================================
+            var itemRows = await _context.MCommonItems.AsNoTracking()
+                .Where(i =>
+                    i.BrandCd == job.BrandCd &&
+                    (i.DeleteFlg == null || i.DeleteFlg == 0))
+                .OrderBy(i => i.ItemCd)
+                .ToListAsync();
+
+            // =============================================
+            // 4. SKU master
+            // =============================================
+            var itemCds = itemRows
+                .Select(i => i.ItemCd)
+                .Distinct()
+                .ToList();
+
+            var skuRows = await _context.MCommonSkus.AsNoTracking()
+                .Where(s =>
+                    itemCds.Contains(s.ItemCd) &&
+                    (s.DeleteFlg == null || s.DeleteFlg == 0))
+                .OrderBy(s => s.ItemCd)
+                .ThenBy(s => s.AdminNo)
+                .ToListAsync();
+
+            // =============================================
+            // 5. Segment master
+            // =============================================
+            var segmentCds = itemRows
+                .Select(i => i.SegmentCd)
+                .Where(c => !string.IsNullOrEmpty(c))
+                .Distinct()
+                .ToList();
+
+            var segments = await _context.MSegments.AsNoTracking()
+                .Where(s => segmentCds.Contains(s.SegmentCd))
+                .ToDictionaryAsync(s => s.SegmentCd, s => s.SegmentName);
+
+            // =============================================
+            // 6. Sports master
+            // =============================================
+            var sportsCds = itemRows
+                .Select(i => i.SportsCd)
+                .Where(c => !string.IsNullOrEmpty(c))
+                .Distinct()
+                .ToList();
+
+            var sports = await _context.MSports.AsNoTracking()
+                .Where(s => sportsCds.Contains(s.SportCd))
+                .ToDictionaryAsync(s => s.SportCd, s => s.SportName);
+
+            // =============================================
+            // Helper
+            // =============================================
+            static string Name(
+                Dictionary<string, string?> names,
+                string? code)
+            {
+                if (string.IsNullOrEmpty(code))
+                    return "";
+
+                return names.TryGetValue(code, out var name)
+                    ? name ?? ""
+                    : code;
+            }
+
+            // =============================================
+            // 7. Build ViewModel
+            // =============================================
+            var model = new ProductSkuDetailsViewModel
+            {
+                ImportId = job.ImportId,
+                NotFound = false,
+
+                CatalogNo = job.CatalogNo,
+                BrandCd = job.BrandCd,
+                BrandName = brand?.BrandName ?? "",
+
+                // Temporary values
+                CapitalCd = "テニック",
+                CapitalName = "オースクリエイト",
+                CapitalLongName = "【テニック】オースクリエイト"
+            };
+
+            // =============================================
+            // 8. Build Items with their SKUs
+            // =============================================
+            var items = itemRows.Select(item => new
+            {
+                Page = item.LastCatalogPage ?? "",
+                Maker = item.MakerItem ?? "",
+                ItemCd = item.ItemCd,
+                Name = item.ItemName ?? "",
+                Segment = item.SegmentCd ?? "",
+                SegmentName = Name(segments, item.SegmentCd),
+                Sports = item.SportsCd ?? "",
+                SportsName = Name(sports, item.SportsCd),
+
+                ReleaseDate = item.MakerSaleStartDate,
+                ApprovalDate = item.ApprovalDate,
+
+                NoticeNo = item.LastInstructionsNo ?? "",
+                NoticeDate = item.LastInstructionsDate,
+
+                RegisteredNote = item.CommentInStore ?? "",
+                RegisteredCatalog = item.LastCatalogNo ?? "",
+                RegisteredCatalogPage = item.LastCatalogPage ?? "",
+
+                Skus = skuRows
+                    .Where(s => s.ItemCd == item.ItemCd)
+                    .ToList()
+            }).Where(i => i.Skus.Count > 0).ToList();
+
+            // =============================================
+            // 9. Build SKU Rows
+            // =============================================
+            var no = 0;
+
+            foreach (var item in items)
+            {
+                foreach (var sku in item.Skus)
+                {
+                    no++;
+
+                    var janCd = sku.JanCd ?? "";
+
+                    var isTemp = ProductSkuDetailsViewModel
+                        .IsTemporaryJan(janCd);
+
+                    var catalog = string.IsNullOrEmpty(item.RegisteredCatalogPage)
+                        ? item.RegisteredCatalog
+                        : $"{item.RegisteredCatalog}-{item.RegisteredCatalogPage}";
+
+                    model.Rows.Add(new ProductSkuRow
+                    {
+                        No = no,
+
+                        Flag = isTemp ? 1 : null,
+
+                        // Admin codes
+                        BaseAdminCd = sku.AdminNo.ToString(),
+                        SalesAdminCd = sku.AdminNo.ToString(),
+
+                        // Item information
+                        CatalogPage = item.Page,
+                        MakerItem = sku.MakerItem ?? item.Maker,
+                        ItemCd = sku.ItemCd ?? item.ItemCd,
+                        ItemName = item.Name,
+
+                        // SKU information
+                        SizeName = sku.SizeName ?? "",
+                        ColorName = sku.ColorName ?? "",
+                        JanCd = janCd,
+
+                        // Sports
+                        SportsCd = item.Sports,
+                        SportsName = item.SportsName,
+
+                        // Segment
+                        SegmentCd = item.Segment,
+                        SegmentName = item.SegmentName,
+
+                        // Web item name
+                        WebItemName = sku.Skuname ?? "",
+
+                        // Dates
+                        ReleaseDate = item.ReleaseDate,
+                         
+
+                        SalesStartDate = sku.MakerSaleStartDate,
+                          
+                        // Notice
+                        NoticeNo = item.NoticeNo,
+
+                        NoticeDate = item.NoticeDate,
+                           
+                        // Notes
+                        RegisteredNote = item.RegisteredNote,
+                        AddedNote = "",
+                        ChangedNote = "",
+
+                        // Catalog
+                        RegisteredCatalog = catalog,
+                        AddedCatalog = "",
+                        ChangedCatalog = "",
+
+                        // Approval
+                        ApprovalDate = sku.ApprovalDate
+                           
+                    });
+                }
+            }
+
+            return model;
+        }
+        public async Task<SkuPricingDetailsViewModel?> GetSkuPricingDetails(int importId)
+        {
+            // 1. Get Import information
+            var job = await _context.TImports
+                .AsNoTracking()
+                .Where(i => i.ImportId == importId)
+                .Select(i => new
+                {
+                    i.ImportId,
+                    i.CatalogNo,
+                    i.BrandCd
+                })
+                .FirstOrDefaultAsync();
+
+            if (job == null)
+                return null;
+
+            // 2. Get Item information
+            var items = await _context.TImportItems
+                .AsNoTracking()
+                .Where(i => i.ImportId == importId)
+                .OrderBy(i => i.RowNo)
+                .ToListAsync();
+
+            // 3. Get SKU information
+            var skus = await _context.TImportSkus
+                .AsNoTracking()
+                .Where(s => s.ImportId == importId)
+                .OrderBy(s => s.RowNo)
+                .ToListAsync();
+
+            // 4. Get Brand codes
+            var brandCds = items
+                .Select(i => i.BrandCd)
+                .Append(job.BrandCd)
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .Select(c => c!)
+                .Distinct()
+                .ToList();
+
+            // 5. Get Sports codes
+            var sportCds = skus
+                .Select(s => s.SportsCd)
+                .Concat(items.Select(i => i.SportsCd))
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .Select(c => c!)
+                .Distinct()
+                .ToList();
+
+            // 6. Get Segment codes
+            var segmentCds = skus
+                .Select(s => s.SegmentCd)
+                .Concat(items.Select(i => i.SegmentCd))
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .Select(c => c!)
+                .Distinct()
+                .ToList();
+
+            // 7. Get Brand master
+            var brands = await _context.MCommonBrands
+                .AsNoTracking()
+                .Where(b => brandCds.Contains(b.BrandCd))
+                .ToDictionaryAsync(b => b.BrandCd, b => b.BrandName);
+
+            // 8. Get Sports master
+            var sports = await _context.MSports
+                .AsNoTracking()
+                .Where(s => sportCds.Contains(s.SportCd))
+                .ToDictionaryAsync(s => s.SportCd, s => s.SportName);
+
+            // 9. Get Segment master
+            var segments = await _context.MSegments
+                .AsNoTracking()
+                .Where(s => segmentCds.Contains(s.SegmentCd))
+                .ToDictionaryAsync(s => s.SegmentCd, s => s.SegmentName);
+
+            // Code -> name
+            // If master name is not found, return the original code.
+            static string Name(
+                Dictionary<string, string?> names,
+                string? code)
+            {
+                return string.IsNullOrEmpty(code)
+                    ? ""
+                    : names.TryGetValue(code, out var name) &&
+                      !string.IsNullOrEmpty(name)
+                        ? name
+                        : code;
+            }
+
+            // Key that links an item and its SKUs
+            static string ItemKey(string? itemCd, string? makerItem) =>
+                !string.IsNullOrEmpty(itemCd)
+                    ? "I:" + itemCd
+                    : "M:" + (makerItem ?? "");
+
+            // 10. Create Item dictionary
+            var itemsByKey = items
+                .GroupBy(i => ItemKey(i.ItemCd, i.MakerItem))
+                .ToDictionary(g => g.Key, g => g.First());
+
+            // 11. Create ViewModel
+            var model = new SkuPricingDetailsViewModel
+            {
+                ImportId = job.ImportId,
+                CatalogNo = job.CatalogNo,
+                BrandCd = job.BrandCd,
+                BrandName = Name(brands, job.BrandCd)
+            };
+            var prices = new Dictionary<string, (decimal ListPrice, decimal? Discount, decimal? Cost)>
+            {
+                ["MK-SHIRT-01"] = (8000, 30, 4000),
+                ["MK-CAP-01"] = (5000, null, null),
+                ["MK-SHOES-01"] = (3000, 20, 1500),
+            };
+            // 12. Map SKU information to ViewModel
+            foreach (var sku in skus)
+            {
+                itemsByKey.TryGetValue(
+                    ItemKey(sku.ItemCd, sku.MakerItem),
+                    out var item);
+                if (!prices.TryGetValue(
+                    sku.MakerItem ?? "",
+                   out var price))
+                {
+                    // No price data found
+                    price = (0, null, null);
+                }
+                var sportsCd = sku.SportsCd ?? item?.SportsCd;
+                var segmentCd = sku.SegmentCd ?? item?.SegmentCd;
+                var (listPrice, discount, cost) = price;
+
+                // Calculate List Price with Tax (10%)
+                var listPriceWithTax = Math.Floor(listPrice * 1.1m);
+
+                // Calculate Sales Price
+                decimal? salesPrice = discount.HasValue
+                    ? Math.Floor(
+                        listPriceWithTax * (100 - discount.Value) / 100)
+                    : null;
+
+                // Calculate Cost Rate
+                decimal? costRate = cost.HasValue && listPrice > 0
+                    ? Math.Round(cost.Value / listPrice, 2)
+                    : null;
+
+                // Calculate Gross Profit
+                decimal? grossProfit = salesPrice.HasValue && cost.HasValue
+                    ? salesPrice.Value - cost.Value
+                    : null;
+
+                // Calculate Gross Profit Rate
+                decimal? grossProfitRate = grossProfit.HasValue && salesPrice > 0
+                    ? Math.Round(grossProfit.Value / salesPrice.Value, 2)
+                    : null;
+
+                model.Rows.Add(new SkuPricingRow
+                {
+                    No = sku.RowNo,
+
+                    Flag = (int?)sku.Flag,
+
+                    BaseAdminCd = sku.AdminNo.ToString(),
+
+                    SalesAdminCd = sku.AdminNo.ToString(),
+
+                    CatalogPage =
+                        sku.LastCatalogPage ??
+                        item?.LastCatalogPage ??
+                        "",
+
+                    MakerItem =
+                        sku.MakerItem ??
+                        item?.MakerItem ??
+                        "",
+
+                    ItemCd =
+                        sku.ItemCd ??
+                        item?.ItemCd ??
+                        "",
+
+                    ItemName =
+                        item?.ItemName ??
+                        sku.Skuname ??
+                        "",
+
+                    SizeName = sku.SizeName ?? "",
+
+                    ColorName = sku.ColorName ?? "",
+
+                    JanCD = sku.JanCd,
+
+                    ListPriceWithTax = sku.PriceWithTax,
+
+                    ListPrice = sku.PriceOutTax,
+
+                    // Sales Price
+                    OriginalSalesPrice = sku.MakerItem == "ABC-015"
+            ? Math.Floor(listPriceWithTax * 0.9m)
+            : null,
+
+                    SalesPrice = salesPrice,
+                    DiscountRate = discount,
+                    NewSalesPrice = salesPrice,
+
+                    // Cost
+                    OriginalCost = sku.MakerItem == "ABC-015" ? 1600 : null,
+                    Cost = cost,
+                    CostRateInput = costRate,
+                    NewCost = cost,
+
+                    SportsName = Name(sports, sportsCd),
+
+                    SegmentName = Name(segments, segmentCd)
+                });
+            }
+
+            return model;
+        }
     }
 }
