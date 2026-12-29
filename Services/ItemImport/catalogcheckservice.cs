@@ -21,6 +21,7 @@ namespace New_ShouhinKanri.Services.Admin
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
         Task<ConfirmationViewModel?> GetConfirmation(int importId);
+        Task<ProductSkuDetailsViewModel> GetProductSkuDetailsData(int importId);
     }
 
     public class CatalogCheckService : ICatalogCheckService
@@ -130,6 +131,10 @@ namespace New_ShouhinKanri.Services.Admin
         public Task<ConfirmationViewModel?> GetConfirmation(int importId)
         {
             return _repo.GetConfirmation(importId);
+        }
+        public Task<ProductSkuDetailsViewModel> GetProductSkuDetailsData(int importId)
+        {
+            return _repo.GetProductSkuDetailsData(importId);
         }
 
 

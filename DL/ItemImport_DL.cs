@@ -19,6 +19,7 @@ namespace New_ShouhinKanri.DL
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
         Task<ConfirmationViewModel?> GetConfirmation(int importId);
+        Task<ProductSkuDetailsViewModel> GetProductSkuDetailsData(int importId);
 
     }
 
@@ -250,6 +251,233 @@ namespace New_ShouhinKanri.DL
                 }
 
                 model.Items.Add(block);
+            }
+
+            return model;
+        }
+
+
+        public async Task<ProductSkuDetailsViewModel?> GetProductSkuDetailsData(int importId)
+        {
+            // =============================================
+            // 1. Import information
+            // =============================================
+            var job = await _context.TImports.AsNoTracking()
+                .Where(i => i.ImportId == importId)
+                .Select(i => new
+                {
+                    i.ImportId,
+                    i.CatalogNo,
+                    i.BrandCd
+                })
+                .FirstOrDefaultAsync();
+
+            if (job == null) return null;
+
+            // =============================================
+            // 2. Brand master
+            // =============================================
+            var brand = await _context.MCommonBrands.AsNoTracking()
+                .Where(b => b.BrandCd == job.BrandCd)
+                .Select(b => new
+                {
+                    b.BrandCd,
+                    b.BrandName
+                })
+                .FirstOrDefaultAsync();
+
+            // =============================================
+            // 3. Item master
+            // =============================================
+            var itemRows = await _context.MCommonItems.AsNoTracking()
+                .Where(i =>
+                    i.BrandCd == job.BrandCd &&
+                    (i.DeleteFlg == null || i.DeleteFlg == 0))
+                .OrderBy(i => i.ItemCd)
+                .ToListAsync();
+
+            // =============================================
+            // 4. SKU master
+            // =============================================
+            var itemCds = itemRows
+                .Select(i => i.ItemCd)
+                .Distinct()
+                .ToList();
+
+            var skuRows = await _context.MCommonSkus.AsNoTracking()
+                .Where(s =>
+                    itemCds.Contains(s.ItemCd) &&
+                    (s.DeleteFlg == null || s.DeleteFlg == 0))
+                .OrderBy(s => s.ItemCd)
+                .ThenBy(s => s.AdminNo)
+                .ToListAsync();
+
+            // =============================================
+            // 5. Segment master
+            // =============================================
+            var segmentCds = itemRows
+                .Select(i => i.SegmentCd)
+                .Where(c => !string.IsNullOrEmpty(c))
+                .Distinct()
+                .ToList();
+
+            var segments = await _context.MSegments.AsNoTracking()
+                .Where(s => segmentCds.Contains(s.SegmentCd))
+                .ToDictionaryAsync(s => s.SegmentCd, s => s.SegmentName);
+
+            // =============================================
+            // 6. Sports master
+            // =============================================
+            var sportsCds = itemRows
+                .Select(i => i.SportsCd)
+                .Where(c => !string.IsNullOrEmpty(c))
+                .Distinct()
+                .ToList();
+
+            var sports = await _context.MSports.AsNoTracking()
+                .Where(s => sportsCds.Contains(s.SportCd))
+                .ToDictionaryAsync(s => s.SportCd, s => s.SportName);
+
+            // =============================================
+            // Helper
+            // =============================================
+            static string Name(
+                Dictionary<string, string?> names,
+                string? code)
+            {
+                if (string.IsNullOrEmpty(code))
+                    return "";
+
+                return names.TryGetValue(code, out var name)
+                    ? name ?? ""
+                    : code;
+            }
+
+            // =============================================
+            // 7. Build ViewModel
+            // =============================================
+            var model = new ProductSkuDetailsViewModel
+            {
+                ImportId = job.ImportId,
+                NotFound = false,
+
+                CatalogNo = job.CatalogNo,
+                BrandCd = job.BrandCd,
+                BrandName = brand?.BrandName ?? "",
+
+                // Temporary values
+                CapitalCd = "テニック",
+                CapitalName = "オースクリエイト",
+                CapitalLongName = "【テニック】オースクリエイト"
+            };
+
+            // =============================================
+            // 8. Build Items with their SKUs
+            // =============================================
+            var items = itemRows.Select(item => new
+            {
+                Page = item.LastCatalogPage ?? "",
+                Maker = item.MakerItem ?? "",
+                ItemCd = item.ItemCd,
+                Name = item.ItemName ?? "",
+                Segment = item.SegmentCd ?? "",
+                SegmentName = Name(segments, item.SegmentCd),
+                Sports = item.SportsCd ?? "",
+                SportsName = Name(sports, item.SportsCd),
+
+                ReleaseDate = item.MakerSaleStartDate,
+                ApprovalDate = item.ApprovalDate,
+
+                NoticeNo = item.LastInstructionsNo ?? "",
+                NoticeDate = item.LastInstructionsDate,
+
+                RegisteredNote = item.CommentInStore ?? "",
+                RegisteredCatalog = item.LastCatalogNo ?? "",
+                RegisteredCatalogPage = item.LastCatalogPage ?? "",
+
+                Skus = skuRows
+                    .Where(s => s.ItemCd == item.ItemCd)
+                    .ToList()
+            }).Where(i => i.Skus.Count > 0).ToList();
+
+            // =============================================
+            // 9. Build SKU Rows
+            // =============================================
+            var no = 0;
+
+            foreach (var item in items)
+            {
+                foreach (var sku in item.Skus)
+                {
+                    no++;
+
+                    var janCd = sku.JanCd ?? "";
+
+                    var isTemp = ProductSkuDetailsViewModel
+                        .IsTemporaryJan(janCd);
+
+                    var catalog = string.IsNullOrEmpty(item.RegisteredCatalogPage)
+                        ? item.RegisteredCatalog
+                        : $"{item.RegisteredCatalog}-{item.RegisteredCatalogPage}";
+
+                    model.Rows.Add(new ProductSkuRow
+                    {
+                        No = no,
+
+                        Flag = isTemp ? 1 : null,
+
+                        // Admin codes
+                        BaseAdminCd = sku.AdminNo.ToString(),
+                        SalesAdminCd = sku.AdminNo.ToString(),
+
+                        // Item information
+                        CatalogPage = item.Page,
+                        MakerItem = sku.MakerItem ?? item.Maker,
+                        ItemCd = sku.ItemCd ?? item.ItemCd,
+                        ItemName = item.Name,
+
+                        // SKU information
+                        SizeName = sku.SizeName ?? "",
+                        ColorName = sku.ColorName ?? "",
+                        JanCd = janCd,
+
+                        // Sports
+                        SportsCd = item.Sports,
+                        SportsName = item.SportsName,
+
+                        // Segment
+                        SegmentCd = item.Segment,
+                        SegmentName = item.SegmentName,
+
+                        // Web item name
+                        WebItemName = sku.Skuname ?? "",
+
+                        // Dates
+                        ReleaseDate = item.ReleaseDate,
+                         
+
+                        SalesStartDate = sku.MakerSaleStartDate,
+                          
+                        // Notice
+                        NoticeNo = item.NoticeNo,
+
+                        NoticeDate = item.NoticeDate,
+                           
+                        // Notes
+                        RegisteredNote = item.RegisteredNote,
+                        AddedNote = "",
+                        ChangedNote = "",
+
+                        // Catalog
+                        RegisteredCatalog = catalog,
+                        AddedCatalog = "",
+                        ChangedCatalog = "",
+
+                        // Approval
+                        ApprovalDate = sku.ApprovalDate
+                           
+                    });
+                }
             }
 
             return model;
