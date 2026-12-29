@@ -1,15 +1,14 @@
-﻿using System.Globalization;
-using ClosedXML.Excel;
-using New_ShouhinKanri.Models.ItemImport;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using New_ShouhinKanri.Data;
-using New_ShouhinKanri.DL;
-using New_ShouhinKanri.Services.Admin;
-using System.Threading.Tasks;
-using New_ShouhinKanri.Models;
+﻿using ClosedXML.Excel;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using New_ShouhinKanri.Filters;
+using New_ShouhinKanri.Models;
+using New_ShouhinKanri.Models.ItemImport;
+using New_ShouhinKanri.Services.Admin;
+using System.Data;
+using System.Globalization;
+using System.Threading.Tasks;
+
 
 namespace New_ShouhinKanri.Controllers
 {
@@ -181,6 +180,76 @@ namespace New_ShouhinKanri.Controllers
             MSegment segment = await _service.GetSegmentNameBySegmentCD(segmentCd);
             return Ok(segment);
         }
+        /// <summary>
+        /// Check if exist imported maker item
+        /// </summary>
+        /// <param name="BrandCD"></param>
+        /// <param name="CatalogNo"></param>
+        /// <returns></returns>
+        [HttpGet("IsExistImportItem")]
+        public async Task<IActionResult> IsExistImportItem(string BrandCD,string CatalogNo)
+        {
+            bool result = await _service.IsExistImportItem(BrandCD,CatalogNo);
+            return Ok(result);
+        }
+        /// <summary>
+        /// Import excel file
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        [HttpPost("ImportMakerItems")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> ImportMakerItems(
+            [FromForm] ImportExcelRequest request,
+            CancellationToken ct)
+        {
+            if (request.File is null || request.File.Length == 0)
+                return BadRequest("File is required.");
 
-    }
+            await using var stream = request.File.OpenReadStream();
+            DataTable dt = ToDataTable(stream);
+            List<MakerItemList> itemList = await SaveImportExcelData(dt,request.BrandCd,request.CatalogNo);
+            return Ok(itemList);
+        }
+
+        public async Task<List<MakerItemList>> SaveImportExcelData(DataTable dtimportitem, string BrandCD, string CatalogNo)
+        {
+           return await _service.SaveImportExcelData(dtimportitem, BrandCD, CatalogNo);            
+        }
+        /// <summary>
+        /// Change excel data to Datatable
+        /// </summary>
+        /// <param name="stream"></param>
+        /// <param name="sheetName"></param>
+        /// <returns></returns>
+        public static DataTable ToDataTable(Stream stream, string? sheetName = null)
+        {
+                if (stream.CanSeek) stream.Position = 0;
+
+                using var wb = new XLWorkbook(stream);
+                var ws = sheetName is null ? wb.Worksheets.First() : wb.Worksheet(sheetName);
+                var range = ws.RangeUsed();
+                var dt = new DataTable();
+
+                if (range is null) return dt;
+
+                int firstCol = range.FirstColumn().ColumnNumber();
+                int lastCol = range.LastColumn().ColumnNumber();
+                int firstRow = range.FirstRow().RowNumber();
+                int lastRow = range.LastRow().RowNumber();
+
+                // 1. Headers
+                for (int c = firstCol; c <= lastCol; c++)
+                    dt.Columns.Add(ws.Cell(firstRow, c).GetString().Trim());
+
+                // 2. Data (indexed columns stay aligned even if trailing cells are empty)
+                for (int r = firstRow + 1; r <= lastRow; r++)
+                    dt.Rows.Add(Enumerable.Range(firstCol, lastCol - firstCol + 1)
+                        .Select(c => (object)ws.Cell(r, c).GetString().Trim())
+                        .ToArray());
+
+                return dt;
+        }
+        }
 }

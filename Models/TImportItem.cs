@@ -9,8 +9,6 @@ public partial class TImportItem
 
     public int RowNo { get; set; }
 
-    public byte RowStatus { get; set; }
-
     public string? ItemCd { get; set; }
 
     public DateOnly? ChangeDate { get; set; }
@@ -101,7 +99,15 @@ public partial class TImportItem
 
     public string? SkunameForSearch { get; set; }
 
-    public byte? DeleteFlg { get; set; }
+    public int? BaseUnitCode { get; set; }
+
+    public int? SaleUnitCode { get; set; }
+
+    public string? SupplierC { get; set; }
+
+    public string? SupplierT { get; set; }
+
+    public byte DeleteFlg { get; set; }
 
     public string? InsertOperator { get; set; }
 

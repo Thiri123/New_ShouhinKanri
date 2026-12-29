@@ -163,6 +163,12 @@ public partial class ShouhinKanriDbContext : DbContext
                 .HasMaxLength(6)
                 .IsUnicode(false)
                 .HasColumnName("SportsCD");
+            entity.Property(e => e.SupplierC)
+                .HasMaxLength(6)
+                .IsUnicode(false);
+            entity.Property(e => e.SupplierT)
+                .HasMaxLength(6)
+                .IsUnicode(false);
             entity.Property(e => e.TagName01)
                 .HasMaxLength(40)
                 .IsUnicode(false);
@@ -574,13 +580,12 @@ public partial class ShouhinKanriDbContext : DbContext
 
         modelBuilder.Entity<TImportItem>(entity =>
         {
-            entity.HasKey(e => new { e.ImportId, e.RowNo });
-
-            entity.ToTable("T_ImportItem");
+            entity
+                .HasNoKey()
+                .ToTable("T_ImportItem");
 
             entity.HasIndex(e => new { e.ImportId, e.RowNo }, "IX_T_ImportItem_ImportID_RowNo");
 
-            entity.Property(e => e.ImportId).HasColumnName("ImportID");
             entity.Property(e => e.ApprovalDateTime).HasColumnType("datetime");
             entity.Property(e => e.BrandCd)
                 .HasMaxLength(6)
@@ -593,10 +598,10 @@ public partial class ShouhinKanriDbContext : DbContext
             entity.Property(e => e.CommentOutStore)
                 .HasMaxLength(80)
                 .IsUnicode(false);
-            entity.Property(e => e.DeleteFlg).HasDefaultValue((byte)0);
             entity.Property(e => e.DiscountKbn)
                 .HasDefaultValue((byte)0)
                 .HasColumnName("DiscountKBN");
+            entity.Property(e => e.ImportId).HasColumnName("ImportID");
             entity.Property(e => e.InsertDateTime).HasColumnType("datetime");
             entity.Property(e => e.InsertOperator)
                 .HasMaxLength(10)
@@ -672,6 +677,12 @@ public partial class ShouhinKanriDbContext : DbContext
                 .HasMaxLength(6)
                 .IsUnicode(false)
                 .HasColumnName("SportsCD");
+            entity.Property(e => e.SupplierC)
+                .HasMaxLength(6)
+                .IsUnicode(false);
+            entity.Property(e => e.SupplierT)
+                .HasMaxLength(6)
+                .IsUnicode(false);
             entity.Property(e => e.TagName01)
                 .HasMaxLength(40)
                 .IsUnicode(false);
@@ -718,7 +729,7 @@ public partial class ShouhinKanriDbContext : DbContext
                 .HasColumnName("VariousFLG");
             entity.Property(e => e.VirtualFlg).HasDefaultValue((byte)0);
 
-            entity.HasOne(d => d.Import).WithMany(p => p.TImportItems)
+            entity.HasOne(d => d.Import).WithMany()
                 .HasForeignKey(d => d.ImportId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_T_ImportItem_T_Import");
@@ -842,7 +853,6 @@ public partial class ShouhinKanriDbContext : DbContext
             entity.Property(e => e.PriceWithTax)
                 .HasDefaultValue(0m)
                 .HasColumnType("money");
-            entity.Property(e => e.RowStatus).HasDefaultValue((byte)3);
             entity.Property(e => e.SampleKbn)
                 .HasDefaultValue((byte)0)
                 .HasColumnName("SampleKBN");

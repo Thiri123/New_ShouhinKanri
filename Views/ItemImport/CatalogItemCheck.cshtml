@@ -186,7 +186,7 @@
                                 <th>@L["Sport Name"]</th>
                                 <th class="cic-col-edit"><span class="cic-vertical">@L["Category Code"]</span></th>
                                 <th>@L["Category Name"]</th>
-                                        @*<th>@L["Error"]</th>*@
+                                 <th>@L["Error"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -412,6 +412,7 @@
                                     <td>${item.sportsName??''}<input type="hidden" name="MakerItemList[${index}].SportsName" value="${item.sportsName ?? ''}" /></td>
                                     <td><input type="text" class="cic-cell-input cic-cell-code" name="MakerItemList[${index}].SegmentCD" value="${item.segmentCD??''}" aria-label="分類コード" onchange="onSegmentCdChange(this)" /></td>
                                     <td>${item.segmentName??''}<input type="hidden" name="MakerItemList[${index}].SegmentName" value="${item.segmentName ?? ''}" /></td>
+                                    <td>${item.errMsg??''}<input type="hidden" name="MakerItemList[${index}].ErrMsg" value="${item.errMsg ?? ''}" /></td>
                                 </tr>
                             `;
                             $("#tblMakerItem tbody").append(row);

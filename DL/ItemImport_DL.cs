@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using New_ShouhinKanri.Data;
 using New_ShouhinKanri.Models;
 using New_ShouhinKanri.Models.ItemImport;
+using System.Data;
+using System.Data.SqlTypes;
 
 namespace New_ShouhinKanri.DL
 {
@@ -19,6 +21,8 @@ namespace New_ShouhinKanri.DL
         Task<MSport> GetSportsNameBySportCD(string SportCD);
         Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD);
         Task<ConfirmationViewModel?> GetConfirmation(int importId);
+        Task<bool> IsExistImportItem(string BrandCd, string CatalogNo);
+        Task<List<MakerItemList>> SaveImportExcelData(string dtimportdata, string BrandCd, string CatalogNo);
         Task<ProductSkuDetailsViewModel> GetProductSkuDetailsData(int importId);
 
     }
@@ -155,6 +159,39 @@ namespace New_ShouhinKanri.DL
         public async Task<MSegment> GetSegmentNameBySegmentCD(string SegmentCD)
         {
             return await _context.MSegments.Where(x => x.SegmentCd == SegmentCD).SingleOrDefaultAsync();
+        }
+
+        public async Task<bool> IsExistImportItem(string BrandCd, string CatalogNo)
+        {
+            TImport importitem = await _context.TImports.Where(x => x.BrandCd == BrandCd && x.CatalogNo == CatalogNo).SingleOrDefaultAsync();
+            if (importitem == null)
+                return false;
+            else
+                return true;
+        }
+
+        public async Task<List<MakerItemList>> SaveImportExcelData(string importxml, string BrandCd, string CatalogNo)
+        {
+            var xmlParam = new SqlParameter("@XmlData", SqlDbType.Xml)
+            {
+                Value = importxml
+            };
+            var BCD = new SqlParameter("@BrandCD", SqlDbType.VarChar)
+            {
+                Value = BrandCd
+            };
+            var CNO = new SqlParameter("@CatalogNo", SqlDbType.VarChar)
+            {
+                Value = CatalogNo
+            };
+
+            List<MakerItemList> makeritemlist= await _context.Database.SqlQueryRaw<MakerItemList>(
+                $"EXEC Import_MakerItem_Save @XmlData,@BrandCD,@CatalogNo",
+                xmlParam,
+                BCD,
+                CNO).ToListAsync();
+
+            return makeritemlist;
         }
 
         // ==================================
