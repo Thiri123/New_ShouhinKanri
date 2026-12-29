@@ -197,7 +197,7 @@
     <script>
         // Step 4: reorder sizes (rows) and colors (columns) of each matrix by drag and drop.
         // Keyboard: focus a size/color heading and press Alt + arrow key.
-        (function () {
+       (function () {
             const tempJanText = @Json.Serialize(L["Temporary JAN"].Value);
 
             document.querySelectorAll('.cnf-item').forEach(initItem);
@@ -347,23 +347,28 @@
 
                 // ---------- Keyboard (Alt + arrow) ----------
 
+                //Alt + Left on the first color can leave the page
+                // At the first column, your code returns before e.preventDefault(), so the browser treats Alt+Left as Back, and the user may lose unsaved input. 
+                // Alt+Right on the last column does the same with Forward. Call preventDefault() before the range check:
                 table.addEventListener('keydown', e => {
                     if (!e.altKey) return;
                     const size = e.target.closest('th.cnf-size');
                     const color = e.target.closest('th.cnf-color');
 
                     if (size && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                          e.preventDefault();
                         const from = size.parentElement.sectionRowIndex;
                         const to = e.key === 'ArrowUp' ? from - 1 : from + 2;
                         if (to < 0 || to > tbody.rows.length) return;
-                        e.preventDefault();
+
                         moveRow(from, to);
                         size.focus();
                     } else if (color && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                           e.preventDefault();
                         const from = color.cellIndex;
                         const to = e.key === 'ArrowLeft' ? from - 1 : from + 2;
                         if (to < 1 || to > headRow.cells.length) return;
-                        e.preventDefault();
+
                         moveCol(from, to);
                         color.focus();
                     }
